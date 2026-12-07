@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>แมพรุ่น 5 · ลานหน้าโรงเรียน</title>
+<style>
+  html,body{margin:0;height:100%;background:#1a1410;overflow:hidden;font-family:system-ui,"Noto Sans Thai",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+  #c{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;left:10px;top:8px;color:#fff8e8;font-weight:800;font-size:15px;text-shadow:0 2px 0 #4a2f22,0 0 5px #4a2f22;pointer-events:none}
+  #hud small{display:block;font-weight:600;font-size:12px}
+  .btn{position:fixed;right:10px;border:3px solid #5a3a22;box-shadow:0 3px 0 #5a3a22;border-radius:12px;background:#f3e3c3;color:#4a2a14;font:800 13px system-ui,"Noto Sans Thai",sans-serif;padding:7px 10px;cursor:pointer}
+  #bMood{top:10px} #bLayer{top:54px} #bLight{top:98px} #bMaps{top:142px}
+  #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}
+  #list{position:fixed;right:10px;top:186px;display:none;flex-direction:column;gap:5px;max-height:calc(100vh - 200px);overflow:auto;background:rgba(40,26,20,.86);border:3px solid #5a3a22;border-radius:12px;padding:8px}
+  #list button{border:2px solid #5a3a22;border-radius:9px;background:#f3e3c3;color:#4a2a14;font:700 13px system-ui,"Noto Sans Thai",sans-serif;padding:6px 10px;text-align:left;cursor:pointer}
+  #list button.cur{background:#ffd98a}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe9b8;font-size:18px;font-weight:700;background:#1a1410}
+  #bAtk{position:fixed;right:22px;bottom:26px;width:92px;height:92px;border-radius:50%;border:4px solid #5a3a22;box-shadow:0 4px 0 #5a3a22;background:#f7c66a;color:#4a2a14;font:900 18px system-ui,"Noto Sans Thai",sans-serif;touch-action:none;user-select:none}
+  #bAtk.on{background:#ffde8a;transform:translateY(2px)}
+  #kills{position:fixed;left:10px;top:58px;color:#fff6dc;font:800 13px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 1px 2px #000}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="title"></span><small>ลากนิ้วบนจอเพื่อเดิน · คีย์บอร์ดใช้ลูกศร/WASD</small></div>
+<button class="btn" id="bMood">เวลา: กลางวัน</button>
+<button class="btn" id="bLayer">ชั้นภาพ: ครบ</button>
+<button class="btn" id="bLight">แสง: เปิด</button>
+<button class="btn" id="bMaps">แผนผังแมพ</button>
+<button id="bAtk">โจมตี</button><div id="kills"></div>
+<div id="list"></div>
+<div id="fade"></div>
+<div id="load">กำลังโหลดแมพ...</div>
+<script src="wolfspr/data.js"></script>
+<script src="wolfspr/swords.js"></script>
+<script src="wolfspr/hero.js"></script>
+<script src="maps5/index.js"></script>
+<script>
+{
+  // Map v5: every part is its own layer, drawn in this order:
+  //   painted ground -> flat things on the ground -> soft contact shadows -> objects and hero sorted by their foot line
+  //   -> falling petals, butterflies, water sparkles -> moving cloud shadows -> foreground frame (parallax) -> light and colour grade
+  // Several maps: each one is maps5/<key>/layout.js (window.MAPS5[key]); doors switch maps with a short fade.
+  const HERO = 64, cv = document.getElementById('c'), g = cv.getContext('2d');
+  const IMG = {}, load = (k, src) => IMG[k] ? Promise.resolve(IMG[k]) : new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[k] = i; res(i); }; i.onerror = () => rej(src); i.src = src; });
+  const loadScript = src => new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(src); document.head.appendChild(e); });
+  let rigMeta = null, atkHeld = false, kills = 0; let W = 0, H = 0, dpr = 1, light = true, zoomK = 1, rig = null, layer = 0, moodSel = 'day';
+  const VIEW_H = 12;   // the one camera distance in hero heights (owner 2026-12-06: farther than 8, then 11, then a bit more)
+  const LIST = window.MAPS5_LIST || [{ key: 'schoolyard', name: 'ลานหน้าโรงเรียน' }], NAME = {}; for (const m of LIST) NAME[m.key] = m.name;
+  let L = null, DEF = {}, HP = 82, M = null, mask = null, blockers = [], flats = [], bgs = [], stands = [], fgs = [], flowersAt = [], flies = [], doors = [], busy = false, doorCool = 0;
+  const hero = { x: 0, y: 0, face: 1, anim: 'idle', t: 0, moving: false, atk: null, at: 0, combo: 0 };
+  const keys = {}, joy = { on: false, x0: 0, y0: 0, x: 0, y: 0 };
+  const KP = (key, k) => { const s = window.MAPS5[key].shared; return (s && s[k] ? '_c/' : key + '/') + k; };   // pictures used by several maps live once in maps5/_c
+  const IK = k => KP(L.key, k), im = k => IMG[IK(k)];
+  function resize() { dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr); }
+  addEventListener('resize', resize);
+
+  function useMap(key) {
+    L = window.MAPS5[key]; DEF = L.defs; HP = (L.scale && L.scale.hero_px) || 64;
+    M = L.mask; mask = new Uint8Array(M.w * M.h); { let i = 0, v = 0; for (const r of M.runs) { if (v) mask.fill(1, i, i + r); i += r; v ^= 1; } }
+    blockers = L.props.filter(p => DEF[p.k].block && !DEF[p.k].fg).map(p => ({ x: p.x, y: p.y, r: DEF[p.k].block * p.s }));
+    // the props never move: split them once into flat things, standing things (sorted) and the foreground frame
+    flats = L.props.filter(p => DEF[p.k].flat).sort((a, b) => a.y - b.y);
+    bgs = L.props.filter(p => DEF[p.k].bg);   // far backdrop (sky, distant town): slides slower than the world
+    stands = L.props.filter(p => !DEF[p.k].flat && !DEF[p.k].fg && !DEF[p.k].bg).map(p => ({ p, y: p.y + (DEF[p.k].sy || 0) })).sort((a, b) => a.y - b.y);
+    fgs = L.props.filter(p => DEF[p.k].fg);
+    flowersAt = L.props.filter(p => /^(p[3-6]|s[345]|s15|u[1347]|v4)$/.test(p.k));
+    flies = flowersAt.length ? Array.from({ length: 8 }, (_, i) => { const p = flowersAt[(i * 37) % flowersAt.length]; return { x: p.x, y: p.y, z: 30, tx: p.x, ty: p.y, c: BCOL[i % 4], ph: Math.random() * 6.3, wait: 0 }; }) : [];
+    doors = L.doors || []; petals.length = 0; spawnMons(key);
+    moodSel = L.mood || 'day'; document.getElementById('bMood').textContent = 'เวลา: ' + MOODN[moodSel];
+    document.getElementById('title').textContent = L.name + ' (รุ่น 5)';
+    for (const b of document.querySelectorAll('#list button')) b.classList.toggle('cur', b.dataset.k === key);
+    try { history.replaceState(null, '', '?map=' + key); } catch (e) {}
+  }
+  async function loadMap(key) {
+    if (!window.MAPS5 || !window.MAPS5[key]) await loadScript('maps5/' + key + '/layout.js');
+    const Lk = window.MAPS5[key];
+    if (!window.MONS5) await loadScript('maps5/mons.js').catch(() => { window.MONS5 = {}; });
+    const MD = (window.MONS5 || {})[key] || [];
+    await Promise.all(Lk.grounds.map(gr => load(key + '/' + gr.k, gr.src)).concat(Object.keys(Lk.defs).map(k => load(KP(key, k), 'maps5/' + KP(key, k) + '.webp')))
+      .concat(MD.map(d => load('_mon/' + d.k, 'maps5/_mon/' + d.k + '.webp').catch(() => null)))
+      .concat(MD.filter(d => d.anim).map(d => load('_mon/' + d.k + '_a', 'maps5/_mon/' + d.k + '_a.webp').catch(() => null))));
+  }
+  async function go(key, at) {
+    if (busy) return; busy = true;
+    const fade = document.getElementById('fade'); fade.style.opacity = 1;
+    await new Promise(r => setTimeout(r, 260));
+    try { await loadMap(key); } catch (e) { fade.style.opacity = 0; busy = false; return; }
+    useMap(key);
+    const a = (L.arrive && L.arrive[at]) || [L.spawn[0], L.spawn[1], 1];
+    hero.x = a[0]; hero.y = a[1]; if (a[2]) hero.face = a[2] > 0 ? 1 : -1; doorCool = 0.6;
+    fade.style.opacity = 0; busy = false;
+  }
+  const walk = (x, y) => {
+    if (x < 20 || y < 30 || x > L.W - 20 || y > L.H - 10) return false;
+    if (mask[Math.floor(y / M.k) * M.w + Math.floor(x / M.k)]) return false;
+    for (const b of blockers) { const dx = x - b.x, dy = (y - b.y) * 2.2; if (dx * dx + dy * dy < b.r * b.r) return false; }
+    return true;
+  };
+  const sizeK = p => { const d = DEF[p.k], i = im(p.k); return (d.w ? d.w * HERO / i.width : d.h * HERO / i.height) * p.s; };
+
+  // input
+  addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; });
+  { const b = document.getElementById('bAtk'), on = v => e => { e.preventDefault(); e.stopPropagation(); atkHeld = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointerleave', on(false)); b.addEventListener('pointercancel', on(false)); }
+  addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
+  cv.addEventListener('pointerdown', e => { joy.on = true; joy.x0 = joy.x = e.clientX; joy.y0 = joy.y = e.clientY; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (joy.on) { joy.x = e.clientX; joy.y = e.clientY; } });
+  const up = () => { joy.on = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const MOODN = { day: 'กลางวัน', evening: 'เย็น', night: 'กลางคืน' };
+  document.getElementById('bMood').onclick = e => { moodSel = moodSel === 'day' ? 'evening' : moodSel === 'evening' ? 'night' : 'day'; e.target.textContent = 'เวลา: ' + MOODN[moodSel]; };
+  const LAYN = ['ครบ', 'พื้นอย่างเดียว', 'พื้น + ของ', 'ไม่มีเอฟเฟกต์'];
+  document.getElementById('bLayer').onclick = e => { layer = (layer + 1) % 4; e.target.textContent = 'ชั้นภาพ: ' + LAYN[layer]; };
+  document.getElementById('bLight').onclick = e => { light = !light; e.target.textContent = 'แสง: ' + (light ? 'เปิด' : 'ปิด'); };
+  const listEl = document.getElementById('list');
+  for (const m of LIST) { const b = document.createElement('button'); b.textContent = m.name; b.dataset.k = m.key; b.onclick = () => { listEl.style.display = 'none'; go(m.key, 'spawn'); }; listEl.appendChild(b); }
+  document.getElementById('bMaps').onclick = () => { listEl.style.display = listEl.style.display === 'flex' ? 'none' : 'flex'; };
+
+  // dark outline of a picture at low resolution (soft when stretched): the cast shadow of that thing
+  const SIL = {};
+  function sil(k, i) {
+    const id = IK(k); if (SIL[id]) return SIL[id];
+    const c = document.createElement('canvas'), q = Math.min(1, 96 / Math.max(i.width, i.height)); c.width = Math.max(4, Math.round(i.width * q)); c.height = Math.max(4, Math.round(i.height * q));
+    const x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgb(46,30,44)'; x.fillRect(0, 0, c.width, c.height);
+    return SIL[id] = c;
+  }
+  // soft round blob for contact shadows (drawn stretched)
+  const blob = document.createElement('canvas'); blob.width = blob.height = 64;
+  { const x = blob.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(50,34,40,0.9)'); gr.addColorStop(0.55, 'rgba(50,34,40,0.55)'); gr.addColorStop(1, 'rgba(50,34,40,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }
+  // tileable cloud shadow texture: lumpy soft clouds on white (multiplied over the scene)
+  const cloud = document.createElement('canvas'); cloud.width = cloud.height = 512;
+  {
+    const x = cloud.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 512); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let c = 0; c < 4; c++) {
+      const cx = rnd() * 512, cy = rnd() * 512;
+      for (let i = 0; i < 9; i++) {
+        const px = cx + (rnd() - 0.5) * 170, py = cy + (rnd() - 0.5) * 80, r = 40 + rnd() * 55;
+        for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) {
+          const gr = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, r); gr.addColorStop(0, 'rgba(120,130,165,0.32)'); gr.addColorStop(1, 'rgba(120,130,165,0)');
+          x.fillStyle = gr; x.fillRect(px + ox - r, py + oy - r, r * 2, r * 2);
+        }
+      }
+    }
+  }
+  let cloudPat = null;
+
+  // ---- monsters (owner 2026-12-06): one standing picture each, moved by code; they wander in their zone and turn to look at the hero ----
+  let mons = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function spawnMons(key) {
+    mons = [];
+    const MD = ((window.MONS5 || {})[key] || []).filter(d => IMG['_mon/' + d.k]);
+    if (!MD.length) return;
+    for (const z of (L.spawns || [])) {
+      const MZ = z.only ? MD.filter(d => z.only.includes(+d.k.split('_').pop())) : MD.filter(d => d.role !== 'บอส');   // a boss only appears in its own zone
+      if (!MZ.length) continue;
+      const groups = z.exact ? z.n : Math.max(6, Math.round(z.n * 1.4));
+      for (let i = 0; i < groups; i++) {
+        const d = MZ[i % MZ.length], members = d.role === 'ฝูง' ? 3 + (i % 2) : 1;
+        let x = 0, y = 0, ok = false;
+        for (let t = 0; t < 30 && !ok; t++) { x = rnd(z.x0, z.x1); y = rnd(z.y0, z.y1); ok = walk(x, y) && Math.hypot(x - hero.x, y - hero.y) > 300; }
+        if (!ok) continue;
+        const lead = mons.length;
+        for (let m = 0; m < members; m++) {
+          const mx = x + (m ? rnd(-40, 40) : 0), my = y + (m ? rnd(-25, 25) : 0);
+          if (!walk(mx, my)) continue;
+          mons.push({ hp: HPR[d.role], hp0: HPR[d.role], dead: 0, hit: 0, kx: 0, d, z, x: mx, y: my, tx: mx, ty: my, wait: rnd(0, 3), face: Math.random() < 0.5 ? 1 : -1, ph: rnd(0, 6.3), mv: 0, lead: m ? lead : -1, ox: mx - x, oy: my - y, alert: 0 });
+        }
+      }
+    }
+  }
+  const HPR = { 'ฝูง': 2, 'ประชิด': 3, 'ระยะไกล': 3, 'พิเศษ': 6 };
+  const pops = [];   // death puffs and damage numbers
+  function respawn(m) {   // farm loop: a dead monster comes back somewhere else in its zone, out of the hero's reach
+    for (let t = 0; t < 40; t++) { const x = rnd(m.z.x0, m.z.x1), y = rnd(m.z.y0, m.z.y1); if (walk(x, y) && Math.hypot(x - hero.x, y - hero.y) > 380) { m.x = m.tx = x; m.y = m.ty = y; break; } }
+    const me = mons.indexOf(m); for (const o of mons) if (o.lead === me) o.lead = -1;
+    m.hp = m.hp0; m.dead = 0; m.born = 0.6; m.lead = -1; m.wait = rnd(0, 2);
+  }
+  function strike() {   // the hero's swing lands: hit every living monster in front of him
+    for (const m of mons) {
+      if (m.dead || m.born > 0) continue;
+      const dx = (m.x - hero.x) * hero.face, dy = m.y - hero.y;
+      if (dx < -25 || dx > 125 || Math.abs(dy) > 70) continue;
+      m.hp--; m.hit = 0.22; m.kx = hero.face * 14; m.alert = 1;
+      pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2, t: 0, txt: '1' });
+      if (m.hp <= 0) { m.dead = 2.4; m.dt = 0; m.atk = 0; kills++; document.getElementById('kills').textContent = 'ฟาร์มแล้ว ' + kills + ' ตัว'; if (!m.d.anim) pops.push({ x: m.x, y: m.y, z: m.d.h * 30, t: 0, puff: 1 }); }
+    }
+  }
+  function atkStep(dt) {
+    if (!rigMeta) return;
+    if (hero.atk) {
+      const a = hero.atk, hitT = (rigMeta.hits[a] || rigMeta.durations[a] * 0.4) / 1.6, dur = rigMeta.durations[a] / 1.6;
+      const t0 = hero.at; hero.at += dt;
+      if (t0 < hitT && hero.at >= hitT) strike();
+      if (hero.at >= dur) { hero.atk = null; hero.combo = (hero.combo + 1) % 3; }
+    }
+    if (!hero.atk && (atkHeld || keys[' '] || keys.j)) { hero.atk = 'attack' + (hero.combo + 1); hero.at = 0; }
+  }
+  function monStep(dt) {
+    for (const m of mons) {
+      if (m.dead > 0) { m.dt = (m.dt || 0) + dt; if ((m.dead -= dt) <= 0) respawn(m); continue; }
+      if (m.born > 0) m.born -= dt; if (m.hit > 0) { m.hit -= dt; m.x += m.kx * dt * 4; if (!walk(m.x, m.y)) m.x -= m.kx * dt * 4; }
+      const dh = Math.hypot(hero.x - m.x, hero.y - m.y);
+      m.alert = Math.max(0, Math.min(1, m.alert + (dh < 320 ? dt * 3 : -dt)));
+      const sp = (m.d.role === 'ฝูง' ? 70 : m.d.role === 'พิเศษ' ? 34 : 50) * HP / 64;
+      if (m.lead >= 0 && mons[m.lead] && !mons[m.lead].dead) { const L0 = mons[m.lead]; m.tx = L0.x + m.ox; m.ty = L0.y + m.oy; }
+      else if (m.alert > 0.5 && dh > 160 && dh < 320) { m.tx = hero.x; m.ty = hero.y; }   // curious: come a little closer
+      else if ((m.wait -= dt) < 0 && Math.hypot(m.tx - m.x, m.ty - m.y) < 6) { m.tx = rnd(m.z.x0, m.z.x1); m.ty = rnd(m.z.y0, m.z.y1); m.wait = rnd(1, 4); }
+      const dx = m.tx - m.x, dy = m.ty - m.y, dd = Math.hypot(dx, dy);
+      if (dd > 6 && (m.lead >= 0 || m.wait < 0 || m.alert > 0.5)) {
+        const st = Math.min(dd, sp * dt), nx = m.x + dx / dd * st, ny = m.y + dy / dd * st;
+        if (m.atk > 0) {} else if (walk(nx, ny)) { m.x = nx; m.y = ny; m.mv = Math.min(1, m.mv + dt * 5); } else { m.tx = m.x; m.ty = m.y; m.mv = Math.max(0, m.mv - dt * 5); }
+        if (Math.abs(dx) > 2) m.face = dx > 0 ? 1 : -1;
+      } else m.mv = Math.max(0, m.mv - dt * 5);
+      if (m.alert > 0.5 && dh < 320 && Math.abs(hero.x - m.x) > 8) m.face = hero.x > m.x ? 1 : -1;
+      m.ph += dt * (m.d.role === 'ฝูง' ? 11 : 8);
+      if (m.atk > 0) m.atk -= dt; m.acd = (m.acd || rnd(0.5, 2)) - dt;
+      const an = m.d.anim; if (an && m.alert > 0.5 && dh < 110 && m.acd <= 0 && !(m.atk > 0)) { m.atk = an.attack[0] / an.attack[1]; m.acd = m.atk + rnd(1.2, 2.6); m.face = hero.x > m.x ? 1 : -1; }
+    }
+  }
+  function drawMon(m, X, Y, s) {
+    const A = m.d.anim, AI = A && IMG['_mon/' + m.d.k + '_a'];
+    if (AI) {   // owner's video clips cut into frames: row 0 walk, 1 attack, 2 death
+      const h = m.d.h * 51.2 * 1.2 * s, k = h / A.sh, x = X(m.x), y = Y(m.y);
+      let row = 0, f = 0, al = 1;
+      if (m.dead > 0) { row = 2; f = Math.min(A.death[0] - 1, Math.floor(m.dt * A.death[1])); al = Math.min(1, m.dead / 0.6); }
+      else if (m.atk > 0) { row = 1; f = Math.min(A.attack[0] - 1, Math.floor((A.attack[0] / A.attack[1] - m.atk) * A.attack[1])); }
+      else if (m.mv > 0.2) f = Math.floor(T * A.walk[1] + m.ph) % A.walk[0];
+      const fz = m.d.fly && !m.dead ? Math.sin(T * 2 + m.ph) * 0.04 * h : 0;
+      g.globalAlpha = (m.d.fly ? 0.18 : 0.3) * al; g.drawImage(blob, x - h * 0.42, y - h * 0.1, h * 0.84, h * 0.2);
+      g.save(); g.globalAlpha = al; g.translate(x, y - fz); g.scale(m.face, 1);
+      const br = row || m.mv > 0.2 ? 1 : 1 + Math.sin(T * 2.4 + m.ph) * 0.02, gr = m.born > 0 ? 1 - m.born / 0.6 : 1; g.scale((2 - br) * gr, br * gr);
+      const sx = f * A.cw, sy = row * A.ch, dx = -A.px * k, dy = -A.py * k, dw = A.cw * k, dh = A.ch * k;
+      g.drawImage(AI, sx, sy, A.cw, A.ch, dx, dy, dw, dh);
+      if (m.hit > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = m.hit / 0.22 * 0.7; g.drawImage(AI, sx, sy, A.cw, A.ch, dx, dy, dw, dh); g.globalCompositeOperation = 'source-over'; }
+      g.restore(); g.globalAlpha = 1;
+      if (!m.dead && m.hp < m.hp0) { const bw = Math.max(28 * s, h * 0.6), by = y - fz - h - 10 * s; g.fillStyle = 'rgba(40,20,10,.75)'; g.fillRect(x - bw / 2 - 1, by - 1, bw + 2, 6 * s + 2); g.fillStyle = '#ff6a4a'; g.fillRect(x - bw / 2, by, bw * m.hp / m.hp0, 6 * s); }
+      return;
+    }
+    const i = IMG['_mon/' + m.d.k], h = m.d.h * 51.2 * 1.2 * s, w = i.width / i.height * h;
+    const breathe = 1 + Math.sin(T * 2.4 + m.ph) * 0.025, hop = m.mv * Math.abs(Math.sin(m.ph)) * 0.12 * h, fz = m.d.fly ? (0.45 + Math.sin(T * 2 + m.ph) * 0.06) * h : 0;
+    const x = X(m.x), y = Y(m.y);
+    g.globalAlpha = m.d.fly ? 0.18 : 0.3; g.drawImage(blob, x - w * 0.42, y - w * 0.1, w * 0.84, w * 0.2); g.globalAlpha = 1;
+    g.save(); g.translate(x, y - hop - fz); g.scale(m.face, 1);
+    g.rotate(m.mv * Math.sin(m.ph) * 0.07 + m.alert * Math.sin(T * 9 + m.ph) * 0.03);
+    const gr = m.born > 0 ? 1 - m.born / 0.6 : 1; g.scale((2 - breathe) * gr, breathe * gr);
+    g.drawImage(i, -w / 2, -h, w, h);
+    if (m.hit > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = m.hit / 0.22 * 0.7; g.drawImage(i, -w / 2, -h, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    g.restore();
+    if (m.hp < m.hp0) { const bw = Math.max(28 * s, w * 0.6), by = y - hop - fz - h - 10 * s; g.fillStyle = 'rgba(40,20,10,.75)'; g.fillRect(x - bw / 2 - 1, by - 1, bw + 2, 6 * s + 2); g.fillStyle = '#ff6a4a'; g.fillRect(x - bw / 2, by, bw * m.hp / m.hp0, 6 * s); }
+  }
+
+  function update(dt) {
+    let vx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), vy = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
+    if (joy.on) { const dx = joy.x - joy.x0, dy = joy.y - joy.y0, d = Math.hypot(dx, dy); if (d > 8) { vx = dx / Math.max(d, 50); vy = dy / Math.max(d, 50); } }
+    const m = Math.hypot(vx, vy); if (m > 1) { vx /= m; vy /= m; }
+    const sp = 230 * HP / 64;   // same strides per second as before the hero grew
+    hero.moving = m > 0.05 && !busy;
+    if (hero.atk && hero.moving) { vx *= 0.35; vy *= 0.35; }
+    if (hero.moving) {
+      if (vx) hero.face = vx > 0 ? 1 : -1;
+      const nx = hero.x + vx * sp * dt, ny = hero.y + vy * sp * dt * 0.85;
+      if (walk(nx, ny)) { hero.x = nx; hero.y = ny; } else if (walk(nx, hero.y)) hero.x = nx; else if (walk(hero.x, ny)) hero.y = ny;
+    }
+    atkStep(dt);
+    const a = hero.atk || (hero.moving ? 'run' : 'idle'); if (a !== hero.anim) { hero.anim = a; hero.t = 0; }
+    hero.t += dt * (hero.atk ? 1.6 : 1);
+    doorCool -= dt; monStep(dt);
+    if (!busy && doorCool < 0) for (const d of doors) if (hero.x > d.x0 && hero.x < d.x1 && hero.y > d.y0 && hero.y < d.y1) { go(d.to, d.at); break; }
+  }
+
+  // ---- living layers: falling petals, butterflies ----
+  const petals = [];
+  function petalStep(dt, vis) {
+    if (layer % 3 === 0 && L.fx.petals) for (const v of vis) {
+      if (v.mon) continue; const d = DEF[v.k]; if (!d.petals || Math.random() > d.petals * dt * 2.4) continue;
+      const w = im(v.k).width * v.kk, h = im(v.k).height * v.kk;
+      petals.push({ x: v.x + (Math.random() - 0.5) * w * 0.7, yg: v.y + (Math.random() - 0.3) * 60, z: h * (0.45 + Math.random() * 0.4), r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 5, ph: Math.random() * 6.3, rest: 0, c: Math.random() < 0.5 });
+    }
+    for (let i = petals.length - 1; i >= 0; i--) {
+      const q = petals[i];
+      if (q.z > 0) { q.z -= 24 * dt; q.x += (16 + Math.sin(T * 2.6 + q.ph) * 22) * dt; q.r += q.vr * dt; if (q.z <= 0) q.z = 0; }
+      else if ((q.rest += dt) > 3) petals.splice(i, 1);
+    }
+    if (petals.length > 160) petals.splice(0, petals.length - 160);
+  }
+  function drawPetals(X, Y, s) {
+    for (const q of petals) {
+      const x = X(q.x), y = Y(q.yg - q.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      const a = q.z > 0 ? 1 : Math.max(0, 1 - q.rest / 3);
+      g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(q.r); g.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(T * 5 + q.ph)));
+      g.fillStyle = q.c ? '#ffd3de' : '#f7b8c9'; g.strokeStyle = 'rgba(190,96,120,0.7)'; g.lineWidth = 0.6 * s;
+      g.beginPath(); g.ellipse(0, 0, 3.2 * s, 2 * s, 0, 0, 6.29); g.fill(); g.stroke(); g.restore();
+    }
+  }
+  const BCOL = [['#fff7e6', '#e8b04a'], ['#ffe066', '#c78a10'], ['#d7c4ff', '#7a5bc9'], ['#ffd0e0', '#d1678b']];
+  function flyStep(dt) {
+    for (const b of flies) {
+      const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy);
+      if (d < 6) { if ((b.wait -= dt) < 0) { const p = flowersAt[Math.floor(Math.random() * flowersAt.length)]; if (Math.hypot(p.x - b.x, p.y - b.y) < 600) { b.tx = p.x + (Math.random() - 0.5) * 20; b.ty = p.y; b.wait = 1 + Math.random() * 3; } } }
+      else { const sp = 55; b.x += dx / d * sp * dt + Math.sin(T * 3 + b.ph) * 14 * dt; b.y += dy / d * sp * dt; }
+      b.z = (d < 6 ? 14 : 34) + Math.sin(T * 4 + b.ph) * 5;
+    }
+  }
+  function drawFlies(X, Y, s) {
+    for (const b of flies) {
+      const x = X(b.x), y = Y(b.y - b.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      const f = Math.abs(Math.sin(T * (b.wait > 0 ? 6 : 17) + b.ph)), sz = 4.2 * s;
+      g.save(); g.translate(x, y); g.lineWidth = 0.7 * s; g.strokeStyle = 'rgba(90,50,40,0.8)'; g.fillStyle = b.c[0];
+      for (const sd of [-1, 1]) { g.save(); g.scale(sd * (0.25 + 0.75 * f), 1); g.beginPath(); g.ellipse(sz * 0.6, -sz * 0.3, sz * 0.7, sz * 0.55, -0.4, 0, 6.29); g.fill(); g.stroke(); g.fillStyle = b.c[1]; g.beginPath(); g.ellipse(sz * 0.45, sz * 0.35, sz * 0.4, sz * 0.32, 0.4, 0, 6.29); g.fill(); g.stroke(); g.fillStyle = b.c[0]; g.restore(); }
+      g.fillStyle = '#4a2f22'; g.fillRect(-0.6 * s, -sz * 0.6, 1.2 * s, sz * 1.2); g.restore();
+    }
+  }
+  // door markers: a soft light on the floor (under everything) and the name of the room behind the door (over everything)
+  const nearDoors = () => doors.filter(d => Math.abs((d.x0 + d.x1) / 2 - hero.x) < 900 && Math.abs((d.y0 + d.y1) / 2 - hero.y) < 700);
+  function drawDoors(X, Y, s) {
+    for (const d of nearDoors()) {
+      const x = X((d.x0 + d.x1) / 2), y = Y((d.y0 + d.y1) / 2), r = Math.max(30, (d.x1 - d.x0) * 0.55) * s, a = 0.3 + 0.12 * Math.sin(T * 3);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,236,170,' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,236,170,0)');
+      g.fillStyle = gr; g.scale(1, 0.5); g.beginPath(); g.arc(x, y * 2, r, 0, 6.29); g.fill(); g.restore();
+    }
+  }
+  function drawDoorNames(X, Y, s) {
+    g.font = '800 ' + Math.round(13 * dpr) + 'px system-ui, "Noto Sans Thai", sans-serif'; g.textAlign = 'center'; g.lineWidth = 4 * dpr;
+    for (const d of nearDoors()) {
+      const t = '▸ ' + (NAME[d.to] || d.to), x = X((d.x0 + d.x1) / 2), y = Y((d.y0 + d.y1) / 2) - (d.label_up || 34) * s;
+      g.strokeStyle = 'rgba(60,36,24,0.9)'; g.strokeText(t, x, y); g.fillStyle = '#fff3d6'; g.fillText(t, x, y);
+    }
+  }
+
+  let T = 0; const lightsOn = [];
+  function draw(dt) {
+    const s = H / VIEW_H / HP * zoomK;   // one fixed size: the screen is VIEW_H hero heights tall
+    let cx = hero.x - W / 2 / s, cy = hero.y - HP * 0.47 - H / 2 / s;
+    cx = L.W * s > W ? Math.max(0, Math.min(L.W - W / s, cx)) : (L.W - W / s) / 2;   // a map smaller than the screen sits in the middle
+    cy = L.H * s > H ? Math.max(0, Math.min(L.H - H / s, cy)) : (L.H - H / s) / 2;
+    const X = x => (x - cx) * s, Y = y => (y - cy) * s;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = 1;
+    g.fillStyle = L.bg || '#5b8a3c'; g.fillRect(0, 0, W, H);
+    for (const gr of L.grounds) {   // ground tiles, only those on screen
+      const i = im(gr.k), x = X(gr.x), y = Y(gr.y), w = i.width * gr.s * s, h = i.height * gr.s * s;
+      if (x > W || y > H || x + w < 0 || y + h < 0) continue; g.drawImage(i, x, y, w, h);
+    }
+    for (const p of bgs) {   // backdrop: bottom centre at (p.x, p.y), sideways parallax DEF.bg (0 = fixed to the screen, 1 = moves with the world)
+      const d = DEF[p.k], i = im(p.k), k = sizeK(p) * s, w = i.width * k, h = i.height * k, x = W / 2 + (p.x - (cx + W / 2 / s)) * s * d.bg, y = Y(p.y);
+      if (y < 0 || y - h > H) continue; g.drawImage(i, x - w / 2, y - h, w, h);
+    }
+    if (layer === 1) return;
+    // flat things lying on the ground
+    for (const p of flats) {
+      const i = im(p.k), k = sizeK(p), w = i.width * k * s, h = i.height * k * s, x = X(p.x), y = Y(p.y);
+      if (x + w < 0 || x - w > W || y - h > H || y + h < 0) continue;
+      g.save(); g.translate(x, y); if (p.f) g.scale(-1, 1); if (p.r) g.rotate(p.r); g.drawImage(i, -w / 2, -h / 2, w, h); g.restore();
+    }
+    if (layer === 0) drawDoors(X, Y, s);
+    // visible standing things + the hero
+    const vis = [];
+    for (const it of stands) {
+      const p = it.p, i = im(p.k), k = sizeK(p), w = i.width * k * s, h = i.height * k * s, x = X(p.x), y = Y(p.y);
+      if (x + w < 0 || x - w > W || y - h > H || y + h * 0.3 < 0) continue;
+      vis.push({ p, k: p.k, x: p.x, y: p.y, kk: k, sy: it.y });
+    }
+    // contact shadows (one soft blob under each foot; the sun is up-left so they lean a little right)
+    g.globalAlpha = 1;
+    for (const v of vis) {
+      const d = DEF[v.k]; if (d.sh === 0) continue;
+      const w = im(v.k).width * v.kk * s, big = (d.h || 0) > 2, rx = (big ? 0.36 : 0.44) * w, ry = rx * (big ? 0.34 : 0.3);
+      g.globalAlpha = d.sh || (big ? 0.3 : 0.22);
+      g.drawImage(blob, X(v.x) + rx * 0.16 - rx, Y(v.y) + ry * 0.05 - ry, rx * 2, ry * 2);
+    }
+    // cast shadows: each thing's own outline laid on the ground toward the lower right (the light comes from the back windows / the sun up-left)
+    const shA = moodSel === 'night' ? 0.1 : moodSel === 'evening' ? 0.2 : 0.17;
+    for (const v of vis) {
+      const d = DEF[v.k]; if (d.sh === 0 || d.wall || d.canopy || d.nocast) continue;
+      const i = im(v.k), sl = sil(v.k, i), w = i.width * v.kk * s, h = i.height * v.kk * s, cap = Math.min(1, 260 * s / h);
+      g.save(); g.globalAlpha = shA; g.translate(X(v.x), Y(v.y)); if (v.p.f) g.scale(-1, 1);
+      g.transform(1, 0, (v.p.f ? 0.5 : -0.5) * cap, -0.26 * cap, 0, 0); g.drawImage(sl, -w / 2, -h * (d.foot || 0.98), w, h); g.restore();
+    }
+    g.globalAlpha = 1;
+    g.globalAlpha = 0.3; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
+    // sorted draw
+    lightsOn.length = 0;
+    if (layer !== 2) { for (const m of mons) { if (m.dead > 0 && !(m.d.anim && IMG['_mon/' + m.d.k + '_a'])) continue; const x = X(m.x), y = Y(m.y); if (x > -200 && x < W + 200 && y > -200 && y < H + 300) vis.push({ mon: m, sy: m.y }); } vis.sort((a, b) => a.sy - b.sy); }
+    let hi = vis.findIndex(v => v.sy > hero.y); if (hi < 0) hi = vis.length;
+    const drawHero = () => { if (rig) { rig.pose(hero.anim, hero.t); const k = s * HP / 188 * 193 / 795; let lift = 0; for (const b of (L.bridges || [])) if (hero.x > b.x0 && hero.x < b.x1 && hero.y > b.y0 && hero.y < b.y1) lift = b.h * Math.sin(Math.PI * (hero.x - b.x0) / (b.x1 - b.x0)); rig.drawImages(g, [hero.face * k, 0, 0, -k, X(hero.x), Y(hero.y) - lift * s]); } };
+    for (let n = 0; n <= vis.length; n++) {
+      if (n === hi) drawHero();
+      if (n === vis.length) break;
+      if (vis[n].mon) { drawMon(vis[n].mon, X, Y, s); continue; }
+      const v = vis[n], p = v.p, d = DEF[v.k], i = im(v.k), w = i.width * v.kk * s, h = i.height * v.kk * s, x = X(p.x), y = Y(p.y);
+      if (d.light) lightsOn.push({ x, y: y - d.light.dy * HERO * p.s * s, r: d.light.r * s * 0.75, c: d.light.c, a: d.light.a, ph: p.x * 0.37 });
+      let fade = 1; if (d.canopy && hero.y < p.y - 6 && hero.y > p.y - h / s * 0.95 && Math.abs(hero.x - p.x) < w / s * 0.42) fade = 0.45;
+      g.save(); g.globalAlpha = fade; g.translate(x, y); if (p.f) g.scale(-1, 1);
+      if (d.sway && layer !== 3) g.transform(1, 0, Math.sin(T * 1.3 + p.x * 0.011 + p.y * 0.007) * 0.03 * d.sway, 1, 0, 0);
+      g.drawImage(i, -w / 2, -h * (d.foot || 0.98), w, h); g.restore();
+      if (d.sparkle && layer === 0) sparkle(d.sparkle, x, y, s, p);
+    }
+    for (let n = pops.length - 1; n >= 0; n--) {
+      const q = pops[n]; q.t += dt; if (q.t > 0.7) { pops.splice(n, 1); continue; }
+      const x = X(q.x), y = Y(q.y) - q.z * s;
+      if (q.puff) { for (let k = 0; k < 7; k++) { const an = k * 0.9, r = (10 + q.t * 70) * s; g.globalAlpha = (1 - q.t / 0.7) * 0.8; g.fillStyle = '#fff4dc'; g.beginPath(); g.arc(x + Math.cos(an) * r, y + Math.sin(an) * r * 0.6, (9 - q.t * 8) * s, 0, 7); g.fill(); } g.globalAlpha = 1; }
+      else { g.globalAlpha = 1 - q.t / 0.7; g.font = `900 ${Math.round(18 * s)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 4 * s; g.strokeStyle = '#4a1a0a'; g.strokeText(q.txt, x, y - q.t * 40 * s); g.fillStyle = '#ffd34a'; g.fillText(q.txt, x, y - q.t * 40 * s); g.globalAlpha = 1; }
+    }
+    if (layer === 0) drawDoorNames(X, Y, s);
+    if (layer === 2) return;
+    if (layer === 0) {
+      petalStep(dt, vis); drawPetals(X, Y, s);
+      if (moodSel !== 'night' && L.fx.butterflies && flies.length) { flyStep(dt); drawFlies(X, Y, s); }
+      // moving cloud shadows (world space, drift with the wind)
+      if (L.fx.clouds && moodSel !== 'night') {
+        if (!cloudPat) cloudPat = g.createPattern(cloud, 'repeat');
+        const k = 2.6 * s, ox = (-cx * s + T * 9 * s) % (512 * k), oy = (-cy * s + T * 4 * s) % (512 * k);
+        cloudPat.setTransform(new DOMMatrix([k, 0, 0, k, ox, oy]));
+        g.globalCompositeOperation = 'multiply'; g.globalAlpha = moodSel === 'day' ? 0.9 : 0.55; g.fillStyle = cloudPat; g.fillRect(0, 0, W, H);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      }
+      // nature maps (fx.birds): shadows of birds gliding over the ground
+      if (L.fx.birds && moodSel !== 'night') {
+        g.fillStyle = 'rgba(60,40,30,0.2)';
+        for (let i = 0; i < 4; i++) {
+          const per = 17 + i * 5, u = ((T + i * 7.3) % per) / per, bx = (u * 1.5 - 0.25) * W, by = ((0.15 + i * 0.22 + u * 0.3) % 1) * H, fl = Math.sin(T * 7 + i * 2) * 0.5, z = (13 + i * 2) * s;
+          g.beginPath(); g.moveTo(bx - z * 1.7, by - z * (0.5 + fl)); g.quadraticCurveTo(bx - z * 0.6, by - z * 0.5, bx, by); g.quadraticCurveTo(bx + z * 0.6, by - z * 0.5, bx + z * 1.7, by - z * (0.5 + fl));
+          g.quadraticCurveTo(bx + z * 0.6, by + z * 0.15, bx + z * 0.2, by + z * 0.5); g.lineTo(bx - z * 0.2, by + z * 0.5); g.quadraticCurveTo(bx - z * 0.6, by + z * 0.15, bx - z * 1.7, by - z * (0.5 + fl)); g.fill();
+        }
+      }
+      // foreground frame: close to the camera, so it slides faster than the world (parallax)
+      const PF = 1.3, ccx = cx + W / 2 / s, ccy = cy + H / 2 / s;
+      for (const p of fgs) {
+        const d = DEF[p.k], i = im(p.k), k = d.w * HERO / i.width * p.s * s * PF, w = i.width * k, h = i.height * k;
+        const x = W / 2 + (p.x - ccx) * s * PF, y = H / 2 + (p.y - ccy) * s * PF, x0 = x - d.ax * w, y0 = y - d.ay * h;
+        if (x0 > W || y0 > H || x0 + w < 0 || y0 + h < 0) continue;
+        g.save(); g.translate(x, y); g.rotate(Math.sin(T * 0.9 + p.x) * 0.012 * (d.sway || 0)); g.drawImage(i, -d.ax * w, -d.ay * h, w, h); g.restore();
+      }
+    }
+    if (light && layer === 0) { lightPass(); lampPass(); }
+  }
+  function sparkle(sp, x, y, s, p) {
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < sp.n; i++) {
+      const a = Math.max(0, Math.sin(T * 1.9 + i * 2.39 + p.x)) ** 8; if (a < 0.03) continue;
+      const u = Math.sin(i * 12.9898) * 43758.5453 % 1, v = Math.sin(i * 78.233) * 12543.123 % 1;
+      const px = x + u * sp.rx * HERO * s, py = y - sp.dy * HERO * s + v * sp.ry * HERO * s, r = (2 + 1.5 * Math.abs(u)) * s;
+      g.fillStyle = 'rgba(255,255,245,' + (a * 0.9).toFixed(3) + ')'; g.fillRect(px - r * 2, py - r * 0.3, r * 4, r * 0.6); g.fillRect(px - r * 0.3, py - r * 2, r * 0.6, r * 4);
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  const MOODS = {
+    day:     { grade: 'rgba(255,220,170,0.24)', sun: [255, 244, 210, 0.12], shafts: 0.45, part: [255, 246, 220], rise: 6, vig: [170, 140, 120] },
+    evening: { dark: 'rgb(205,175,200)', grade: 'rgba(255,165,115,0.34)', sun: [255, 170, 120, 0.06], shafts: 0.15, part: [255, 220, 170], rise: 6, vig: [90, 70, 100] },
+    night:   { dark: 'rgb(118,124,178)', grade: 'rgba(170,175,235,0.18)', sun: [200, 210, 255, 0.08], shafts: 0, part: [170, 230, 255], rise: 5, vig: [70, 70, 110] }
+  };
+  const MOODS_IN = {   // indoors: softer sun through the windows, a warm room light
+    day:     { grade: 'rgba(255,214,168,0.22)', sun: [255, 240, 205, 0.1], shafts: 0.3, part: [255, 244, 214], rise: 3, vig: [150, 120, 110] },
+    evening: { dark: 'rgb(222,192,196)', grade: 'rgba(255,170,120,0.3)', sun: [255, 180, 120, 0.06], shafts: 0.12, part: [255, 226, 180], rise: 3, vig: [90, 66, 80] },
+    night:   { dark: 'rgb(140,138,182)', grade: 'rgba(190,180,235,0.16)', sun: [210, 210, 255, 0.05], shafts: 0, part: [200, 220, 255], rise: 3, vig: [64, 60, 96] }
+  };
+  const hexA = (h, a) => 'rgba(' + parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16) + ',' + Math.max(0, a).toFixed(3) + ')';
+  const dust = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 0.8, p: Math.random() * 6.28 }));
+  const ff = Array.from({ length: 60 }, () => ({ i: Math.floor(Math.random() * 1e6), a: Math.random() * 6.28, r: Math.random(), p: Math.random() * 6.28 }));
+  function lampPass() {
+    const k = moodSel === 'night' ? 1 : moodSel === 'evening' ? 0.75 : (L.indoor ? 0.3 : 0.12);
+    g.globalCompositeOperation = 'lighter';
+    for (const q of lightsOn) {
+      const f = 0.9 + 0.1 * Math.sin(T * 7 + q.ph) * Math.sin(T * 3.1 + q.ph * 2), r = q.r * (0.96 + 0.04 * f), gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+      gr.addColorStop(0, hexA(q.c, 0.55 * q.a * k * f)); gr.addColorStop(0.35, hexA(q.c, 0.22 * q.a * k * f)); gr.addColorStop(1, hexA(q.c, 0)); g.fillStyle = gr; g.fillRect(q.x - r, q.y - r, r * 2, r * 2);
+    }
+    if (k > 0.5 && lightsOn.length && !L.indoor) for (const f of ff) { const q = lightsOn[f.i % lightsOn.length], an = f.a + T * 0.35 * (f.r > 0.5 ? 1 : -1), rr = q.r * (0.35 + f.r * 0.6), x = q.x + Math.cos(an) * rr, y = q.y + Math.sin(an) * rr * 0.6 + Math.sin(T * 1.7 + f.p) * 8 * dpr, a = (0.35 + 0.65 * Math.max(0, Math.sin(T * 2.2 + f.p))) * k; const gr = g.createRadialGradient(x, y, 0, x, y, 7 * dpr); gr.addColorStop(0, 'rgba(230,255,150,' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(230,255,150,0)'); g.fillStyle = gr; g.fillRect(x - 7 * dpr, y - 7 * dpr, 14 * dpr, 14 * dpr); }
+    g.globalCompositeOperation = 'source-over';
+  }
+  function lightPass() {
+    const Mo = (L.indoor ? MOODS_IN : MOODS)[moodSel];
+    if (Mo.dark) { g.globalCompositeOperation = 'multiply'; g.fillStyle = Mo.dark; g.fillRect(0, 0, W, H); }
+    g.globalCompositeOperation = 'soft-light'; g.fillStyle = Mo.grade; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'screen'; let gr = g.createLinearGradient(0, 0, W * 0.8, H); const sc = Mo.sun.slice(0, 3).join(); gr.addColorStop(0, 'rgba(' + sc + ',' + Mo.sun[3] + ')'); gr.addColorStop(0.5, 'rgba(' + sc + ',' + (Mo.sun[3] * 0.25) + ')'); gr.addColorStop(1, 'rgba(' + sc + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5 && Mo.shafts; i++) {
+      const off = ((T * 12 + i * 260 * dpr) % (W + H)) - H * 0.5, w = (90 + i * 37 % 80) * dpr, a = (0.045 + 0.03 * Math.sin(T * 0.4 + i)) * Mo.shafts * (L.fx.beams ? 2.2 : 1);
+      g.save(); g.translate(off, 0); g.transform(1, 0, -0.55, 1, 0, 0); gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.5, 'rgba(255,240,200,' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, H); g.restore();
+    }
+    const pc = Mo.part.join(); for (const d of dust) { const x = ((d.x * W + T * 14 * d.z * dpr + Math.sin(T * 0.6 + d.p) * 8 * dpr) % W + W) % W, y = ((d.y * H - T * Mo.rise * d.z * dpr + Math.sin(T * 0.8 + d.p) * 10 * dpr) % H + H) % H, a = 0.22 + 0.2 * Math.sin(T * 1.5 + d.p); g.fillStyle = 'rgba(' + pc + ',' + a.toFixed(3) + ')'; g.beginPath(); g.arc(x, y, 1.6 * d.z * dpr, 0, 7); g.fill(); }
+    g.globalCompositeOperation = 'multiply'; gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.38, W / 2, H / 2, Math.max(W, H) * 0.78); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgb(' + Mo.vig.join() + ')'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  window.__mons = () => mons; window.__atk = v => { atkHeld = v; };
+  window.__tp = (x, y, mood, zoom, lay) => { hero.x = x; hero.y = y; if (mood) moodSel = mood; if (zoom) zoomK = zoom; if (lay != null) layer = lay; };   // for screenshot tests
+  window.__go = (key, at) => go(key, at);
+  window.__hp = () => [L && L.key, hero.x, hero.y];
+  const q = new URLSearchParams(location.search), first = (q.get('map') && NAME[q.get('map')]) ? q.get('map') : LIST[0].key;
+  let last = performance.now();
+  Promise.all([window.loadWolfHero('wolfspr/').then(h => { rig = h.rig; rigMeta = h.meta; }), loadMap(first)])
+    .then(() => {
+      useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1];
+      document.getElementById('load').remove(); resize();
+      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; update(dt); draw(dt); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }).catch(e => { document.getElementById('load').textContent = 'โหลดไม่ได้: ' + e; });
+}
+</script>
+</body>
+</html>
