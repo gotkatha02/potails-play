@@ -12,8 +12,8 @@
   .btn{position:fixed;right:10px;border:3px solid #5a3a22;box-shadow:0 3px 0 #5a3a22;border-radius:12px;background:#f3e3c3;color:#4a2a14;font:800 13px system-ui,"Noto Sans Thai",sans-serif;padding:7px 10px;cursor:pointer}
   #bMood{top:10px} #bLayer{top:54px} #bLight{top:98px} #bMaps{top:142px}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}
-  #list{position:fixed;right:10px;top:186px;display:none;flex-direction:column;gap:5px;max-height:calc(100vh - 200px);overflow:auto;background:rgba(40,26,20,.86);border:3px solid #5a3a22;border-radius:12px;padding:8px}
-  #list button{border:2px solid #5a3a22;border-radius:9px;background:#f3e3c3;color:#4a2a14;font:700 13px system-ui,"Noto Sans Thai",sans-serif;padding:6px 10px;text-align:left;cursor:pointer}
+  #list{position:fixed;left:8px;right:8px;top:8px;z-index:50;display:none;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);box-sizing:border-box;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:rgba(40,26,20,.86);border:3px solid #5a3a22;border-radius:12px;padding:8px}
+  #list button{flex:1 1 130px;border:2px solid #5a3a22;border-radius:9px;background:#f3e3c3;color:#4a2a14;font:700 13px system-ui,"Noto Sans Thai",sans-serif;padding:6px 10px;text-align:left;cursor:pointer}
   #list button.cur{background:#ffd98a}
   #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe9b8;font-size:18px;font-weight:700;background:#1a1410}
   #bAtk{position:fixed;right:22px;bottom:26px;width:92px;height:92px;border-radius:50%;border:4px solid #5a3a22;box-shadow:0 4px 0 #5a3a22;background:#f7c66a;color:#4a2a14;font:900 18px system-ui,"Noto Sans Thai",sans-serif;touch-action:none;user-select:none}
@@ -113,6 +113,7 @@
   document.getElementById('bLayer').onclick = e => { layer = (layer + 1) % 4; e.target.textContent = 'ชั้นภาพ: ' + LAYN[layer]; };
   document.getElementById('bLight').onclick = e => { light = !light; e.target.textContent = 'แสง: ' + (light ? 'เปิด' : 'ปิด'); };
   const listEl = document.getElementById('list');
+  { const x = document.createElement('button'); x.textContent = '✕ ปิด'; x.style.background = '#e9b0a0'; x.onclick = () => { listEl.style.display = 'none'; }; listEl.appendChild(x); }
   for (const m of LIST) { const b = document.createElement('button'); b.textContent = m.name; b.dataset.k = m.key; b.onclick = () => { listEl.style.display = 'none'; go(m.key, 'spawn'); }; listEl.appendChild(b); }
   document.getElementById('bMaps').onclick = () => { listEl.style.display = listEl.style.display === 'flex' ? 'none' : 'flex'; };
 
