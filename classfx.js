@@ -37,17 +37,18 @@
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
   const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
-  // A support rune can ride on any skill: { el: 'fire' | 'ice' | 'bolt' } recolours the skill's steel and wind into that element,
+  // A support rune can ride on any skill: { el: 'fire' | 'ice' | 'bolt' } leaves bits of that element along cuts, shots and hits (the skill keeps its own colours),
   // { add: 'fire' | 'ice' | 'bolt' | 'poison' | 'bleed' } only leaves bits of it along cuts, shots and hits. Pass it as o.rune to
   // CFX.play / CFX.hit / CFX.proj, or set it for everything with CFX.setRune(r). Each part remembers the rune it was born under.
   const BASE = { steel: PAL.steel, wind: PAL.wind }, TINT = { fire: [PAL.fire, PAL.ember], ice: [PAL.ice, { ink: '#6ac0f0', mid: '#c8ecff', lite: '#f2fbff', hi: '#ffffff', glow: '#7ad0ff' }], bolt: [PAL.bolt, { ink: '#8a5cff', mid: '#c8b0ff', lite: '#efe6ff', hi: '#ffffff', glow: '#a080ff' }] };
-  let RN = null; const useR = r => { RN = r || C.rune || null; const t = RN && RN.el && TINT[RN.el]; PAL.steel = t ? t[0] : BASE.steel; PAL.wind = t ? t[1] : BASE.wind; };
+  // owner 2026-12-08: element runes keep the skill's own colours and only add bits; rune.tint = 1 brings the recolour back
+  let RN = null; const useR = r => { RN = r || C.rune || null; const t = RN && RN.tint && RN.el && TINT[RN.el]; PAL.steel = t ? t[0] : BASE.steel; PAL.wind = t ? t[1] : BASE.wind; };
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); o.rn = RN; parts.push(o); return o; };
   let ECH = 0; const KB = () => ((RN && RN.big) || 1) * (ECH ? 0.82 : 1);   // วงใหญ่ makes slashes, rings, cracks and waves bigger; a ตีซ้ำ echo is a little smaller
   function runeBits(x, y, z, n, sp, t0) { const k = RN && (RN.add || RN.el); if (!k) return; for (let i = 0; i < n; i++) { const X0 = x + rnd(-sp, sp), Z0 = Math.max(2, z + rnd(-sp, sp) * 0.6), o = { t: -(t0 || 0) - i * 0.015 };
     if (k === 'fire') bit('flame', X0, y, Z0, rnd(-20, 20), 0, rnd(40, 110), rnd(0.3, 0.5), Object.assign(o, { pal: PAL.fire, sz: rnd(5, 9) }));
     else if (k === 'ice') bit('shard', X0, y, Z0, rnd(-40, 40), 0, rnd(20, 90), 0.45, Object.assign(o, { pal: PAL.ice, sz: rnd(3, 6), g: 500 }));
-    else if (k === 'bolt') bit('spark', X0, y, Z0, rnd(-200, 200), 0, rnd(-200, 200), 0.14, Object.assign(o, { pal: PAL.bolt, sz: 5 }));
+    else if (k === 'bolt') bit('spark', X0, y, Z0, rnd(-150, 150), 0, rnd(-150, 150), 0.26, Object.assign(o, { pal: PAL.bolt, sz: 7 }));
     else if (k === 'poison') bit('bubble', X0, y, Z0, rnd(-20, 20), 0, rnd(20, 70), 0.5, Object.assign(o, { pal: PAL.venom, sz: rnd(3, 5) }));
     else bit('bubble', X0, y, Z0, rnd(-70, 70), 0, rnd(40, 150), 0.5, Object.assign(o, { pal: PAL.crimson, sz: rnd(2.5, 4), g: 700 })); } }
 
