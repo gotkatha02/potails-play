@@ -244,9 +244,10 @@
     while (rp.xp >= xpNeed(rp.lv) && rp.lv < 99) { rp.xp -= xpNeed(rp.lv); rp.lv++; rp.pts += 3; rp.hp = maxHp(); rp.mp = maxMp(); pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.5, txt: 'เลเวลอัป! Lv ' + rp.lv, c: '#8affc0', big: 1 }); }
     saveRp();
   }
+  let evadeN = 0; // successful roll dodges (an attack landed during the roll's i-frames); hero passives read this
   function hurtHero(dmg, st) {
     if (deadT > 0 || busy) return;
-    if (hero.roll && hero.roll.t < hero.roll.T) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.05, t: 0, txt: 'หลบ', c: '#bfe8ff' }); return; }
+    if (hero.roll && hero.roll.t < hero.roll.T) { if (!hero.roll.ev) { hero.roll.ev = 1; evadeN++; pops.push({ x: hero.x, y: hero.y, z: HP * 1.25, t: -0.15, txt: 'EVADE', c: '#bfe8ff', big: 1 }); } return; }
     if (st) addStatus(st);
     dmg *= taken(); rp.hp -= dmg; hurtT = 0.35; calmT = 0;
     pops.push({ x: hero.x, y: hero.y, z: HP * 1.05, t: 0, txt: '-' + Math.round(dmg), c: '#ff6a5a' });
@@ -945,7 +946,7 @@
     g.globalCompositeOperation = 'source-over';
   }
 
-  window.__roll = roll; window.__lock = m => lockOn(m); window.__tgt = () => tgt; window.__st = k => addStatus(k); window.__cast = cast; window.__drink = drink; window.__fx = () => [fxSt, skill]; window.__rp = () => rp; window.__mons = () => mons; window.__atk = v => { atkHeld = v; };
+  window.__roll = roll; window.__hurt = hurtHero; window.__lock = m => lockOn(m); window.__tgt = () => tgt; window.__st = k => addStatus(k); window.__cast = cast; window.__drink = drink; window.__fx = () => [fxSt, skill]; window.__rp = () => rp; window.__mons = () => mons; window.__atk = v => { atkHeld = v; };
   window.__tp = (x, y, mood, zoom, lay) => { hero.x = x; hero.y = y; if (mood) moodSel = mood; if (zoom) zoomK = zoom; if (lay != null) layer = lay; };   // for screenshot tests
   window.__go = (key, at) => go(key, at);
   window.__hp = () => [L && L.key, hero.x, hero.y];
