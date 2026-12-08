@@ -20,7 +20,7 @@
 <div class="row sk" id="sk"></div>
 <div class="row" id="opt"></div>
 <script src="wolfspr/data.js"></script><script src="wolfspr/swords.js"></script><script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=20"></script>
+<script src="classfx.js?v=21"></script>
 <script>
 (() => {
   const cv = document.getElementById('cv'), g = cv.getContext('2d'), HP = 82, VW = 720, VH = 400;
@@ -244,7 +244,7 @@
   mk(() => 'ฟันผ่าแบบมีคอมโบ 10', () => { setClass(0); st.combo = 10; comboDemo = 1; basicN = 0; play(SK[2]); });
   let last = performance.now(), auto = !/[?&]manual/.test(location.search);
   const frame = dt => { if (CFX.hs > 0) CFX.hs -= dt; else step(dt); draw(); };
-  window.__fx = { play: id => { const i = CL.findIndex(c => c[1].some(S => S.id === id)); if (CL[i][1] !== SK) setClass(i); play(SK.find(S => S.id === id)); }, frame, st, combo: n => { st.combo = n; }, set: o => { if (o.rune != null) { runeI = o.rune; modI = o.mod || 0; setR(); } if (o.ground != null) ground = o.ground; if (o.loop != null) loop = o.loop; } };
+  window.__fx = { ids: () => CL.map(c => [c[0], c[1].map(S => [S.id, S.n, S.t])]), play: id => { const i = CL.findIndex(c => c[1].some(S => S.id === id)); if (CL[i][1] !== SK) setClass(i); play(SK.find(S => S.id === id)); }, frame, st, combo: n => { st.combo = n; }, set: o => { if (o.rune != null) { runeI = o.rune; modI = o.mod || 0; setR(); } if (o.ground != null) ground = o.ground; if (o.loop != null) loop = o.loop; } };
   window.loadWolfHero('wolfspr/').then(h => { rig = h.rig; meta = h.meta; setClass(0); const tick = now => { const dt = Math.min(0.05, (now - last) / 1000) * speed; last = now; if (auto) frame(dt); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
 })();
 </script></body></html>
