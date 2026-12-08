@@ -998,7 +998,7 @@
     .then(() => {
       useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1]; skUi();
       document.getElementById('load').remove(); resize();
-      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; if (CFX.hs > 0 && hsRest <= 0) { CFX.hs = Math.min(CFX.hs, 0.07) - dt; if (CFX.hs <= 0) hsRest = 0.45; } else { if (hsRest > 0) { hsRest -= dt; CFX.hs = 0; } update(dt); }   // hit-stop: short, and at most one per 0.45 s, so skills that hit many times do not stutter draw(dt); requestAnimationFrame(tick); };
+      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; if (CFX.hs > 0 && hsRest <= 0) { CFX.hs = Math.min(CFX.hs, 0.07) - dt; if (CFX.hs <= 0) hsRest = 0.45; } else { if (hsRest > 0) { hsRest -= dt; CFX.hs = 0; } update(dt); } /* hit-stop: short, at most one per 0.45 s, so skills that hit many times do not stutter */ draw(dt); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }).catch(e => { document.getElementById('load').textContent = 'โหลดไม่ได้: ' + e; });
 }
