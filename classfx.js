@@ -53,7 +53,7 @@
   let RN = null; const useR = r => { RN = r || C.rune || null; const t = RN && RN.tint && RN.el && TINT[RN.el]; PAL.steel = t ? t[0] : BASE.steel; PAL.wind = t ? t[1] : BASE.wind; };
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); o.rn = RN; parts.push(o); return o; };
   // C.J = the 'juice' dials (test page): area = size of every area effect, part = particle count, glow = light strength, smoke / wave / dist / exag = 0 off .. 2 strong, shake = screen shake strength
-  C.J = { area: 1, part: 1, glow: 1, smoke: 0, shake: 1, wave: 0, dist: 0, exag: 0 }; C.waves = [];
+  C.J = { area: 1.5, part: 1, glow: 1, smoke: 1, shake: 1, wave: 1, dist: 1, exag: 1 }; C.waves = [];   // owner 2026-12-08: all on except extra particles
   let ECH = 0; const KB = () => ((RN && RN.big) || 1) * (ECH ? 0.82 : 1) * C.J.area;   // วงใหญ่ makes slashes, rings, cracks and waves bigger; a ตีซ้ำ echo is a little smaller
   function runeBits(x, y, z, n, sp, t0) { const k = RN && (RN.add || RN.el); if (!k) return; C.runeN = (C.runeN || 0) + n; for (let i = 0; i < n; i++) { const X0 = x + rnd(-sp, sp), Z0 = Math.max(2, z + rnd(-sp, sp) * 0.6), o = { t: -(t0 || 0) - i * 0.015 };
     if (k === 'fire') bit('flame', X0, y, Z0, rnd(-20, 20), 0, rnd(40, 110), rnd(0.3, 0.5), Object.assign(o, { pal: PAL.fire, sz: rnd(5, 9) }));
