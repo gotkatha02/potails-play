@@ -27,6 +27,7 @@
     chi: { ink: '#22c8a8', mid: '#8af0d8', lite: '#dcfff6', hi: '#ffffff', glow: '#28e0b8' },
     sun: { ink: '#f0a820', mid: '#ffe27a', lite: '#fff8d0', hi: '#ffffff', glow: '#ffd040' },
     hunt: { ink: '#5ab83a', mid: '#b6ec7c', lite: '#ecffd4', hi: '#ffffff', glow: '#6fd040' },
+    arcane: { ink: '#8a5cff', mid: '#c4b0ff', lite: '#efe8ff', hi: '#ffffff', glow: '#9c7cff' },
     fire: { ink: '#ff5a1c', mid: '#ffa040', lite: '#ffe08a', hi: '#fffbe6', glow: '#ff6a1a' },
     ice: { ink: '#4ab0f0', mid: '#a8e0ff', lite: '#eafaff', hi: '#ffffff', glow: '#5ac8ff' },
     bolt: { ink: '#a070ff', mid: '#ffe85a', lite: '#fffbd0', hi: '#ffffff', glow: '#c0a0ff' },
@@ -265,6 +266,23 @@
   };
   // ---------- heavy warrior (class 1): amber weight and broken ground, red when he rages ----------
   Object.assign(R, {
+    // ศรเวทนำวิถี: o.n arrows of violet light burst up from the hand in a fan, then curve down into the targets (o.to = [{x,y}], cycled); o.onHit(i, d) when arrow i lands
+    seekArrows(o) { const pal = PAL.arcane, n = o.n || 5, to = o.to && o.to.length ? o.to : [{ x: o.tx, y: o.ty }], x0 = o.x + o.f * 22, y0 = o.y, z0 = C.HP * 0.62;
+      flash(x0, y0, z0, 60, pal, { a: 0.6, T: 0.2 }); glint(x0, y0, z0, { pal, r: 18, T: 0.22 }); ring(x0, y0, 46, { T: 0.3, pal, lw: 4 });
+      for (let i = 0; i < n; i++) { const d = to[i % to.length], sd = (i - (n - 1) / 2) / Math.max(1, (n - 1) / 2), dl = 0.05 + i * 0.07, T = 0.62 + Math.abs(sd) * 0.1;
+        // cubic curve: out sideways and up behind the hand, then down onto the target from above
+        const P = [[x0, y0, z0], [x0 - o.f * 60 + sd * 30, y0 + sd * 95, z0 + 85 + rnd(0, 25)], [d.x - o.f * 40 + sd * 40, d.y + sd * 30, 140], [d.x, d.y, 36]];
+        const at3 = p => { const q = 1 - p, a = q * q * q, b = 3 * q * q * p, c = 3 * q * p * p, e = p * p * p; return [0, 1, 2].map(k => a * P[0][k] + b * P[1][k] + c * P[2][k] + e * P[3][k]); };
+        const sx = v => [SX(v[0]), SY(v[1]) - v[2] * S]; let em = 0;
+        add({ T, delay: dl, L: 1, d(p) { const e = p * p * (1.6 - 0.6 * p), h = at3(e), hh = sx(h), tail = []; for (let k = 0; k <= 10; k++) tail.push(sx(at3(Math.max(0, e - 0.26 * k / 10))));
+            G.lineCap = 'round'; G.lineJoin = 'round'; G.globalCompositeOperation = 'lighter';
+            for (const [w, al, c] of [[22, 0.16, pal.ink], [11, 0.4, pal.glow], [4, 0.9, pal.hi]]) { G.beginPath(); G.moveTo(...tail[0]); for (const q of tail) G.lineTo(...q); G.lineWidth = w * S; G.strokeStyle = c; G.globalAlpha = al; G.stroke(); }
+            G.globalAlpha = 1; light(h[0], h[1], h[2], 34, pal.glow, 0.5); G.globalCompositeOperation = 'source-over';
+            const b = tail[1], an = Math.atan2(hh[1] - b[1], hh[0] - b[0]); G.translate(hh[0], hh[1]); G.rotate(an); G.scale(S * 1.4, S * 1.4);
+            G.beginPath(); G.moveTo(16, 0); G.lineTo(-4, -6.5); G.lineTo(0, 0); G.lineTo(-4, 6.5); G.closePath(); G.fillStyle = pal.ink; G.fill(); G.beginPath(); G.moveTo(12, 0); G.lineTo(-1, -3.5); G.lineTo(1, 0); G.lineTo(-1, 3.5); G.closePath(); G.fillStyle = pal.hi; G.fill(); },
+          u(dt) { if ((em += dt) > 0.035) { em = 0; const h = at3(this.t / T); bit('spark', h[0], h[1], h[2], rnd(-60, 60), rnd(-20, 20), rnd(-60, 60), 0.22, { pal, sz: 3.5 }); }
+            if (!this.fin && this.t + dt >= T) { this.fin = 1; flash(d.x, d.y, 40, 70, pal, { a: 0.6, T: 0.18 }); ring(d.x, d.y, 40, { T: 0.26, pal, lw: 4 }); C.hit(d.x, d.y, 40, { pal, light: i < n - 1, ang: rnd(-0.6, 0.6), f: o.f, crit: o.crit && i === n - 1 }); if (o.onHit) o.onHit(i, d); } } }); } },
+
     // ทุบหนัก: a slow lift that gathers weight, then one blow that breaks the ground under the target
     smashUp(o) { const x = o.x - o.f * 16, z = C.HP * 1.32; gather(x, o.y, z, { pal: PAL.ember, T: 0.45, r: 100, n: 9 }); flash(x, o.y, z, 80, PAL.ember, { T: 0.5, a: 0.45, delay: 0.1 }); glint(x, o.y, z, { pal: PAL.ember, delay: 0.3, T: 0.22, r: 30 });
       slash({ x: o.x + o.f * 6, y: o.y, f: o.f, a0: -2.4, a1: 0.66, sq: 1, r: 140, w: 74, T: 0.3, pal: PAL.ember, z: C.HP * 0.55, delay: (o.lead || 0.5) - 0.11, t0: 0 }); },

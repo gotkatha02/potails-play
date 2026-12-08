@@ -20,7 +20,7 @@
 <div class="row sk" id="sk"></div>
 <div class="row" id="opt"></div>
 <script src="wolfspr/data.js"></script><script src="wolfspr/swords.js"></script><script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=70"></script>
+<script src="classfx.js?v=71"></script>
 <script>
 (() => {
   const cv = document.getElementById('cv'), g = cv.getContext('2d'), HP = 82, VW = 720, VH = 400;
@@ -117,6 +117,7 @@
     { id: 'scent', n: 'กลิ่นเหยื่อ', t: 'ติดตัว', d: 'ฆ่าเป้าที่หมายหัว หมายหัวใช้ได้ใหม่ทันทีและวิ่งเร็วขึ้น 3 วินาที (ในหน้านี้: เป้าที่หมายหัวตาย เครื่องหมายบินกลับเข้าตัว)', pre: () => { const d = mainD(); CFX.mark(d, 'hunt', 1.2); later = [[1, () => { basicN = 1; }], [1.5, () => { fx('scent', { tx: d.x, ty: d.y }); }], [1.85, () => { st.swift = 1.6; swiftStay = 1; }]]; } }];
   const ELS = ['fire', 'ice', 'bolt'], setEl = (d, el) => { d.hit = 0.15; if (d.el && d.el !== el) { fx('react', { x: d.x, y: d.y, a: d.el, b: el }); d.el = null; shake = 0.2; } else { if (!d.el) CFX.mark(d, 'el', 9); d.el = el; } };
   const EM = [
+    { id: 'seek', n: 'ศรเวทนำวิถี', t: 'กดใช้', d: 'ร่ายเวท ยิงศรเวท 5 ดอกพุ่งขึ้นเป็นพัด แล้วโค้งลงหาเป้าเองทีละดอก (ในหน้านี้กระจายใส่เป้า 3 ตัว)', seq: [[0, 'buff']], sp: 1.3, dur: 1.1, pre: () => { hold = 2.2; }, ev: [[0.15, () => fx('seekArrows', { n: 5, to: dum, onHit: (i, d) => { d.hit = 0.15; if (i === 4) shake = 0.2; } })]] },
     { id: 'orb', n: 'ลูกพลังธาตุ', t: 'กดใช้', d: 'ยิงลูกเวท เปลี่ยนธาตุวนไปทุกครั้ง ไฟ น้ำแข็ง สายฟ้า (ในหน้านี้ยิง 3 ลูกใส่เป้า 3 ตัว เป้าที่โดนมีสัญลักษณ์ธาตุบนหัว)', seq: [[0, 'attack1'], [0.4, 'attack2'], [0.8, 'attack1']], sp: 1.6, dur: 1.2, pre: () => { for (const d of dum) d.el = null; hold = 2.5; }, ev: [0, 1, 2].map(i => [0.12 + i * 0.4, () => { const d = dum[i]; fx('orb', { el: ELS[i], tx: d.x, ty: d.y, onEnd: () => setEl(d, ELS[i]) }); }]) },
     { id: 'lore', n: 'ความรู้ธาตุ', t: 'ติดตัว', d: 'ศัตรูที่ติดธาตุหนึ่งอยู่ แล้วโดนอีกธาตุ เกิดปฏิกิริยาดาเมจเพิ่ม (ในหน้านี้: เป้าติดไฟ แล้วโดนลูกน้ำแข็ง)', seq: [[0, 'attack1'], [0.5, 'attack2']], sp: 1.6, dur: 0.9, pre: () => { for (const d of dum) d.el = null; }, ev: [[0.12, () => fx('orb', { el: 'fire', tx: mainD().x, ty: mainD().y, onEnd: () => setEl(mainD(), 'fire') })], [0.62, () => fx('orb', { el: 'ice', tx: mainD().x, ty: mainD().y, onEnd: () => setEl(mainD(), 'ice') })]] },
     { id: 'pillar', n: 'เสาเพลิง', t: 'กดใช้', d: 'เสาไฟพุ่งขึ้นที่เป้า ศัตรูติดไฟ', seq: [[0, 'buff']], sp: 1.2, dur: 0.6, pre: () => { for (const d of dum) d.el = null; hold = 2.4; }, ev: [[0.12, () => fx('pillar', { x: mainD().x, y: mainD().y, onHit: () => { setEl(mainD(), 'fire'); shake = 0.2; } })]] },
