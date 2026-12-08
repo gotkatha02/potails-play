@@ -88,7 +88,7 @@
 <script src="wolfspr/data.js"></script>
 <script src="wolfspr/swords.js"></script>
 <script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=67"></script>
+<script src="classfx.js?v=68"></script>
 <script src="maps5/index.js"></script>
 <script>
 {
@@ -509,7 +509,24 @@
       go() { const v = lvK('wave'); act([[0, 'attack1']], 1.6, 0.4, [[0.14, () => { fx('waveCast'); mkWave(1.2 * v, 0.5, 1); }]]); } },
     { id: 'wind', n: 'ดาบอาบลม', t: 'b', cd: 30, mp: 15, d: () => '15 วินาที: ตีธรรมดาทุกครั้งที่ 3 ปล่อยคลื่นเล็ก ' + pc(0.45 + 0.05 * L1('wind')),
       go() { windT = 15; windN = 0; fx('wind'); act([[0, 'buff']], 1.4, 0.35, []); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'ดาบอาบลม', c: '#dff6ff', big: 1 }); } }];
-  const skPts = () => rp.jl - CS.reduce((a, S) => a + slv(S.id), 0), barSk = i => CS.find(S => S.id === rp.bar[i] && slv(S.id));
+  // trial of class-3 skills on real monsters: open with ?try=1 (เทพระบำ) or ?try=2 (ดาบสิ้นลม). The 4 skill buttons become the trial set; nothing is saved, no mana, short cooldowns
+  const circ = r => (dx, dy) => Math.hypot(dx, dy / 0.7) < r;
+  const hitAt = (x, y, r, mult, stun, ho) => { let n = 0; for (const m of mons) { if (!alive(m) || Math.hypot(m.x - x, (m.y - y) / 0.7) > r * CFX.J.area) continue; const [d, c] = skDmg(mult); hitMon(m, d, c, stun); CFX.hit(m.x, m.y, m.d.h * 15, Object.assign({ crit: c, f: hero.face }, ho)); n++; } addCombo(n ? 1 : 0); return n; };
+  const pullMons = (r, k) => { for (const m of mons) if (alive(m) && !isBoss(m)) { const d = Math.hypot(m.x - hero.x, m.y - hero.y); if (d < r && d > 40) { const nx = m.x + (hero.x - m.x) * k, ny = m.y + (hero.y - m.y) * k; if (walk(nx, ny)) { m.x = nx; m.y = ny; } } } };
+  const slide = (T, v) => { const ev = []; for (let t = 0.02; t < T; t += 0.03) ev.push([t, () => { const nx = hero.x + skill.f0 * v * 0.03; if (walk(nx, hero.y)) hero.x = nx; }]); return ev; };
+  const aim = () => { const m = alive(tgt) ? tgt : nearMon(380); return m ? { x: m.x, y: m.y, m } : { x: hero.x + hero.face * 180, y: hero.y }; };
+  const TRYS = ({
+    1: [
+      { id: 't_helix', n: 'ระบำพันใบมีด', t: 'a', cd: 4, mp: 0, go() { act([0, 1, 2, 3].map(i => [i * 0.26, i % 2 ? 'attack1' : 'attack2']), 1.9, 1.15, slide(1.05, 230), { spin: 1 }); fx('helixDance', { T: 1.05, onTick: n => { pullMons(260, 0.22); hitIn(circ(160), 0.7, 0.3, 1, { light: n % 3 > 0, pal: CFX.PAL.gold, ang: n % 2 ? -0.2 : 0.2 }); } }); } },
+      { id: 't_shade', n: 'เงาระบำ', t: 'a', cd: 4, mp: 0, go() { const p = aim(); act([[0, 'attack1'], [0.75, 'buff']], 1.4, 1.1, [[0.08, () => fx('shadowDance', { tx: p.x, ty: p.y, onHit: r => { hitAt(p.x, p.y, r, 3, 2, { big: 1, pal: CFX.PAL.gold, ang: 0.4 }); shk = 0.2; } })]]); } },
+      { id: 't_last', n: 'ระบำสุดท้าย', t: 'a', cd: 10, mp: 0, go() { const x = hero.x, y = hero.y; act([[0, 'buff'], [0.3, 'attack2'], [0.9, 'attack1'], [1.5, 'attack2'], [2.1, 'attack1'], [2.7, 'attack2'], [3.3, 'attack1'], [4, 'attack3']], 1.6, 4.5, [], { spin: 1 }); fx('lastDance', { T: 4, r: 300, onTick: n => { pullMons(330, 0.1); hitAt(x, y, 300, 0.5, 0.3, { light: 1, pal: CFX.PAL.gold, ang: n % 2 ? 0.6 : -0.6 }); }, onEnd: r => { hitAt(x, y, r, 4, 3, { big: 1, pal: CFX.PAL.gold, ang: 1.2 }); shk = 0.45; } }); } },
+      CS[2]],
+    2: [
+      { id: 't_sky', n: 'เส้นตัดฟ้า', t: 'a', cd: 4, mp: 0, go() { const x0 = hero.x, f = hero.face; let x2 = x0; for (let d = 20; d <= 470; d += 20) { if (!walk(x0 + f * d, hero.y)) break; x2 = x0 + f * d; } const y = hero.y; act([[0, 'attack1'], [0.2, 'idle']], 1.6, 0.75, [[0.1, () => { fx('skyLine', { x: x0, x2, onHit: () => { for (const m of mons) if (alive(m) && (m.x - x0) * f > -20 && (m.x - x2) * f < 40 && Math.abs(m.y - y) < 75) { const [d, c] = skDmg(3.2); hitMon(m, d, c, 2); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, big: 1, pal: CFX.PAL.gold, ang: 0.05, f }); } shk = 0.3; } }); hero.x = x2; }]]); } },
+      { id: 't_ten', n: 'สิบดาบในหนึ่งลม', t: 'a', cd: 4, mp: 0, go() { const p = aim(); act([[0, 'attack1']], 1.2, 0.9, [[0.1, () => fx('tenCuts', { tx: p.x, ty: p.y, onHit: i => { hitAt(p.x, p.y, i === 9 ? 110 : 60, i === 9 ? 2.4 : 0.35, i === 9 ? 2 : 0.2, i === 9 ? { big: 1, pal: CFX.PAL.gold, ang: 0.25 } : { light: 1, ang: (i * 2.4) % 3.14 - 1.57 }); if (i === 9) shk = 0.3; } })]]); } },
+      { id: 't_breath', n: 'ดาบสิ้นลม', t: 'a', cd: 10, mp: 0, go() { const to = mons.filter(m => alive(m) && Math.hypot(m.x - hero.x, m.y - hero.y) < 560); act([[0, 'attack1'], [0.25, 'buff']], 0.8, 1.8, [[0.2, () => fx('lastBreath', { T: 1.1, to, onHit: m => { if (!alive(m)) return; const [d, c] = skDmg(5); hitMon(m, d, c, 3); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, big: 1, pal: CFX.PAL.gold, ang: 0.3, f: hero.face }); shk = 0.45; } })]]); } },
+      CS[4]] })[new URLSearchParams(location.search).get('try')];
+  const skPts = () => rp.jl - CS.reduce((a, S) => a + slv(S.id), 0), barSk = i => TRYS ? TRYS[i] : CS.find(S => S.id === rp.bar[i] && slv(S.id));
   const windHit = () => { if (windT > 0 && ++windN % 3 === 0) fx('windWave'), mkWave(0.45 + 0.05 * L1('wind'), 0.3, 0.7); };
   function cast(i) {
     const S = barSk(i); if (!S || skill || deadT > 0 || busy || hero.roll || stunned()) return;
