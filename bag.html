@@ -4,7 +4,7 @@
 <title>UI กระเป๋านักเรียน</title>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#3a1c10;--gold:#f6b93b;--red:#e2513f;--H:min(340px,92vh)}
+:root{--ink:#3a1c10;--gold:#f6b93b;--red:#e2513f;--H:min(97vh,48vw);--PH:min(var(--H),calc((100vw - var(--H)*.78 - 14px)/1.534))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font:600 14px Mali,"Noto Sans Thai",system-ui,sans-serif;color:var(--ink)}
 body{background:#9ccf7a conic-gradient(#93c872 25%,#9ccf7a 0 50%,#93c872 0 75%,#9ccf7a 0) 0 0/90px 90px}
@@ -12,8 +12,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #hint{position:fixed;left:12px;top:10px;background:rgba(255,248,230,.92);padding:6px 10px;border-radius:10px;border:2px solid var(--ink);max-width:60vw}
 #open{position:fixed;right:12px;bottom:10px;width:78px;height:96px;background:url(bagmock/bag_closed.webp) center/contain no-repeat;filter:drop-shadow(0 4px 0 rgba(40,20,10,.35));transition:transform .12s}
 #open:active{transform:scale(.92)}
-#shade{position:fixed;inset:0;background:rgba(20,16,40,.5);opacity:0;pointer-events:none;transition:opacity .2s}
-#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;pointer-events:none}
+#shade{position:fixed;inset:0;background:rgba(20,16,40,.18);opacity:0;pointer-events:none;transition:opacity .2s}
+#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;padding:4px;pointer-events:none}
 body.on #hint,body.on #open{display:none} body.on #shade{opacity:1;pointer-events:auto} body.on #ui{pointer-events:auto}
 /* the bag: two pictures on one canvas, the things sit in the opening */
 #bag{position:relative;height:var(--H);aspect-ratio:594/760;flex:none;transform:translateY(125%) rotate(-10deg);transition:transform .34s cubic-bezier(.2,1.45,.4,1);filter:drop-shadow(0 6px 0 rgba(20,10,30,.35))}
@@ -22,24 +22,24 @@ body.on #bag{transform:none}
 #bagO{opacity:0} body.zip #bagO{opacity:1} body.zip #bagC{opacity:0}
 body.zip #bag{animation:puff .3s .1s}
 @keyframes puff{40%{transform:scale(1.05,.96)}70%{transform:scale(.98,1.03)}}
-#grid{position:absolute;left:17%;right:13%;top:17%;bottom:36.5%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:2% 1%;align-items:end}
-.it{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:translateY(70%) scale(.6);opacity:0;transition:transform .3s cubic-bezier(.2,1.6,.4,1),opacity .12s}
+#grid{position:absolute;inset:0}
+.it{position:absolute;left:var(--x);top:var(--y);height:var(--h);z-index:var(--z);translate:-50% -50%;transform:translateY(60%) scale(.5);opacity:0;transition:transform .3s cubic-bezier(.2,1.6,.4,1),opacity .12s}
+#flap{position:absolute;inset:0;background:url(bagmock/bag_open.webp) center/100% 100%;clip-path:polygon(0 68%,17% 68%,19% 66%,23% 65.2%,79% 65.2%,83% 66%,85% 68%,100% 68%,100% 100%,0 100%);z-index:6;pointer-events:none;opacity:0}body.zip #flap{opacity:1;transition:opacity .1s .15s}
 body.zip .it{transform:rotate(var(--r));opacity:1}
-.it img{max-width:100%;max-height:calc(100% - 13px);object-fit:contain;filter:drop-shadow(0 2px 0 rgba(10,8,30,.5))}
-.it span{font:700 9.5px Mali,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 0 #151a3c,0 0 3px #151a3c;line-height:13px}
-.it.sel{transform:translateY(-12%) scale(1.18)!important;z-index:2}.it.sel span{color:var(--gold)}
-.it.off img{filter:grayscale(.55) brightness(.8) drop-shadow(0 2px 0 rgba(10,8,30,.5))}
+.it img{height:100%;display:block;filter:drop-shadow(0 2px 0 rgba(10,8,30,.5))}
+.it span{position:absolute;left:50%;bottom:-4%;translate:-50% 0;font:700 calc(var(--H)/30) Mali,sans-serif;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:99px;padding:0 .6em;white-space:nowrap;display:none}.it.sel span{display:block}
+.it.sel{transform:translateY(-10%) scale(1.15) rotate(0deg)!important;z-index:5}
 .it.new::after{content:"";position:absolute;right:0;top:0;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--ink);animation:bob 1s infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
-#pocket{position:absolute;left:20%;right:19%;top:66%;height:15%;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 12px Mali,sans-serif;color:#fff;text-shadow:0 1px 0 #151a3c;opacity:0;transition:opacity .2s .3s}
+#pocket{position:absolute;left:20%;right:19%;top:66%;height:15%;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 calc(var(--H)/26) Mali,sans-serif;color:#fff;text-shadow:0 1px 0 #151a3c;z-index:7;opacity:0;transition:opacity .2s .3s}
 body.zip #pocket{opacity:1}#pocket.sel{color:var(--gold);box-shadow:0 0 0 3px var(--gold) inset}
-#shut{position:absolute;left:50%;top:3%;transform:translateX(-50%);font:700 11px Mali,sans-serif;background:#fff8e6;border:2px solid var(--ink);border-radius:8px;padding:1px 8px;opacity:0;transition:opacity .2s .3s}
+#shut{position:absolute;left:50%;top:3%;transform:translateX(-50%);z-index:7;font:700 calc(var(--H)/28) Mali,sans-serif;background:#fff8e6;border:2px solid var(--ink);border-radius:8px;padding:1px 8px;opacity:0;transition:opacity .2s .3s}
 body.zip #shut{opacity:1}
 /* the page that comes out of the bag */
-#page{position:relative;height:var(--H);aspect-ratio:1100/717;max-width:calc(100vw - var(--H)*.79 - 30px);flex:none;font-size:calc(var(--H)/23);transform:translateX(-35%) scale(.3) rotate(-12deg);opacity:0;transition:transform .3s cubic-bezier(.2,1.35,.4,1),opacity .14s;transform-origin:0 55%;filter:drop-shadow(4px 6px 0 rgba(20,10,30,.35))}
+#page{position:relative;height:var(--PH);aspect-ratio:1100/717;flex:none;font-size:calc(var(--PH)/23);transform:translateX(-35%) scale(.3) rotate(-12deg);opacity:0;transition:transform .3s cubic-bezier(.2,1.35,.4,1),opacity .14s;transform-origin:0 55%;filter:drop-shadow(4px 6px 0 rgba(20,10,30,.35))}
 body.zip #page.show{transform:none;opacity:1}
 .pg{position:absolute;inset:0;background:center/100% 100% no-repeat}
-.paper{background-image:url(bagmock/p_paper.webp)}.cardp{background-image:url(bagmock/p_card.webp)}
+.paper{background-image:url(bagmock/p_paper.webp)}.cardp{background-image:url(bagmock/p_card.webp);inset:auto;left:13%;top:14%;width:80%;aspect-ratio:1100/716;font-size:.8em;transform:rotate(-1.5deg);filter:drop-shadow(2px 3px 0 rgba(40,20,10,.3))}
 .ttl{position:absolute;left:17.5%;right:17%;top:5.5%;font:700 1.25em Mali,sans-serif;display:flex;justify-content:space-between;align-items:baseline}.ttl small{font-size:.68em;opacity:.75}
 .rows{position:absolute;left:17.5%;right:5%;top:15.7%;height:72%}
 .r{height:12.5%;display:flex;align-items:center;gap:.5em;padding:0 .3em;border-radius:.4em}
@@ -65,27 +65,27 @@ body.zip #page.show{transform:none;opacity:1}
 .cell{aspect-ratio:1;background:url(bagmock/b_slot.webp) center/100% 100%;position:relative;display:flex;align-items:center;justify-content:center;font-size:.66em;text-align:center;line-height:1.1;padding:8%}
 .cell em{position:absolute;right:12%;bottom:8%;font-style:normal;color:var(--gold)}.cell.e{opacity:.55}
 .stub{position:absolute;left:17.5%;right:6%;top:30%;text-align:center;font-size:1.1em;line-height:1.7}
-@media (orientation:portrait){#ui{flex-direction:column}:root{--H:min(250px,36vh)}#page{max-width:96vw}}
+@media (orientation:portrait){#ui{flex-direction:column}:root{--H:min(46vh,118vw);--PH:min(50vh,62vw)}}
 </style></head><body>
 <div id="hint">UI กระเป๋านักเรียน (ภาพจริง รอบแรก)<br>กดกระเป๋ามุมขวาล่าง แล้วแตะของข้างใน</div>
 <button id="open" aria-label="เปิดกระเป๋า"></button>
 <div id="shade"></div>
 <div id="ui">
-  <div id="bag"><img id="bagC" src="bagmock/bag_closed.webp" alt=""><img id="bagO" src="bagmock/bag_open.webp" alt=""><div id="grid"></div><button id="pocket">ของในกระเป๋า</button><button id="shut">รูดซิปปิด</button></div>
+  <div id="bag"><img id="bagC" src="bagmock/bag_closed.webp" alt=""><img id="bagO" src="bagmock/bag_open.webp" alt=""><div id="grid"></div><div id="flap"></div><button id="pocket">ของในกระเป๋า</button><button id="shut">รูดซิปปิด</button></div>
   <div id="page"></div>
 </div>
 <script>
-const ITEMS = [['card', 'บัตร', 'i_card', -4], ['report', 'สมุดพก', 'i_report', 3, 1], ['notes', 'สมุดจด', 'i_notes', -2], ['pencil', 'กล่องดินสอ', 'i_pencil', 2, 0, 1],
-  ['lunch', 'กล่องข้าว', 'i_lunch', 3, 0, 1], ['map', 'แผนที่', 'i_map', -3, 0, 1], ['sticker', 'สติกเกอร์', 'i_sticker', 2, 0, 1], ['phone', 'มือถือ', 'i_phone', -3, 0, 1]];
+const ITEMS = [['report', 'สมุดพก', 'i_report', 4, 1, 0, 40, 27, 23, 1], ['notes', 'สมุดจด', 'i_notes', 7, 0, 0, 68, 28, 23, 1], ['card', 'บัตรนักเรียน', 'i_card', -8, 0, 0, 33, 38, 15, 2], ['pencil', 'กล่องดินสอ', 'i_pencil', 3, 0, 1, 66, 42, 12, 2],
+  ['lunch', 'กล่องข้าว', 'i_lunch', -2, 0, 1, 36, 50, 15, 3], ['map', 'แผนที่', 'i_map', 4, 0, 1, 62, 55, 17, 3], ['sticker', 'สติกเกอร์', 'i_sticker', -7, 0, 1, 37, 64, 18, 4], ['phone', 'มือถือ', 'i_phone', 8, 0, 1, 70, 65, 18, 4]];
 const STUB = { pencil: 'กล่องดินสอ = อุปกรณ์ที่ใส่อยู่<br>(อาวุธ ชุด ของสวมทับ)', lunch: 'กล่องข้าว = ขวดยาและอาหาร', map: 'แผนที่พับ = รายชื่อแมพและวาร์ป', sticker: 'สมุดสติกเกอร์ = ความสำเร็จ<br>ได้สติกเกอร์เมื่อผ่านบอสหรือแมพ', phone: 'มือถือ = ตั้งค่า เพื่อน แชต' };
 const ST = [['พละ', 'STR', 15], ['กรีฑา', 'AGI', 15], ['สุขศึกษา', 'VIT', 5], ['วิทยาศาสตร์', 'INT', 5], ['งานช่าง', 'DEX', 5], ['ชมรมดูดวง', 'LUK', 5]]; let pts = 6;
 const SK = [['ฟันสามจังหวะ', 3, '#bfe0ff'], ['ใจนักดาบ', 2, '#ffd98a'], ['ฟันกวาดวง', 4, '#bfe0ff'], ['จังหวะไหลลื่น', 1, '#c8f0c0'], ['ฟันผ่า', 2, '#bfe0ff'], ['สมาธิดาบ', 0, '#ffd98a'], ['คลื่นดาบ', 1, '#bfe0ff'], ['ดาบอาบลม', 0, '#c8f0c0']]; const bar = [0, 2, 4, 6]; let pick = -1;
 const BAGI = [['ดาบไม้', ''], ['เศษผ้า', 12], ['เขี้ยวหอย', 7], ['ใบโอ๊ก', 31], ['ขวดเลือด', 3], ['ขวดมานา', 3], ['ชอล์ก', 5], ['แกนป่า', 1]];
 const $ = s => document.querySelector(s), grid = $('#grid'), page = $('#page'), B = document.body, pocket = $('#pocket'); let cur = null;
-ITEMS.forEach((it, i) => { const b = document.createElement('button'); b.className = 'it' + (it[4] ? ' new' : '') + (it[5] ? ' off' : ''); b.style.setProperty('--r', it[3] + 'deg'); b.style.transitionDelay = (0.2 + i * 0.04) + 's,0s'; b.innerHTML = '<img src="bagmock/' + it[2] + '.webp" alt=""><span>' + it[1] + '</span>'; b.onclick = () => show(it[0], b); grid.appendChild(b); it.el = b; });
+ITEMS.forEach((it, i) => { const b = document.createElement('button'); b.className = 'it' + (it[4] ? ' new' : ''); b.style.cssText = '--r:' + it[3] + 'deg;--x:' + it[6] + '%;--y:' + it[7] + '%;--h:' + it[8] + '%;--z:' + it[9]; b.style.transitionDelay = (0.2 + i * 0.04) + 's,0s'; b.innerHTML = '<img src="bagmock/' + it[2] + '.webp" alt=""><span>' + it[1] + '</span>'; b.onclick = () => show(it[0], b); grid.appendChild(b); it.el = b; });
 pocket.onclick = () => show('inside', pocket);
 function render(id) {
-  if (id === 'card') return '<div class="pg cardp"><div class="band">บัตรนักเรียน</div><div class="band">โรงเรียนหางฟู</div><div class="ph"><img src="bagmock/wolf.png" alt=""></div><div class="info"><div class="row"><b>ชื่อ</b>หมาป่าขาว</div><div class="row"><b>ห้อง</b>นักดาบ · คลาส 1</div><div class="row"><b>เลเวล</b>12 · เลเวลคลาส 8</div><div class="row"><b>ชมรม</b>ยังไม่มีกิลด์</div></div><img class="bc" src="bagmock/b_barcode.webp" alt=""><img class="stamp" src="bagmock/b_stamp.webp" alt=""></div>';
+  if (id === 'card') return '<div class="pg paper"></div><div class="pg cardp"><div class="band">บัตรนักเรียน</div><div class="band">โรงเรียนหางฟู</div><div class="ph"><img src="bagmock/wolf.png" alt=""></div><div class="info"><div class="row"><b>ชื่อ</b>หมาป่าขาว</div><div class="row"><b>ห้อง</b>นักดาบ · คลาส 1</div><div class="row"><b>เลเวล</b>12 · เลเวลคลาส 8</div><div class="row"><b>ชมรม</b>ยังไม่มีกิลด์</div></div><img class="bc" src="bagmock/b_barcode.webp" alt=""><img class="stamp" src="bagmock/b_stamp.webp" alt=""></div>';
   if (id === 'report') return '<div class="pg paper"><div class="ttl">สมุดพก · ผลการเรียน<small>แต้มเหลือ ' + pts + '</small></div><div class="rows">' + ST.map((s, i) => '<div class="r">' + s[0] + ' <small>' + s[1] + '</small><span class="sp"></span><span class="g"><i style="width:' + Math.min(100, s[2] * 2.5) + '%"></i></span><span style="width:1.6em;text-align:right">' + s[2] + '</span><span class="grade">' + (s[2] >= 20 ? 'A' : s[2] >= 12 ? 'B' : s[2] >= 8 ? 'C' : 'D') + '</span><button class="plus" data-s="' + i + '"' + (pts ? '' : ' disabled') + '></button></div>').join('') + '</div></div>';
   if (id === 'notes') return '<div class="pg paper"><div class="ttl">สมุดจด · สกิลนักดาบ<small>แตะสกิล แล้วแตะช่องปุ่ม</small></div><div class="rows">' + SK.map((s, i) => '<div class="r' + (pick === i ? ' pick' : '') + '" data-k="' + i + '"><span class="ic" style="background:' + s[2] + '"></span>' + s[0] + '<span class="sp"></span><span class="dots">' + '●'.repeat(s[1]) + '○'.repeat(5 - s[1]) + '</span></div>').join('') + '</div><div class="slots">' + bar.map((k, i) => '<div class="slot" data-b="' + i + '">' + (i + 1) + ' · ' + SK[k][0] + '</div>').join('') + '</div></div>';
   if (id === 'inside') return '<div class="pg inside"><div class="ttl">ของในกระเป๋า<span><img src="bagmock/b_coin.webp" alt=""> 1,240</span></div><div class="cells">' + Array.from({ length: 18 }, (_, i) => BAGI[i] ? '<div class="cell">' + BAGI[i][0] + (BAGI[i][1] ? '<em>' + BAGI[i][1] + '</em>' : '') + '</div>' : '<div class="cell e"></div>').join('') + '</div></div>';
