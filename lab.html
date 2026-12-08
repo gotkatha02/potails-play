@@ -45,10 +45,10 @@ let HO = null; const HUE = () => HO == null ? P.hue : HO, col = (l, a) => 'hsla(
 // ---------- skill timeline ----------
 let sk = null, T = 0, slow = 1, shakeT = 0, shakeA = 0;
 const parts = [], nums = [], motes = [];
-const SKN = { seek: 'ศรเวทนำวิถี', mana: 'ระเบิดวงมานา', star: 'ดาวตก' }, ORDER = ['seek', 'mana', 'star']; let cur = 'seek';
+const SKN = { seek: 'ศรเวทนำวิถี', mana: 'ระเบิดวงมานา', star: 'ดาวตก', tor: 'ทอร์นาโด' }, ORDER = ['seek', 'mana', 'star', 'tor']; let cur = 'seek';
 const HOME = { x: -230, y: 20 };
-function cast() { if (sk) return; sk = { id: cur, t: 0, rel: cur === 'mana' ? 0.4 : cur === 'star' ? 0.5 : 0.95, fired: 0, hits: 0, done: 0, tot: 0, tick: 0 };
-  if (cur === 'mana') { hero.x = 245; hero.y = -10; } }
+function cast() { if (sk) return; sk = { id: cur, t: 0, rel: cur === 'mana' ? 0.4 : cur === 'star' ? 0.5 : cur === 'tor' ? 0.45 : 0.95, fired: 0, hits: 0, done: 0, tot: 0, tick: 0 };
+  if (cur === 'mana') { hero.x = 245; hero.y = -10; } if (cur === 'tor') sk.home = foes.map(f => [f.x, f.y]); }
 // ระเบิดวงมานา: mana gathers into the hero, then three tilted orbit rings spin out round him and hit everything inside 4 times
 const MR = () => 210 * P.circle;
 function manaTick() { const R = MR(); sk.tick++; parts.push({ k: 'shock', t: 0, T: 0.35, r: R }); shakeT = 0.1; shakeA = 4 * P.shake;
@@ -68,7 +68,15 @@ function arrowsFire() {
 }
 function upd(dt) {
   if (sk) { sk.t += dt * P.speed; const t = sk.t;
-    if (sk.id === 'star') { if (t < sk.rel && Math.random() < dt * 30 * P.motes) motes.push({ x: hero.x + rnd(-60, 60), y: hero.y + rnd(-20, 20), t: 0, T: rnd(0.5, 0.8), v: rnd(60, 110) });
+    if (sk.id === 'tor') { const D = 3.2;
+      if (!sk.fired && t >= sk.rel) { sk.fired = 1; sk.tx = hero.x + 110; sk.ty = hero.y; sk.nt = 0; parts.push({ k: 'flash', t: 0, T: 0.1 }); }
+      if (sk.fired && !sk.done) { const lt = t - sk.rel; sk.tx += 165 * dt * P.speed; sk.ty = hero.y - 20 + Math.sin(lt * 1.7) * 55;
+        if (Math.random() < dt * 30 * P.motes) parts.push({ k: 'dust', x: sk.tx + rnd(-50, 50), y: sk.ty + rnd(-14, 14), t: 0, T: rnd(0.4, 0.7), a: rnd(0, TAU) });
+        if (lt >= sk.nt) { sk.nt += 0.2; for (const f of foes) { const dx = f.x - sk.tx, dy = (f.y - sk.ty) / 0.6; if (dx * dx + dy * dy < 95 * 95 * P.circle * P.circle) { hitFoe(f); f.x += (sk.tx - f.x) * 0.25; f.y += (sk.ty - f.y) * 0.25; } } }
+        if (lt > D) { sk.done = t; nums.push({ x: sk.tx, y: sk.ty - 250, v: sk.tot, t: 0, big: 1 }); parts.push({ k: 'shock', x: sk.tx, y: sk.ty, t: 0, T: 0.4, r: 110 }); } }
+      if (sk.done) { const k = Math.min(1, (t - sk.done) / 0.5); foes.forEach((f, i) => { f.x += (sk.home[i][0] - f.x) * k * 0.2; f.y += (sk.home[i][1] - f.y) * k * 0.2; }); }
+      if (sk.done && t > sk.done + 1.0) { foes.forEach((f, i) => { f.x = sk.home[i][0]; f.y = sk.home[i][1]; }); sk = null; } }
+    else if (sk.id === 'star') { if (t < sk.rel && Math.random() < dt * 30 * P.motes) motes.push({ x: hero.x + rnd(-60, 60), y: hero.y + rnd(-20, 20), t: 0, T: rnd(0.5, 0.8), v: rnd(60, 110) });
       if (!sk.fired && t >= sk.rel) { sk.fired = 1; let d = 0;
         for (let w = 0; w < 2; w++) for (const f of foes) { d += rnd(0.04, 0.09); const ox = rnd(-14, 14), oy = rnd(-8, 8);
           parts.push({ k: 'mark', hue: P.starHue, f, ox, oy, t: -d + 0.3, T: 0.3 + 0.05 }, { k: 'star', hue: P.starHue, f, ox, oy, t: -d, T: 0.3 }); } }
@@ -94,7 +102,7 @@ function upd(dt) {
   shakeT = Math.max(0, shakeT - dt);
 }
 // how strong each screen layer is right now
-function env() { if (!sk) return { tint: 0, grey: 0, circ: 0 }; const t = sk.t, r = sk.rel; if (sk.id === 'star') return { tint: 0.7 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 1.2)), grey: 0, circ: 0 }; if (sk.id === 'mana') return { tint: 0.5 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 0.8)), grey: 0, circ: 0 };
+function env() { if (!sk) return { tint: 0, grey: 0, circ: 0 }; const t = sk.t, r = sk.rel; if (sk.id === 'tor') return { tint: 0.45 * (t < r ? t / r : sk.done ? Math.max(0, 1 - (t - sk.done) / 0.5) : 1), grey: 0, circ: 0 }; if (sk.id === 'star') return { tint: 0.7 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 1.2)), grey: 0, circ: 0 }; if (sk.id === 'mana') return { tint: 0.5 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 0.8)), grey: 0, circ: 0 };
   const tint = t < r ? Math.min(1, t / 0.4) : Math.max(0, 1 - (t - r) / 0.12);
   const grey = t < r ? 0 : sk.done ? Math.max(0, 1 - (t - sk.done) / 0.35) : Math.min(1, (t - r) / 0.06);
   const circ = t < r ? Math.min(1, t / 0.3) : Math.max(0, 1 - (t - r) / 0.5);
@@ -141,6 +149,7 @@ function drawParts() { for (const p of parts) { const u = p.t / p.T; if (p.t < 0
         const hx = cx + Math.cos(sp + 2.2) * rx * Math.cos(tilt) - Math.sin(sp + 2.2) * ry * Math.sin(tilt), hy = cy + Math.cos(sp + 2.2) * rx * Math.sin(tilt) + Math.sin(sp + 2.2) * ry * Math.cos(tilt);
         g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(hx, hy, 0, hx, hy, 16 * K); rg.addColorStop(0, col(95, fade)); rg.addColorStop(1, col(70, 0)); g.fillStyle = rg; g.fillRect(hx - 16 * K, hy - 16 * K, 32 * K, 32 * K); g.globalCompositeOperation = 'source-over'; }
       glowLine(ell(hero.x, hero.y, MR() * grow), P.lineW, 0.6 * fade); }
+    else if (p.k === 'dust') { const a = Math.sin(u * Math.PI); glowLine(ell(p.x, p.y, 10 + 30 * u, p.a, p.a + 1.6), P.lineW * 0.7, a * 0.7); }
     else if (p.k === 'mark') { const a = Math.min(1, u * 3) * (1 - Math.max(0, u - 0.85) / 0.15); glowLine(ell(p.f.x + p.ox, p.f.y + p.oy, 26 + 10 * (1 - u)), P.lineW * 0.8, a * 0.9); }
     else if (p.k === 'star') { // a falling star: a pointed bright head with three tapered spikes trailing behind it like a fork
       const e = Math.pow(u, 1.4), x0 = p.f.x + p.ox - 60, y0 = p.f.y + p.oy - 520, x1 = p.f.x + p.ox, y1 = p.f.y + p.oy - 10, x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e, an = Math.atan2(y1 - y0, x1 - x0);
@@ -164,6 +173,20 @@ function drawNums() { g.textAlign = 'center'; g.lineJoin = 'round';
     const y = SY(n.y) - (big ? 20 : 40) * u * K; g.globalAlpha = u > 0.75 ? (1 - u) / 0.25 : 1; g.font = '900 ' + s + 'px system-ui,sans-serif';
     g.lineWidth = s * 0.18; g.strokeStyle = big ? '#4a1a00' : '#201040'; g.strokeText(n.v, SX(n.x), y); g.fillStyle = big ? '#ffcf3a' : '#ffffff'; g.fillText(n.v, SX(n.x), y); }
   g.globalAlpha = 1; }
+// the tornado: stacked spinning rings, narrow at the ground, wide at the top, swaying; front arcs bright, back arcs faint
+function tornado(lt, fade) { const grow = Math.min(1, lt / 0.35), cx = sk.tx, cy = sk.ty, N = 15, Ht = 260 * P.circle * grow;
+  glowLine(ell(cx, cy, 60 * P.circle * grow), P.lineW, 0.6 * fade);
+  // misty body: the funnel filled with a soft see-through light so it has volume, not just lines
+  g.globalCompositeOperation = 'lighter'; g.beginPath(); for (let j = 0; j <= 20; j++) { const q = j / 20, r = (16 + 95 * Math.pow(q, 1.6)) * P.circle * grow, sw = Math.sin(lt * 3 + q * 2.5) * 22 * q; g.lineTo(SX(cx + sw + r), SY(cy - q * Ht)); }
+  for (let j = 20; j >= 0; j--) { const q = j / 20, r = (16 + 95 * Math.pow(q, 1.6)) * P.circle * grow, sw = Math.sin(lt * 3 + q * 2.5) * 22 * q; g.lineTo(SX(cx + sw - r), SY(cy - q * Ht)); } g.closePath();
+  const bg = g.createLinearGradient(0, SY(cy), 0, SY(cy - Ht)); bg.addColorStop(0, col(85, 0.28 * fade * P.glow)); bg.addColorStop(1, col(70, 0.08 * fade * P.glow)); g.fillStyle = bg; g.fill(); g.globalCompositeOperation = 'source-over';
+  for (let j = 0; j < N; j++) { const q = j / (N - 1), h = q * Ht, r = (16 + 95 * Math.pow(q, 1.6)) * P.circle * grow, sw = Math.sin(lt * 3 + q * 2.5) * 22 * q, ph = lt * (12 - q * 5) + j * 0.7;
+    const X = SX(cx + sw), Y = SY(cy - h), rx = r * K, ry = r * 0.3 * K;
+    glowLine(() => { g.beginPath(); g.ellipse(X, Y, rx, ry, 0, Math.PI + ph % TAU, Math.PI + ph % TAU + 2.2); }, P.lineW * 0.6, 0.3 * fade);
+    glowLine(() => { g.beginPath(); g.ellipse(X, Y, rx, ry, 0, ph % TAU, ph % TAU + 2.6); }, P.lineW * (0.8 + q * 0.8), fade * (0.55 + 0.45 * q)); }
+  for (let i = 0; i < 6; i++) { const a = lt * 6 + i / 6 * TAU, q = (i % 3 + 1) / 4, r = (20 + 95 * Math.pow(q, 1.6)) * P.circle * grow + 18, h = q * Ht;
+    const x = cx + Math.cos(a) * r + Math.sin(lt * 3 + q * 2.5) * 22 * q, y = cy - h + Math.sin(a) * r * 0.3;
+    glowLine(() => { g.beginPath(); g.moveTo(SX(x), SY(y)); g.lineTo(SX(x - Math.sin(a) * 26), SY(y + Math.cos(a) * 8)); }, P.lineW, fade); } }
 // ---------- world ----------
 let rt = 0;
 function drawWorld(t) {
@@ -191,6 +214,7 @@ function frame(now) { const dt0 = Math.min(0.05, (now - last) / 1000); last = no
   if (E.tint > 0 && P.tint > 0) { g.fillStyle = 'hsla(' + (P.hue + 15) + ',85%,22%,' + 0.45 * E.tint * P.tint + ')'; g.fillRect(-20, -20, W + 40, H + 40);
     const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6); vg.addColorStop(0, col(30, 0)); vg.addColorStop(1, col(25, 0.85 * E.tint * P.vig)); g.fillStyle = vg; g.fillRect(-20, -20, W + 40, H + 40); }
   if (sk && sk.id === 'seek') { circle(E.circ, sk.t); if (sk.t < sk.rel + 0.3) locks(sk.t, sk.t < sk.rel ? 1 : Math.max(0, 1 - (sk.t - sk.rel) / 0.3)); }
+  if (sk && sk.id === 'tor' && sk.fired) tornado(sk.t - sk.rel, sk.done ? Math.max(0, 1 - (sk.t - sk.done) / 0.4) : 1);
   drawParts(); drawNums();
   const fl = parts.find(p => p.k === 'flash'); if (fl) { g.fillStyle = col(95, 0.35 * (1 - fl.t / fl.T)); g.fillRect(-20, -20, W + 40, H + 40); }
   requestAnimationFrame(frame); }
