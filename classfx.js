@@ -35,7 +35,7 @@
     holy: { ink: '#ffc23a', mid: '#fff0b0', lite: '#fffbe6', hi: '#ffffff', glow: '#ffe070' },
     song: { ink: '#ff6aa8', mid: '#ffc0d8', lite: '#fff0f6', hi: '#ffffff', glow: '#ff80b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0, quake: 0, bers: 0, mom: 0, grudge: 0, night: 0, toxic: 0, endless: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0, quake: 0, bers: 0, mom: 0, grudge: 0, night: 0, toxic: 0, endless: 0, tempo: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   // A support rune can ride on any skill: { el: 'fire' | 'ice' | 'bolt' } leaves bits of that element along cuts, shots and hits (the skill keeps its own colours),
   // { add: 'fire' | 'ice' | 'bolt' | 'poison' | 'bleed' } only leaves bits of it along cuts, shots and hits. Pass it as o.rune to
@@ -969,6 +969,26 @@
     // แม่นมือ: the same target again and again: each knife lands beside the last and cuts deeper (o.n)
     sureHit(o) { const n = Math.min(6, o.n || 1), P = n > 3 ? PAL.crimson : PAL.steel; cut(o.x, o.y, 28 + n * 4, 0.2 * (n % 2 ? 1 : -1), 30 + n * 9, P, { w: 4 + n * 0.7 }); ring(o.x, o.y, 26 + n * 8, { T: 0.24, pal: P, lw: 3 + n * 0.6 }); sparks(o.x, o.y, 36, 2 + n, P, 160 + n * 20); runeBits(o.x, o.y, 36, 2, 60, 0); }
   });
+  // ---------- hundred fists (class 2, from the fist monk): the same small fist, far too many times ----------
+  Object.assign(R, {
+    // ร้อยหมัด: one of the ten (o.i); they come from everywhere in front of him, the tenth is the big one
+    flurry(o) { const i = o.i || 0, last = i === 9, z = C.HP * (0.3 + ((i * 37) % 50) / 100); fist({ x: o.x + o.f * (10 + (i % 3) * 8), y: o.y + ((i * 53) % 30 - 15), f: o.f, z, len: last ? 96 : 66 + (i % 2) * 14, k: last ? 1.6 : 0.9, T: last ? 0.22 : 0.12, pal: o.pal }); bit('streak', o.x + o.f * 30, o.y + rnd(-14, 14), z, o.f * rnd(300, 460), 0, 0, 0.12, { pal: o.pal || PAL.chi, sz: 3.5 }); if (last) { ring(o.x + o.f * 110, o.y, 70, { T: 0.3, pal: PAL.chi, lw: 7 }); C.hs = Math.max(C.hs, 0.08); } },
+    // เตะกวาด: the leg goes all the way round, low; dust lifts in a ring and they go over
+    sweepKick(o) { const P = PAL.chi; slash({ x: o.x, y: o.y, f: o.f, a0: -0.4, a1: TAU + 0.5, sq: 0.4, r: 130, w: 34, T: 0.28, L: 2, z: C.HP * 0.16, pal: P, t0: 0.06 }); ring(o.x, o.y, 150, { T: 0.36, pal: PAL.dust, lw: 6 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; dusts(o.x + Math.cos(a) * 110, o.y + Math.sin(a) * 55, 1, 20); } },
+    // knocked off its feet: a quick tilt of dust and two small stars
+    toppled(o) { dusts(o.x, o.y, 3, 30); for (const s of [-1, 1]) add({ x: o.x + s * 14, y: o.y, z: 84, T: 0.6, L: 1, d(p) { this.x = o.x + Math.cos(p * 7 + s) * 16; at(this); G.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; star(4, 7, 3, p * 6); inkFill(PAL.gold.ink, PAL.gold.hi, 2); } }); },
+    // หมัดปิดท้าย: every blow of the last three seconds (o.n, up to 10) comes back into the fist as a light (o.lead s), then one punch of that size
+    finishFist(o) { const n = Math.min(10, o.n || 0), w = n / 10, P = PAL.chi, lead = o.lead || 0.26, hx = o.x - o.f * 6, hz = C.HP * 0.55;
+      for (let i = 0; i < n; i++) { const a = i / n * TAU, sx = hx + Math.cos(a) * 70, sz = hz + Math.sin(a) * 60; add({ T: lead * 0.85, delay: i * lead * 0.012, L: 1, d(p) { const q = p * p; orbAt(sx + (hx - sx) * q, o.y, sz + (hz - sz) * q, 4.5, P); } }); }
+      fist({ x: o.x + o.f * 10, y: o.y, f: o.f, z: C.HP * 0.5, len: 100 + 30 * w, k: 1.5 + 1.5 * w, T: 0.26, delay: lead });
+      add({ T: 0.01, delay: lead + 0.08, L: 1, d() {}, u() { if (this.k) return; this.k = 1; const x = o.x + o.f * (120 + 30 * w); ring(x, o.y, 70 + 60 * w, { T: 0.36, pal: P, lw: 8 + 4 * w }); ring(x, o.y, 110 + 80 * w, { T: 0.46, delay: 0.04, pal: PAL.dust, lw: 6 }); flash(x, o.y, C.HP * 0.5, 60 + 50 * w, P, { T: 0.2, a: 0.3 }); for (let i = 0; i < 4 + 6 * w; i++) bit('streak', x, o.y + rnd(-20, 20), rnd(20, 70), o.f * rnd(300, 560), 0, rnd(-60, 60), 0.2, { pal: P, sz: 4.5 }); dusts(x, o.y, 4 + 5 * w, 60); C.hs = Math.max(C.hs, 0.08 + 0.07 * w); if (o.onHit) o.onHit(); } }); },
+    // เร่งจังหวะ: (CFX.st.tempo = 0..1 while it lasts: the faster he goes the more lines stream off him)
+    tempo(o) { const P = PAL.chi; ring(o.x, o.y, 90, { T: 0.34, pal: P, lw: 7 }); flash(o.x, o.y, C.HP * 0.5, C.HP, P, { T: 0.35, a: 0.3 }); for (let i = 0; i < 8; i++) bit('chev', o.x + rnd(-30, 30), o.y + rnd(-10, 10), rnd(0, 30), 0, 0, rnd(100, 180), 0.5, { pal: P, sz: 6, delay: i * 0.03 }); },
+    // หมัดเงา: the fifth fist has a dark twin a breath behind it
+    shadowFist(o) { fist({ x: o.x + o.f * 4, y: o.y - 8, f: o.f, z: C.HP * 0.62, len: 84, k: 1.25, T: 0.2, delay: 0.07, pal: PAL.shade }); smoke(o.x + o.f * 10, o.y, 2, PAL.shade, 20); },
+    // ไม่เปิดช่อง: hit in the middle of a flurry and nothing moves: his outline hardens for a moment and dust jumps at his heels
+    unshaken(o) { const P = PAL.chi; add({ x: o.x, y: o.y, z: C.HP * 0.5, T: 0.28, L: 1, d(p) { at(this); G.globalAlpha = 1 - p; G.beginPath(); G.ellipse(0, 0, 24 + 5 * ease(p), C.HP * 0.58, 0, 0, TAU); G.lineWidth = 4 * (1 - p) + 1.5; soft(P, 10); G.strokeStyle = P.lite; G.stroke(); } }); dusts(o.x - o.f * 14, o.y, 3, 20); sparks(o.x + o.f * 16, o.y, C.HP * 0.6, 4, PAL.steel, 200); }
+  });
   C.play = (id, o) => { if (!R[id]) return; const pv = RN; useR(o && o.rune); try { if (RN && RN.echo && !(o && o._echo)) add({ T: 0.02, delay: 0.15, L: 1, d() {}, u() { if (this.k) return; this.k = 1; ECH = 1; try { R[id](Object.assign({}, o, { _echo: 1, onHit: null, onEnd: null, onLand: null })); } finally { ECH = 0; } } }); return R[id](o); } finally { useR(pv); } };
   C.setRune = r => { C.rune = r || null; useR(null); };
   C.ids = Object.keys(R);
@@ -1000,6 +1020,7 @@
       if (st.quake) bit('shard', st.x + rnd(-40, 40), st.y + rnd(-14, 14), 1, rnd(-20, 20), 0, rnd(90, 170), 0.4, { pal: PAL.dust, sz: rnd(3, 5), g: 900 });
       if (st.mom && Math.random() < 0.35) { const a = rnd(0, TAU); bit('streak', st.x + Math.cos(a) * 28, st.y + Math.sin(a) * 11, rnd(4, 44), -Math.sin(a) * 170, Math.cos(a) * 75, 50, 0.22, { pal: PAL.gold, sz: 3.5 }); }
       if (st.toxic && Math.random() < 0.3) bit('bubble', st.x + rnd(-16, 16), st.y, rnd(10, C.HP * 0.9), rnd(-10, 10), 0, rnd(30, 80), 0.5, { pal: PAL.venom, sz: rnd(3, 5) });
+      if (st.tempo && Math.random() < 0.15 + 0.5 * st.tempo) bit('streak', st.x - st.f * rnd(4, 20), st.y + rnd(-8, 8), rnd(6, C.HP * 0.9), -st.f * rnd(160, 300), 0, 0, 0.18, { pal: PAL.chi, sz: 3.5 });
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
