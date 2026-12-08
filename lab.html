@@ -22,12 +22,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 // ห้องทดลองสกิลแบบใหม่: thin sharp lines, big but see-through shapes, screen tint while casting,
 // the world goes grey on release (effects stay in colour), many quick hits with damage numbers.
 const DEF = { tint: 0.45, grey: 0.85, vig: 0.55, circle: 1, lineW: 1.6, glow: 1, arrows: 14, speed: 1, hitDmg: 69,
-  numSize: 1, shake: 1, sparks: 1, motes: 1, rays: 1, hue: 205 };
+  numSize: 1, shake: 1, sparks: 1, motes: 1, rays: 1, hue: 205, starHue: 46 };
 const SL = [['สีจอตอนร่าย', 'tint', 0, 1, 0.05], ['จอขาวดำตอนปล่อย', 'grey', 0, 1, 0.05], ['ขอบจอมืด', 'vig', 0, 1, 0.05],
   ['ขนาดวงเวท', 'circle', 0.4, 2, 0.05], ['ความหนาเส้น', 'lineW', 0.6, 5, 0.1], ['แสงเรือง', 'glow', 0, 2.5, 0.05],
   ['จำนวนศร', 'arrows', 3, 40, 1], ['ความเร็ว', 'speed', 0.4, 2, 0.05], ['ดาเมจต่อดอก', 'hitDmg', 1, 999, 1], ['ขนาดตัวเลข', 'numSize', 0.5, 2.5, 0.05],
-  ['จอสั่น', 'shake', 0, 3, 0.1], ['ประกายตอนโดน', 'sparks', 0, 3, 0.1], ['ฝุ่นแสงตอนร่าย', 'motes', 0, 3, 0.1], ['ลำแสงในฉาก', 'rays', 0, 2, 0.1], ['สีเวท (hue)', 'hue', 0, 360, 1]];
-let P = Object.assign({}, DEF); try { Object.assign(P, JSON.parse(localStorage.getItem('lab_fx_v2') || '{}')); } catch (e) {}
+  ['จอสั่น', 'shake', 0, 3, 0.1], ['ประกายตอนโดน', 'sparks', 0, 3, 0.1], ['ฝุ่นแสงตอนร่าย', 'motes', 0, 3, 0.1], ['ลำแสงในฉาก', 'rays', 0, 2, 0.1], ['สีเวท (hue)', 'hue', 0, 360, 1], ['สีดาวตก (hue)', 'starHue', 0, 360, 1]];
+let P = Object.assign({}, DEF); try { Object.assign(P, JSON.parse(localStorage.getItem('lab_fx_v3') || '{}')); } catch (e) {}
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, K = 1;
 function size() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; K = H / 600; }
@@ -41,7 +41,7 @@ const hero = { x: -230, y: 20 };
 const foes = [[120, -60], [210, 40], [300, -90], [150, 120], [330, 70], [60, 30]].map((p, i) => ({ x: p[0], y: p[1], img: MON[i], h: [62, 58, 56, 52, 60, 62][i], hit: 0, sx: 0 }));
 const SX = x => W / 2 + x * K, SY = y => H * 0.56 + y * K;
 const rnd = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
-const col = (l, a) => 'hsla(' + P.hue + ',100%,' + l + '%,' + a + ')';
+let HO = null; const HUE = () => HO == null ? P.hue : HO, col = (l, a) => 'hsla(' + HUE() + ',100%,' + l + '%,' + a + ')';
 // ---------- skill timeline ----------
 let sk = null, T = 0, slow = 1, shakeT = 0, shakeA = 0;
 const parts = [], nums = [], motes = [];
@@ -53,11 +53,11 @@ function cast() { if (sk) return; sk = { id: cur, t: 0, rel: cur === 'mana' ? 0.
 const MR = () => 210 * P.circle;
 function manaTick() { const R = MR(); sk.tick++; parts.push({ k: 'shock', t: 0, T: 0.35, r: R }); shakeT = 0.1; shakeA = 4 * P.shake;
   for (const f of foes) { const dx = f.x - hero.x, dy = (f.y - hero.y) / 0.6; if (dx * dx + dy * dy < R * R) hitFoe(f); } }
-function hitFoe(f, i) {
+function hitFoe(f, hu) {
   f.hit = 0.14; f.sx = rnd(-1, 1) * 6; sk.tot += P.hitDmg; shakeT = 0.12; shakeA = 4 * P.shake;
   nums.push({ x: f.x + rnd(-18, 18), y: f.y - f.h - 10 - (sk.hits % 4) * 14, v: P.hitDmg, t: 0, big: 0 });
-  for (let k = 0; k < 7 * P.sparks; k++) { const a = rnd(0, TAU), v = rnd(180, 420); parts.push({ k: 'spark', x: f.x, y: f.y - f.h * 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, t: 0, T: rnd(0.15, 0.3), L: rnd(10, 22) }); }
-  parts.push({ k: 'cross', x: f.x, y: f.y - f.h * 0.5, t: 0, T: 0.18, a: rnd(0, 1) });
+  for (let k = 0; k < 7 * P.sparks; k++) { const a = rnd(0, TAU), v = rnd(180, 420); parts.push({ k: 'spark', hue: hu, x: f.x, y: f.y - f.h * 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, t: 0, T: rnd(0.15, 0.3), L: rnd(10, 22) }); }
+  parts.push({ k: 'cross', hue: hu, x: f.x, y: f.y - f.h * 0.5, t: 0, T: 0.18, a: rnd(0, 1) });
   sk.hits++;
 }
 function arrowsFire() {
@@ -71,7 +71,7 @@ function upd(dt) {
     if (sk.id === 'star') { if (t < sk.rel && Math.random() < dt * 30 * P.motes) motes.push({ x: hero.x + rnd(-60, 60), y: hero.y + rnd(-20, 20), t: 0, T: rnd(0.5, 0.8), v: rnd(60, 110) });
       if (!sk.fired && t >= sk.rel) { sk.fired = 1; let d = 0;
         for (let w = 0; w < 2; w++) for (const f of foes) { d += rnd(0.04, 0.09); const ox = rnd(-14, 14), oy = rnd(-8, 8);
-          parts.push({ k: 'mark', f, ox, oy, t: -d + 0.3, T: 0.3 + 0.05 }, { k: 'star', f, ox, oy, t: -d, T: 0.3 }); } }
+          parts.push({ k: 'mark', hue: P.starHue, f, ox, oy, t: -d + 0.3, T: 0.3 + 0.05 }, { k: 'star', hue: P.starHue, f, ox, oy, t: -d, T: 0.3 }); } }
       if (sk.fired && !sk.done && !parts.some(p => p.k === 'star')) { sk.done = t; nums.push({ x: 200, y: -200, v: sk.tot, t: 0, big: 1 }); }
       if (sk.done && t > sk.done + 1.0) sk = null; }
     else if (sk.id === 'mana') { if (t < sk.rel && Math.random() < dt * 60 * P.motes) { const a = rnd(0, TAU), r = MR() * rnd(0.7, 1.1); parts.push({ k: 'in', x: hero.x + Math.cos(a) * r, y: hero.y + Math.sin(a) * r * 0.45 - 40, t: 0, T: 0.3 }); }
@@ -86,7 +86,7 @@ function upd(dt) {
     if (sk.done && t > sk.done + 1.0) sk = null; } }
   for (const p of parts) { p.t += dt * (p.k === 'arrow' ? P.speed : 1); if (p.vx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; }
     if (p.k === 'arrow' && p.t >= p.T && !p.hit) { p.hit = 1; hitFoe(p.f); }
-    if (p.k === 'star' && p.t >= p.T && !p.hit) { p.hit = 1; hitFoe(p.f); parts.push({ k: 'shock', x: p.f.x + p.ox, y: p.f.y + p.oy, t: 0, T: 0.35, r: 46 }); } }
+    if (p.k === 'star' && p.t >= p.T && !p.hit) { p.hit = 1; hitFoe(p.f, P.starHue); parts.push({ k: 'shock', hue: P.starHue, x: p.f.x + p.ox, y: p.f.y + p.oy, t: 0, T: 0.35, r: 46 }); } }
   for (let i = parts.length; i--;) if (parts[i].t > parts[i].T) parts.splice(i, 1);
   for (const n of nums) n.t += dt; for (let i = nums.length; i--;) if (nums[i].t > (nums[i].big ? 1.6 : 0.9)) nums.splice(i, 1);
   for (const m of motes) { m.t += dt; m.y -= m.v * dt * 0.3; } for (let i = motes.length; i--;) if (motes[i].t > motes[i].T) motes.splice(i, 1);
@@ -100,7 +100,7 @@ function env() { if (!sk) return { tint: 0, grey: 0, circ: 0 }; const t = sk.t, 
   const circ = t < r ? Math.min(1, t / 0.3) : Math.max(0, 1 - (t - r) / 0.5);
   return { tint, grey, circ }; }
 // ---------- drawing helpers: thin lines with a soft halo (no shadowBlur: too slow on phones) ----------
-function glowLine(path, w, a) { g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = w * 2.6 * K; g.strokeStyle = 'hsla(' + (P.hue + 15) + ',90%,22%,' + 0.4 * a + ')'; path(); g.stroke(); g.globalCompositeOperation = 'lighter';
+function glowLine(path, w, a) { g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = w * 2.6 * K; g.strokeStyle = 'hsla(' + (HUE() + 15) + ',90%,22%,' + 0.4 * a + ')'; path(); g.stroke(); g.globalCompositeOperation = 'lighter';
   if (P.glow > 0) { g.lineWidth = w * 7 * K; g.strokeStyle = col(55, 0.07 * a * P.glow); path(); g.stroke(); g.lineWidth = w * 3 * K; g.strokeStyle = col(65, 0.16 * a * P.glow); path(); g.stroke(); }
   g.lineWidth = w * K; g.strokeStyle = col(80, 0.95 * a); path(); g.stroke(); g.globalCompositeOperation = 'source-over'; }
 function ell(cx, cy, r, a0, a1) { return () => { g.beginPath(); g.ellipse(SX(cx), SY(cy), r * K, r * 0.45 * K, 0, a0 || 0, a1 || TAU); }; }
@@ -126,7 +126,7 @@ function locks(t, a) { foes.forEach((f, i) => { const u = Math.max(0, Math.min(1
     const x0 = hero.x, y0 = hero.y - 60, x1 = x0 + (f.x - x0) * u, y1 = y0 + (f.y - f.h * 0.5 - y0) * u;
     glowLine(() => { g.beginPath(); g.moveTo(SX(x0), SY(y0)); g.lineTo(SX(x1), SY(y1)); }, P.lineW * 0.6, a * 0.7);
     if (u >= 1) { const s = 18 + 6 * Math.sin(t * 12 + i), cx = f.x, cy = f.y - f.h * 0.5; glowLine(() => { g.beginPath(); g.moveTo(SX(cx), SY(cy - s)); g.lineTo(SX(cx + s), SY(cy)); g.lineTo(SX(cx), SY(cy + s)); g.lineTo(SX(cx - s), SY(cy)); g.closePath(); }, P.lineW * 0.8, a); } }); }
-function drawParts() { for (const p of parts) { const u = p.t / p.T; if (p.t < 0) continue;
+function drawParts() { for (const p of parts) { const u = p.t / p.T; if (p.t < 0) continue; HO = p.hue == null ? null : p.hue;
     if (p.k === 'arrow') { const e = Math.min(1, u), tail = []; for (let k = 0; k <= 12; k++) tail.push(bez(p.p, Math.max(0, e - 0.3 * k / 12)));
       glowLine(() => { g.beginPath(); tail.forEach((q, k) => k ? g.lineTo(SX(q[0]), SY(q[1])) : g.moveTo(SX(q[0]), SY(q[1]))); }, P.lineW * 1.1, 1);
       const h = tail[0], b = tail[1], an = Math.atan2(h[1] - b[1], h[0] - b[0]); g.save(); g.translate(SX(h[0]), SY(h[1])); g.rotate(an); g.scale(K, K);
@@ -148,11 +148,11 @@ function drawParts() { for (const p of parts) { const u = p.t / p.T; if (p.t < 0
       g.save(); g.translate(SX(x), SY(y)); g.rotate(an + Math.PI / 4 + u * 3); g.scale(K, K); g.globalCompositeOperation = 'lighter';
       const rg = g.createRadialGradient(0, 0, 0, 0, 0, 34); rg.addColorStop(0, col(92, 0.7)); rg.addColorStop(1, col(65, 0)); g.fillStyle = rg; g.fillRect(-34, -34, 68, 68);
       g.globalCompositeOperation = 'source-over'; const sp = (R, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? r : R, a2 = i / 8 * TAU; g.lineTo(Math.cos(a2) * rr, Math.sin(a2) * rr); } g.closePath(); };
-      sp(26, 7); g.fillStyle = 'hsla(' + (P.hue + 15) + ',90%,25%,.55)'; g.fill(); sp(22, 5); g.fillStyle = col(78, 1); g.fill(); sp(14, 3); g.fillStyle = '#ffffff'; g.fill(); g.restore(); }
+      sp(26, 7); g.fillStyle = 'hsla(' + (HUE() + 15) + ',90%,25%,.55)'; g.fill(); sp(22, 5); g.fillStyle = col(78, 1); g.fill(); sp(14, 3); g.fillStyle = '#ffffff'; g.fill(); g.restore(); }
     else if (p.k === 'spark') { const a = 1 - u, dx = p.vx / 400 * p.L, dy = p.vy / 400 * p.L; glowLine(() => { g.beginPath(); g.moveTo(SX(p.x), SY(p.y)); g.lineTo(SX(p.x - dx), SY(p.y - dy)); }, P.lineW * 0.7, a); }
     else if (p.k === 'cross') { const a = 1 - u, s = 30 + 50 * u; glowLine(() => { g.beginPath(); for (let i = 0; i < 4; i++) { const an = p.a + i * Math.PI / 4 + (i % 2) * 0.0; const r = i % 2 ? s * 0.5 : s; g.moveTo(SX(p.x - Math.cos(an) * r), SY(p.y - Math.sin(an) * r)); g.lineTo(SX(p.x + Math.cos(an) * r), SY(p.y + Math.sin(an) * r)); } }, P.lineW, a);
       g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(SX(p.x), SY(p.y), 0, SX(p.x), SY(p.y), 40 * K); rg.addColorStop(0, col(90, 0.6 * a)); rg.addColorStop(1, col(60, 0)); g.fillStyle = rg; g.fillRect(SX(p.x) - 40 * K, SY(p.y) - 40 * K, 80 * K, 80 * K); g.globalCompositeOperation = 'source-over'; } }
-  g.globalCompositeOperation = 'lighter'; for (const m of motes) { const a = Math.sin(m.t / m.T * Math.PI); g.fillStyle = col(80, 0.8 * a); g.fillRect(SX(m.x) - 1.5 * K, SY(m.y) - 4 * K, 3 * K, 8 * K); } g.globalCompositeOperation = 'source-over'; }
+  HO = null; g.globalCompositeOperation = 'lighter'; for (const m of motes) { const a = Math.sin(m.t / m.T * Math.PI); g.fillStyle = col(80, 0.8 * a); g.fillRect(SX(m.x) - 1.5 * K, SY(m.y) - 4 * K, 3 * K, 8 * K); } g.globalCompositeOperation = 'source-over'; }
 function drawNums() { g.textAlign = 'center'; g.lineJoin = 'round';
   for (const n of nums) { const big = n.big, life = big ? 1.6 : 0.9, u = n.t / life, pop = Math.min(1, n.t / 0.08), s = (big ? 44 : 22) * P.numSize * K * (big ? 1 + 0.4 * (1 - pop) : 0.6 + 0.4 * pop);
     const y = SY(n.y) - (big ? 20 : 40) * u * K; g.globalAlpha = u > 0.75 ? (1 - u) / 0.25 : 1; g.font = '900 ' + s + 'px system-ui,sans-serif';
@@ -195,8 +195,8 @@ const sb = document.getElementById('slow'); sb.onclick = () => { slow = slow ===
 const pn = document.getElementById('pn'); document.getElementById('ed').onclick = () => pn.classList.toggle('on');
 function buildPanel() { pn.innerHTML = '<h4>ปรับค่าสกิล (บันทึกในเครื่องนี้)</h4>' + SL.map(s => '<label class="s"><b>' + s[0] + '</b><i id="v_' + s[1] + '">' + P[s[1]] + '</i><input type="range" min="' + s[2] + '" max="' + s[3] + '" step="' + s[4] + '" value="' + P[s[1]] + '" data-k="' + s[1] + '"></label>').join('') +
   '<p><button id="rs">คืนค่าเริ่มต้น</button> <button id="cp">คัดลอกค่า</button></p>';
-  pn.querySelectorAll('input').forEach(i => i.oninput = () => { P[i.dataset.k] = +i.value; document.getElementById('v_' + i.dataset.k).textContent = i.value; localStorage.setItem('lab_fx_v2', JSON.stringify(P)); });
-  document.getElementById('rs').onclick = () => { P = Object.assign({}, DEF); localStorage.removeItem('lab_fx_v2'); buildPanel(); };
+  pn.querySelectorAll('input').forEach(i => i.oninput = () => { P[i.dataset.k] = +i.value; document.getElementById('v_' + i.dataset.k).textContent = i.value; localStorage.setItem('lab_fx_v3', JSON.stringify(P)); });
+  document.getElementById('rs').onclick = () => { P = Object.assign({}, DEF); localStorage.removeItem('lab_fx_v3'); buildPanel(); };
   document.getElementById('cp').onclick = () => { const s = JSON.stringify(P); navigator.clipboard && navigator.clipboard.writeText(s); alert(s); }; }
 buildPanel();
 const qs = new URLSearchParams(location.search); if (qs.get('sk')) { cur = qs.get('sk'); pk.textContent = 'สกิล: ' + SKN[cur]; } if (qs.has('auto')) setTimeout(cast, 600);
