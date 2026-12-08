@@ -35,7 +35,7 @@
     holy: { ink: '#ffc23a', mid: '#fff0b0', lite: '#fffbe6', hi: '#ffffff', glow: '#ffe070' },
     song: { ink: '#ff6aa8', mid: '#ffc0d8', lite: '#fff0f6', hi: '#ffffff', glow: '#ff80b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); parts.push(o); return o; };
 
@@ -392,7 +392,7 @@
   }
   Object.assign(R, {
     // ยิงคู่: two quick arrows; the second is cold blue and leaves the slow sign on the target (the page adds CFX.mark 'slow')
-    twin(o) { bowFlash(o, PAL.hunt, 0.9); arrow({ x: o.x + o.f * 26, y: o.y, tx: o.tx, ty: o.ty, pal: PAL.hunt, onEnd: () => { C.hit(o.tx, o.ty, 38, { pal: PAL.hunt, light: 1, ang: 0, f: o.f }); if (o.onHit) o.onHit(0); } });
+    twinShot(o) { bowFlash(o, PAL.hunt, 0.9); arrow({ x: o.x + o.f * 26, y: o.y, tx: o.tx, ty: o.ty, pal: PAL.hunt, onEnd: () => { C.hit(o.tx, o.ty, 38, { pal: PAL.hunt, light: 1, ang: 0, f: o.f }); if (o.onHit) o.onHit(0); } });
       arrow({ x: o.x + o.f * 26, y: o.y, tx: o.tx, ty: o.ty, pal: PAL.wind, delay: 0.14, z0: C.HP * 0.5, onEnd: () => { C.hit(o.tx, o.ty, 32, { pal: PAL.wind, ang: 0.2, f: o.f }); if (o.onHit) o.onHit(1); } }); add({ T: 0.01, delay: 0.14, L: 1, d() {}, u() { if (!this.k) { this.k = 1; bowFlash(o, PAL.wind, 0.9); } } }); },
     // นักล่าช่ำชอง: a hit on prey (slowed, bound or marked) rakes it with three claw lines
     claw(o) { const f = o.f || 1; for (let i = -1; i <= 1; i++) cut(o.x + i * 9, o.y, 38 - i * 3, f > 0 ? 1.05 : Math.PI - 1.05, 26, PAL.gold, { w: 5, delay: 0.02 * (i + 1) }); sparks(o.x, o.y, 38, 4, PAL.gold, 200); },
@@ -531,7 +531,85 @@
     brandCast(o) { const P = PAL.holy; glint(o.x + o.f * 20, o.y, C.HP * 0.8, { pal: P, r: 14, T: 0.25 }); ring(o.tx, o.ty, 50, { T: 0.35, delay: 0.15, pal: P, lw: 6 }); flash(o.tx, o.ty, 90, 60, P, { T: 0.3, a: 0.5, delay: 0.12 }); },
     brandHeal(o) { wispFly({ x: o.tx, y: o.ty, z: 90, tx: o.x, ty: o.y, tz: C.HP * 0.6, pal: PAL.heal, r: 5, T: 0.32, ease: 1, bend: 30, onEnd: () => { flash(o.x, o.y, C.HP * 0.6, 40, PAL.heal, { a: 0.5 }); plus(o.x, o.y, C.HP * 1.05, 0.9); } }); }
   });
-  C.play = (id, o) => { if (R[id]) R[id](o); };
+  // ---------- engineer (class 1): little brass-and-teal machines that fight for him, steel nails, orange blasts ----------
+  // A machine is one long-lived part driven through its ref: ref.tgt = {x, y} to fight, ref.fast = TT-time the oil lasts to,
+  // ref.gone = 1 to break it, ref.craft / ref.volatile = the two passives. o.onHit(target, ref) on every nail or wrench blow.
+  PAL.brass = { ink: '#d98a2a', mid: '#f2c468', lite: '#ffe9b0', hi: '#fffdf0', glow: '#ffb040' };
+  const MK = '#4a3320', MT = '#58bfae', MG = '#9aa7ad';
+  function gearP(r, n, rot) { G.beginPath(); for (let i = 0; i < n * 4; i++) { const a = rot + (i + 0.5) * TAU / (n * 4), q = i % 4 < 2 ? r : r * 0.72; G.lineTo(Math.cos(a) * q, Math.sin(a) * q); } G.closePath(); }
+  function rr(x, y, w, h, r) { G.beginPath(); G.moveTo(x + r, y); G.lineTo(x + w - r, y); G.quadraticCurveTo(x + w, y, x + w, y + r); G.lineTo(x + w, y + h - r); G.quadraticCurveTo(x + w, y + h, x + w - r, y + h); G.lineTo(x + r, y + h); G.quadraticCurveTo(x, y + h, x, y + h - r); G.lineTo(x, y + r); G.quadraticCurveTo(x, y, x + r, y); G.closePath(); }
+  const mfill = (c, lw) => { G.lineJoin = 'round'; G.lineWidth = lw || 5; G.strokeStyle = MK; G.stroke(); G.fillStyle = c; G.fill(); };
+  function turretDraw(f, rec, hot, craft) {
+    G.lineCap = 'round'; for (const q of [[-14, 0], [14, 0], [0, 4]]) { G.beginPath(); G.moveTo(0, -16); G.lineTo(q[0], q[1]); G.lineWidth = 7; G.strokeStyle = MK; G.stroke(); G.lineWidth = 3; G.strokeStyle = PAL.brass.mid; G.stroke(); }
+    G.scale(f, 1); G.translate(-rec * 5, 0);
+    G.beginPath(); G.rect(8, -34, 22, 8); mfill(MG); G.beginPath(); G.rect(26, -36, 6, 12); mfill(PAL.brass.mid);
+    G.beginPath(); G.moveTo(-13, -15); G.lineTo(-13, -33); G.quadraticCurveTo(-13, -46, 0, -46); G.quadraticCurveTo(13, -46, 13, -33); G.lineTo(13, -15); G.closePath(); mfill(hot ? '#7ad8c2' : MT);
+    G.beginPath(); G.rect(-13, -24, 26, 5); G.fillStyle = PAL.brass.mid; G.fill(); G.lineWidth = 1.5; G.strokeStyle = MK; G.stroke();
+    G.beginPath(); G.ellipse(-6, -38, 2.5, 5, 0.5, 0, TAU); G.fillStyle = 'rgba(255,255,255,.5)'; G.fill();
+    G.beginPath(); G.arc(4, -32, 4.5, 0, TAU); mfill(hot ? '#ffb040' : '#bff4ff', 4);
+    if (craft) { G.beginPath(); G.moveTo(-16, -31); G.quadraticCurveTo(-16, -50, 0, -50); G.quadraticCurveTo(16, -50, 16, -31); G.lineTo(10, -31); G.quadraticCurveTo(10, -44, 0, -44); G.quadraticCurveTo(-10, -44, -10, -31); G.closePath(); mfill(PAL.brass.mid, 4); G.fillStyle = MK; for (const x of [-10, 0, 10]) { G.beginPath(); G.arc(x, -47 + Math.abs(x) * 0.5, 1.4, 0, TAU); G.fill(); } }
+  }
+  function botDraw(f, walk, sw, hot, craft) {
+    const a = Math.sin(walk), k = sw < 0.12 ? sw / 0.12 : sw < 0.4 ? 1 - (sw - 0.12) / 0.28 : 0; G.scale(f, 1);
+    for (let i = 0; i < 2; i++) { const q = i ? a : -a; G.beginPath(); G.rect((i ? 3 : -10) + q * 3, -9 - Math.max(0, q) * 5, 7, 9); mfill(MG, 4); }
+    G.translate(k * 4, -Math.abs(Math.cos(walk)) * 2.5);
+    rr(-13, -36, 26, 26, 7); mfill(hot ? '#7ad8c2' : MT); G.save(); G.translate(0, -22); gearP(7, 6, walk * 0.4 + TT * (hot ? 5 : 1.5)); mfill(PAL.brass.mid, 3); G.beginPath(); G.arc(0, 0, 2.2, 0, TAU); G.fillStyle = MK; G.fill(); G.restore();
+    G.beginPath(); G.moveTo(-5, -49); G.lineTo(-7, -58); G.lineWidth = 2.5; G.strokeStyle = MK; G.stroke(); G.beginPath(); G.arc(-7, -59, 2.8, 0, TAU); mfill(Math.sin(TT * 9) > 0 || hot ? '#ff7a4a' : '#b84a34', 3);
+    G.beginPath(); G.moveTo(-10, -36); G.lineTo(-10, -43); G.quadraticCurveTo(-10, -51, 0, -51); G.quadraticCurveTo(10, -51, 10, -43); G.lineTo(10, -36); G.closePath(); mfill(PAL.brass.mid);
+    rr(-5, -47, 14, 7, 3); G.fillStyle = '#17383a'; G.fill(); G.beginPath(); G.arc(4, -43.5, 2.3, 0, TAU); G.fillStyle = hot ? '#ffb040' : '#7ff4ff'; G.fill();
+    if (craft) for (const x of [-13, 13]) { G.beginPath(); G.arc(x, -33, 5, 0, TAU); mfill(PAL.brass.mid, 4); }
+    G.translate(9, -29); G.rotate(-1.5 + k * 2.3); G.lineCap = 'round'; G.beginPath(); G.moveTo(0, 0); G.lineTo(15, 0); G.lineWidth = 7; G.strokeStyle = MK; G.stroke(); G.lineWidth = 3.5; G.strokeStyle = MG; G.stroke();
+    G.beginPath(); G.arc(19, 0, 5.5, 0.7, TAU - 0.7); G.lineWidth = 7; G.strokeStyle = MK; G.stroke(); G.lineWidth = 3.5; G.strokeStyle = '#dfe7ea'; G.stroke();
+  }
+  // one nail: a short steel pin that flies flat and fast from (x0, y0, z0) to the target
+  function nailShot(x0, y0, z0, t, onHit, delay) { const tx = t.x + (t.ox || 0), ty = t.y, T = Math.max(0.06, Math.hypot(tx - x0, (ty - y0) * 2) / 1500);
+    add({ T, delay, L: 1, d(p) { const x = x0 + (tx - x0) * p, y = y0 + (ty - y0) * p, z = z0 + (38 - z0) * p; G.translate(SX(x), SY(y) - z * S); G.scale(S, S); G.rotate(Math.atan2((ty - y0) * 0.5 - (38 - z0), tx - x0)); const gr = G.createLinearGradient(-46, 0, -8, 0); gr.addColorStop(0, '#ffffff00'); gr.addColorStop(1, '#ffffffcc'); G.fillStyle = gr; G.fillRect(-46, -1.5, 40, 3);
+        G.beginPath(); G.moveTo(-12, -4); G.lineTo(-9, -4); G.lineTo(-9, -1.6); G.lineTo(5, -1.6); G.lineTo(11, 0); G.lineTo(5, 1.6); G.lineTo(-9, 1.6); G.lineTo(-9, 4); G.lineTo(-12, 4); G.closePath(); soft(PAL.steel, 6); G.lineWidth = 3; G.strokeStyle = '#3a4a5a'; G.stroke(); G.fillStyle = '#eef6fa'; G.fill(); },
+      u(dt) { if (!this.s) { this.s = 1; flash(x0, y0, z0, 24, PAL.ember, { a: 0.5, T: 0.08 }); bit('spark', x0, y0, z0, (tx > x0 ? 1 : -1) * rnd(80, 160), 0, rnd(-40, 80), 0.12, { pal: PAL.brass, sz: 4 }); } if (!this.fin && this.t + dt >= T) { this.fin = 1; sparks(tx, ty, 38, 3, PAL.steel, 170); glint(tx, ty, 38, { pal: PAL.steel, r: 9, T: 0.12 }); if (onHit) onHit(); } } }); }
+  function flyGear(x, y, vx, r) { const vz = rnd(260, 380); add({ T: 0.8, L: 1, d(p) { const t = p * 0.8, z = Math.max(0, 20 + vz * t - 520 * t * t); G.translate(SX(x + vx * t), SY(y) - z * S); G.scale(S, S); G.rotate(t * 14); G.globalAlpha = p > 0.75 ? (1 - p) / 0.25 : 1; gearP(r, 6, 0); mfill(PAL.brass.mid, 4); G.beginPath(); G.arc(0, 0, r * 0.3, 0, TAU); G.fillStyle = MK; G.fill(); } }); }
+  function machine(kind, o) { const ref = o.ref || {}, T = o.T || 20, D = o.instant ? 0 : 0.26, bot = kind === 'bot', k = bot ? 1.05 : 1.15; let cd = 0.5, rec = 9, sw = 9, walk = 0, em = 0, endT = -1, hitDone = 1;
+    Object.assign(ref, { x: o.tx, y: o.ty, f: o.f || 1, kind, alive: 1 }); if (o.craft) ref.craft = 1; if (o.volatile) ref.volatile = 1;
+    add({ T: 1e6, L: 1,
+      d() { const t = this.t; if (t < D) { const q = t / D, x = o.x + (o.tx - o.x) * q, y = o.y + (o.ty - o.y) * q, z = 40 * (1 - q) + Math.sin(Math.PI * q) * 60; G.translate(SX(x), SY(y) - z * S); G.scale(S, S); G.rotate(q * 9 * (o.f || 1)); rr(-9, -9, 18, 18, 4); mfill(MT); G.beginPath(); G.rect(-9, -2.5, 18, 5); G.fillStyle = PAL.brass.mid; G.fill(); return; }
+        const fast = ref.fast > TT, age = t - D, q = Math.min(1, age / 0.18), e = endT < 0 ? -1 : t - endT, bl = e >= 0 && ref.volatile ? Math.floor(e / 0.08) % 2 : 0; let sx = 1 + 0.3 * (1 - q) * Math.sin(Math.PI * q), sy = 0.35 + 0.65 * ease(q) + 0.18 * Math.sin(Math.PI * q);
+        if (e >= 0 && !ref.volatile) { sy *= 1 - 0.6 * e / 0.3; sx *= 1 + 0.2 * e / 0.3; G.globalAlpha = Math.max(0, 1 - e / 0.3); }
+        if (fast) light(ref.x, ref.y, 28, 50, PAL.brass.glow, 0.16 + 0.06 * Math.sin(TT * 12)); if (bl) light(ref.x, ref.y, 30, 60, PAL.rage.glow, 0.7);
+        G.translate(SX(ref.x) + (e >= 0 && ref.volatile ? rnd(-2, 2) * S : 0), SY(ref.y)); G.scale(S, S); G.fillStyle = 'rgba(40,25,10,.22)'; G.beginPath(); G.ellipse(0, 0, 18, 6, 0, 0, TAU); G.fill(); G.scale(k * sx, k * sy);
+        if (bot) botDraw(ref.f, walk, sw, fast || bl, ref.craft); else turretDraw(ref.f, rec < 0.12 ? 1 - rec / 0.12 : 0, fast || bl, ref.craft); },
+      u(dt) { const t = this.t; if (t < D) return; if (!this.land) { this.land = 1; dusts(ref.x, ref.y, 5, 30); ring(ref.x, ref.y, 34, { T: 0.28, pal: PAL.brass, lw: 5 }); sparks(ref.x, ref.y, 20, 4, PAL.brass, 150); if (o.onLand) o.onLand(ref); }
+        rec += dt; sw += dt; const fast = ref.fast > TT, rate = fast ? 1.5 : 1, tg = ref.tgt;
+        if (endT < 0 && (t - D >= T || ref.gone)) { endT = t; ref.alive = 0; if (!ref.volatile) { smoke(ref.x, ref.y, 4, PAL.gray, 26); shards(ref.x, ref.y, 20, 4, PAL.brass, 90); } }
+        if (endT >= 0) { const e = t - endT; if (ref.volatile) { if (e >= 0.5) { this.t = 2e6; R.mineBoom({ x: ref.x, y: ref.y, r: o.br || 100 }); for (let i = 0; i < 3; i++) flyGear(ref.x, ref.y, rnd(-150, 150), rnd(6, 9)); shards(ref.x, ref.y, 24, 6, PAL.brass, 150); C.hs = Math.max(C.hs, 0.08); if (o.onBoom) o.onBoom(ref); } } else if (e >= 0.3) this.t = 2e6; return; }
+        if (bot) { const st = C.st, tx = tg ? tg.x + (tg.ox || 0) : 0, gx = tg ? tx - (tx >= ref.x ? 1 : -1) * 36 : st.x - st.f * 38, gy = tg ? tg.y + 4 : st.y + 16, dx = gx - ref.x, dy = gy - ref.y, d = Math.hypot(dx, dy);
+          if (d > 5) { const m = Math.min(d, 200 * rate * dt); ref.x += dx / d * m; ref.y += dy / d * m; walk += m * 0.16; if (Math.abs(dx) > 3) ref.f = dx > 0 ? 1 : -1; } else if (tg) { ref.f = tx >= ref.x ? 1 : -1; if ((cd -= dt * rate) <= 0) { cd = 0.8; sw = 0; hitDone = 0; } } else ref.f = st.f;
+          if (!hitDone && sw >= 0.12) { hitDone = 1; if (tg) { C.hit(tx, tg.y, 34, { kind: 'blunt', pal: PAL.brass }); if (o.onHit) o.onHit(tg, ref); } } }
+        else if (tg) { ref.f = tg.x >= ref.x ? 1 : -1; if ((cd -= dt * rate) <= 0) { cd = o.rate || 0.7; rec = 0; nailShot(ref.x + ref.f * 36 * k, ref.y, 32 * k, tg, () => { if (o.onHit) o.onHit(tg, ref); }); } }
+        if (fast && (em += dt) > 0.13) { em = 0; bit('dust', ref.x - ref.f * 8, ref.y, 50, rnd(-12, 12), 0, rnd(40, 70), 0.4, { pal: PAL.steel, sz: rnd(4, 6) }); if (Math.random() < 0.35) bit('chev', ref.x + rnd(-12, 12), ref.y, 60, 0, 0, 50, 0.45, { pal: PAL.brass, sz: 5 }); } } });
+    return ref; }
+  Object.assign(R, {
+    // ปืนตะปู: three nails in a quick burst (o.onHit(i) as each lands)
+    nails(o) { for (let i = 0; i < (o.n || 3); i++) nailShot(o.x + o.f * 30, o.y, C.HP * 0.55 + (i - 1) * 3, { x: o.tx, y: o.ty + (i - 1) * 5 }, () => { if (o.onHit) o.onHit(i); }, i * 0.09); },
+    // ป้อมยิง / หุ่นผู้ช่วย: the kit is tossed to (o.tx, o.ty), unfolds, and works for o.T seconds (o.instant = already standing)
+    turretSet(o) { return machine('turret', o); },
+    botCall(o) { return machine('bot', o); },
+    // ช่างฝีมือ: a gear turns over the new machine as its bolts are tightened (the brass plating itself is ref.craft)
+    craftUp(o) { add({ x: o.x, y: o.y, z: 78, T: 0.6, L: 1, d(p) { at(this); G.globalAlpha = Math.min(1, p * 5, (1 - p) * 3); G.scale(1 + 0.3 * (1 - ease(p)), 1 + 0.3 * (1 - ease(p))); soft(PAL.brass, 10); gearP(12, 8, ease(p) * 5); mfill(PAL.brass.mid, 4); G.shadowBlur = 0; G.beginPath(); G.arc(0, 0, 4, 0, TAU); G.fillStyle = MK; G.fill(); } }); ring(o.x, o.y, 40, { T: 0.3, pal: PAL.brass, lw: 5 }); for (let i = 0; i < 3; i++) glint(o.x + rnd(-14, 14), o.y, rnd(20, 50), { pal: PAL.brass, r: 9, T: 0.2, delay: 0.1 + i * 0.12 }); },
+    // เติมน้ำมัน: a drop of oil arcs from his hand to every machine (o.to = refs); each runs hot for o.T seconds
+    fuel(o) { const P = PAL.brass, x0 = o.x + o.f * 20, z0 = C.HP * 0.8; flash(x0, o.y, z0, 50, P, { a: 0.5 }); for (const ref of o.to || []) add({ T: 0.35, L: 1, d(p) { const x = x0 + (ref.x - x0) * p, y = o.y + (ref.y - o.y) * p, z = z0 + (40 - z0) * p + Math.sin(Math.PI * p) * 70; light(x, y, z, 20, P.glow, 0.45); G.translate(SX(x), SY(y) - z * S); G.scale(S, S); G.beginPath(); G.moveTo(0, -10); G.quadraticCurveTo(8, 2, 0, 7); G.quadraticCurveTo(-8, 2, 0, -10); soft(P, 8); inkFill(P.ink, P.mid, 3); G.shadowBlur = 0; G.beginPath(); G.arc(-1.5, 1, 2, 0, TAU); G.fillStyle = P.hi; G.fill(); },
+      u(dt) { if (!this.fin && this.t + dt >= 0.35) { this.fin = 1; ref.fast = TT + (o.T || 8); flash(ref.x, ref.y, 30, 70, P, { T: 0.3, a: 0.55 }); ring(ref.x, ref.y, 44, { T: 0.3, pal: P, lw: 5 }); for (let i = 0; i < 3; i++) bit('chev', ref.x + (i - 1) * 14, ref.y, 50 + i % 2 * 8, 0, 0, 70, 0.5, { pal: P, sz: 6 }); } } }); },
+    // เกราะเสริม: a plate of brass flies from the machine to him and joins the ones that circle him (CFX.st.gears = how many)
+    plateLink(o) { const P = PAL.brass; add({ T: 0.35, L: 1, d(p) { const st = C.st, q = p * p, x = o.tx + (st.x - o.tx) * q, y = o.ty + (st.y - o.ty) * q, z = 40 + (C.HP * 0.5 - 40) * q + Math.sin(Math.PI * p) * 40; light(x, y, z, 20, P.glow, 0.4); G.translate(SX(x), SY(y) - z * S); G.scale(S, S); G.rotate(p * 6); star(3, 10, 8.7, 0.52); soft(P, 8); inkFill(P.ink, P.lite, 2.5); },
+      u(dt) { if (!this.fin && this.t + dt >= 0.35) { this.fin = 1; const st = C.st; flash(st.x, st.y, C.HP * 0.5, 50, P, { a: 0.5 }); ring(st.x, st.y, 40, { T: 0.26, pal: P, lw: 4 }); if (o.onEnd) o.onEnd(); } } }); },
+    // ขว้างระเบิด: a round bomb with a lit fuse arcs to the target; the ground shows where it will go off (r = blast radius)
+    bomb(o) { const r = o.r || 120, T0 = o.lead || 0.5, x0 = o.x + o.f * 18, z0 = C.HP * 0.9, P = PAL.brass; let em = 0;
+      add({ T: T0, L: 0, d(p) { const X0 = SX(o.tx), Y0 = SY(o.ty); light(o.tx, o.ty, 0, r, P.glow, 0.16 + 0.1 * p, 0.5); G.globalAlpha = 0.5 + 0.4 * p; G.setLineDash([12 * S, 8 * S]); G.lineDashOffset = -TT * 30 * S; G.lineWidth = 3 * S; G.strokeStyle = P.lite; G.beginPath(); G.ellipse(X0, Y0, r * S, r * 0.5 * S, 0, 0, TAU); G.stroke(); G.setLineDash([]); G.globalAlpha = 0.25 * p; G.fillStyle = P.mid; G.beginPath(); G.ellipse(X0, Y0, r * p * S, r * 0.5 * p * S, 0, 0, TAU); G.fill(); } });
+      const pos = p => [x0 + (o.tx - x0) * p, o.y + (o.ty - o.y) * p, z0 * (1 - p) + Math.sin(Math.PI * p) * 120];
+      add({ T: T0, L: 1, d(p) { const a = pos(p); G.fillStyle = 'rgba(40,25,10,.2)'; G.beginPath(); G.ellipse(SX(a[0]), SY(a[1]), 10 * S, 4 * S, 0, 0, TAU); G.fill(); G.translate(SX(a[0]), SY(a[1]) - a[2] * S); G.scale(S, S); G.rotate(p * 10 * o.f); G.beginPath(); G.rect(-3.5, -16, 7, 6); mfill(P.mid, 4); G.beginPath(); G.arc(0, 0, 11, 0, TAU); mfill('#3d4450'); G.beginPath(); G.arc(-4, -4, 3, 0, TAU); G.fillStyle = 'rgba(255,255,255,.55)'; G.fill(); G.beginPath(); G.moveTo(0, -16); G.quadraticCurveTo(5, -22, 2, -25); G.lineWidth = 2; G.strokeStyle = '#e8d8b0'; G.stroke(); G.rotate(-p * 10 * o.f); },
+        u(dt) { const a = pos(this.t / T0); if ((em += dt) > 0.025) { em = 0; bit('spark', a[0], a[1], a[2] + 18, rnd(-60, 60), 0, rnd(20, 120), 0.14, { pal: PAL.fire, sz: 4 }); if (Math.random() < 0.5) bit('dust', a[0], a[1], a[2] + 14, 0, 0, 20, 0.3, { pal: PAL.gray, sz: 4 }); }
+          if (!this.fin && this.t + dt >= T0) { this.fin = 1; R.mineBoom({ x: o.tx, y: o.ty, r }); flash(o.tx, o.ty, 30, r * 1.1, PAL.fire, { T: 0.22, a: 0.5 }); for (let i = 0; i < 10; i++) { const an = rnd(0, TAU), q = rnd(0, r * 0.7); bit('flame', o.tx + Math.cos(an) * q, o.ty + Math.sin(an) * q * 0.5, rnd(4, 40), Math.cos(an) * 60, 0, rnd(90, 220), rnd(0.3, 0.55), { pal: PAL.fire, sz: rnd(6, 11) }); }
+            add({ x: o.tx, y: o.ty, z: 34, T: 0.24, L: 1, d(p) { at(this); const q = ease(p / 0.45), rad = r * 0.62 * (0.35 + 0.65 * q); G.globalAlpha = p > 0.45 ? (1 - p) / 0.55 : 1; G.rotate(0.3); star(9, rad, rad * 0.6, 0); soft(PAL.fire, 16); inkFill(PAL.fire.ink, PAL.fire.mid, 4); G.shadowBlur = 0; star(9, rad * 0.62, rad * 0.36, 0.35); G.fillStyle = PAL.fire.lite; G.fill(); star(7, rad * 0.3, rad * 0.16, 0); G.fillStyle = '#fff'; G.fill(); } }); C.hs = Math.max(C.hs, 0.1); if (o.onHit) o.onHit(); } } }); }
+  });
+  C.play = (id, o) => R[id] ? R[id](o) : undefined;
   C.ids = Object.keys(R);
 
   // ---------- step and draw ----------
@@ -575,6 +653,7 @@
     if (layer) for (let i = 0; i < (st.souls || 0); i++) { const p = soulPos(i); light(p[0], p[1], p[2], 22, PAL.soul.glow, 0.3); g.save(); g.translate(X(p[0]), Y(p[1]) - p[2] * s); g.scale(s, s); g.rotate(-Math.PI / 2 + Math.sin(TT * 2 + i) * 0.3); wisp(PAL.soul, 7, Math.sin(TT * 9 + i)); g.restore(); }
     for (let i = 0; i < (st.song || 0); i++) { const a = TT * 2.2 + i * TAU / 3; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 38 * s, Y(st.y) - (C.HP * 0.95 + Math.sin(a) * 9 + Math.sin(TT * 5 + i) * 3) * s); g.scale(s, s); g.rotate(Math.sin(TT * 4 + i) * 0.25); note(PAL.song, 0.9); g.restore(); }
     if (!layer && st.song) light(st.x, st.y, C.HP * 0.5, C.HP * 0.8, PAL.song.glow, 0.1 + 0.05 * st.song);
+    for (let i = 0; i < (st.gears || 0); i++) { const a = -TT * 1.2 + i * TAU / st.gears; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 30 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 9) * s); g.scale(s * (0.4 + 0.6 * Math.abs(Math.sin(a))), s); g.globalAlpha = 0.9; star(3, 11, 11 * 0.87, 0.52); soft(PAL.brass, 8); inkFill(PAL.brass.ink, PAL.brass.lite, 2.5); g.shadowBlur = 0; g.beginPath(); g.arc(0, 0, 2.2, 0, TAU); g.fillStyle = PAL.brass.ink; g.fill(); g.restore(); }
     if (st.thorn) for (let i = 0; i < 8; i++) { const a = TT * 1.6 + i * TAU / 8; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 34 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 12) * s); g.scale(s, s); g.rotate(Math.cos(a) * 0.9); const hh = 15 + 3 * Math.sin(TT * 7 + i); g.beginPath(); g.moveTo(-5, 6); g.lineTo(0, -hh); g.lineTo(5, 6); g.closePath(); soft(PAL.thorn, 8); inkFill(PAL.thorn.ink, PAL.thorn.lite, 2.5); g.restore(); }
     if (!layer && st.regen) light(st.x, st.y, C.HP * 0.5, C.HP * 0.7, PAL.heal.glow, 0.16 + 0.06 * Math.sin(TT * 4));
     if (st.wind) { const n = (st.windN % 3) + 1; for (let i = 0; i < n; i++) { const a = TT * 5.2 + i * TAU / 3; if ((Math.sin(a - 0.5) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 0.52 * s); g.scale(s, s * 0.4); cres3(40, a - 1.15, a, 11, PAL.wind); g.restore(); } }
