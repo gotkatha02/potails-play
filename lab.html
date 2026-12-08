@@ -87,10 +87,7 @@ function ell(cx, cy, r, a0, a1) { return () => { g.beginPath(); g.ellipse(SX(cx)
 function bez(p, u) { const q = 1 - u; return [0, 1].map(k => q * q * q * p[0][k] + 3 * q * q * u * p[1][k] + 3 * q * u * u * p[2][k] + u * u * u * p[3][k]); }
 // the magic circle: two thin rings, a rotating ring of short ticks, an eight-point star of thin lines
 function circle(a, t) { if (a <= 0) return; const R = 170 * P.circle * (0.6 + 0.4 * Math.min(1, a * 1.4)), cx = hero.x, cy = hero.y, w = P.lineW;
-  // outline shaped like a snowflake: 6 arms with rounded tips, a second line just inside it
-  const rot0 = t * 0.5, shp = (k) => () => { g.beginPath(); for (let i = 0; i <= 180; i++) { const th = i / 180 * TAU, c = Math.abs(Math.cos(3 * (th - rot0))), r = R * k * (0.55 + 0.45 * Math.pow(c, 1.6));
-      const x = SX(cx + Math.cos(th) * r), y = SY(cy + Math.sin(th) * r * 0.45); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
-  glowLine(shp(1.08), w, a); glowLine(shp(0.98), w * 0.7, a * 0.8); glowLine(ell(cx, cy, R * 0.5), w * 0.7, a * 0.8); 
+  glowLine(ell(cx, cy, R), w, a); glowLine(ell(cx, cy, R * 0.86), w * 0.7, a * 0.8); 
   // snowflake: 6 arms, each with two pairs of side branches and a small diamond tip, a hexagon in the middle
   const P2 = (r, an) => [SX(cx + Math.cos(an) * r), SY(cy + Math.sin(an) * r * 0.45)], rot = t * 0.5;
   glowLine(() => { g.beginPath(); for (let i = 0; i < 6; i++) { const an = rot + i / 6 * TAU, L = R * 0.8;
@@ -99,6 +96,8 @@ function circle(a, t) { if (a <= 0) return; const R = 170 * P.circle * (0.6 + 0.
         for (const sd of [-1, 1]) { const ba = an + sd * 0.95; g.moveTo(SX(bx), SY(by)); g.lineTo(SX(bx + Math.cos(ba) * L * bl), SY(by + Math.sin(ba) * L * bl * 0.45)); } }
       const tp = (q, o) => P2(L + R * q, an + o); g.moveTo(...P2(L, an)); g.lineTo(...tp(0.05, 0.06)); g.lineTo(...tp(0.1, 0)); g.lineTo(...tp(0.05, -0.06)); g.closePath(); }
     for (let i = 0; i <= 6; i++) { const q = P2(R * 0.12, rot + i / 6 * TAU + TAU / 12); i ? g.lineTo(...q) : g.moveTo(...q); } }, w * 0.8, a * 0.95);
+  glowLine(() => { g.beginPath(); for (let i = 0; i < 36; i++) { const an = i / 36 * TAU - t * 1.2, r1 = R * 0.9, r2 = R * (i % 3 ? 0.94 : 0.99);
+    g.moveTo(SX(cx + Math.cos(an) * r1), SY(cy + Math.sin(an) * r1 * 0.45)); g.lineTo(SX(cx + Math.cos(an) * r2), SY(cy + Math.sin(an) * r2 * 0.45)); } }, w * 0.6, a * 0.8);
   // a column of light rising from the circle
   g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(0, SY(cy), 0, SY(cy - 260)); gr.addColorStop(0, col(70, 0.22 * a * P.glow)); gr.addColorStop(1, col(70, 0));
   g.fillStyle = gr; g.fillRect(SX(cx - R * 0.42), SY(cy - 260), R * 0.84 * K, 260 * K); g.globalCompositeOperation = 'source-over'; }
