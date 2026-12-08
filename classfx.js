@@ -35,7 +35,7 @@
     holy: { ink: '#ffc23a', mid: '#fff0b0', lite: '#fffbe6', hi: '#ffffff', glow: '#ffe070' },
     song: { ink: '#ff6aa8', mid: '#ffc0d8', lite: '#fff0f6', hi: '#ffffff', glow: '#ff80b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   // A support rune can ride on any skill: { el: 'fire' | 'ice' | 'bolt' } recolours the skill's steel and wind into that element,
   // { add: 'fire' | 'ice' | 'bolt' | 'poison' | 'bleed' } only leaves bits of it along cuts, shots and hits. Pass it as o.rune to
@@ -43,6 +43,7 @@
   const BASE = { steel: PAL.steel, wind: PAL.wind }, TINT = { fire: [PAL.fire, PAL.ember], ice: [PAL.ice, { ink: '#6ac0f0', mid: '#c8ecff', lite: '#f2fbff', hi: '#ffffff', glow: '#7ad0ff' }], bolt: [PAL.bolt, { ink: '#8a5cff', mid: '#c8b0ff', lite: '#efe6ff', hi: '#ffffff', glow: '#a080ff' }] };
   let RN = null; const useR = r => { RN = r || C.rune || null; const t = RN && RN.el && TINT[RN.el]; PAL.steel = t ? t[0] : BASE.steel; PAL.wind = t ? t[1] : BASE.wind; };
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); o.rn = RN; parts.push(o); return o; };
+  let ECH = 0; const KB = () => ((RN && RN.big) || 1) * (ECH ? 0.82 : 1);   // วงใหญ่ makes slashes, rings, cracks and waves bigger; a ตีซ้ำ echo is a little smaller
   function runeBits(x, y, z, n, sp, t0) { const k = RN && (RN.add || RN.el); if (!k) return; for (let i = 0; i < n; i++) { const X0 = x + rnd(-sp, sp), Z0 = Math.max(2, z + rnd(-sp, sp) * 0.6), o = { t: -(t0 || 0) - i * 0.015 };
     if (k === 'fire') bit('flame', X0, y, Z0, rnd(-20, 20), 0, rnd(40, 110), rnd(0.3, 0.5), Object.assign(o, { pal: PAL.fire, sz: rnd(5, 9) }));
     else if (k === 'ice') bit('shard', X0, y, Z0, rnd(-40, 40), 0, rnd(20, 90), 0.45, Object.assign(o, { pal: PAL.ice, sz: rnd(3, 6), g: 500 }));
@@ -93,6 +94,7 @@
 
   // ---------- parts ----------
   function slash(o) {   // a blade smear: the head sweeps A -> B fast, then the tail eats it up (born part-way open: effects start on the hit frame)
+    { const kb = KB(); if (kb !== 1) { o.r = (o.r || 120) * kb; o.w = (o.w || 40) * kb; } }
     o.t0 = o.t0 == null ? (o.T || 0.26) * 0.22 : o.t0;
     if (RN) { const r = o.r || 120, a0 = o.a0 == null ? -2.2 : o.a0, a1 = o.a1 == null ? 0.8 : o.a1, sq = o.sq == null ? 0.85 : o.sq, z = o.z == null ? C.HP * 0.5 : o.z, flat = sq < 0.6, n = Math.min(10, 3 + Math.round(Math.abs(a1 - a0) * 1.2)); for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * (i + 0.5) / n, cx = o.x + (o.f || 1) * Math.cos(a) * r; if (flat) { runeBits(cx, o.y + Math.sin(a) * r * sq, z, 1, 6, (o.delay || 0) + i * 0.02); } else runeBits(cx, o.y, z - Math.sin(a) * r * sq, 1, 6, (o.delay || 0) + i * 0.02); } }
     return add(Object.assign({ T: 0.26, r: 120, w: 40, a0: -2.2, a1: 0.8, tilt: 0, sq: 0.85, z: C.HP * 0.5, pal: PAL.steel, L: 1, f: 1,
@@ -110,11 +112,13 @@
       if (o.crit) { G.rotate(0.5); for (let k = 0; k < 2; k++) { G.rotate(Math.PI / 2); G.beginPath(); G.moveTo(R * 2.1 * sc, 0); G.lineTo(0, 3.5); G.lineTo(-R * 2.1 * sc, 0); G.lineTo(0, -3.5); G.closePath(); inkFill(PAL.gold.ink, PAL.gold.lite, 4); } } } });
   }
   function ring(x, y, r, o) {   // broken shock ring on the ground
+    r *= KB();
     o = o || {}; const pal = o.pal || PAL.dust, rot = rnd(0, TAU);
     add({ x, y, T: o.T || 0.34, L: 0, delay: o.delay, d(p) { const q = r * (0.3 + 0.7 * ease(p)), lw = (o.lw || 9) * (1 - p); G.globalAlpha = 1 - p * p; G.lineCap = 'round';
       for (let pass = 0; pass < 2; pass++) { G.strokeStyle = pass ? pal.lite : pal.ink; G.lineWidth = (lw + (pass ? 0 : 4)) * S; for (let i = 0; i < 5; i++) { const a = rot + i * TAU / 5; G.beginPath(); G.ellipse(SX(x), SY(y), q * S, q * 0.5 * S, 0, a, a + 0.85); G.stroke(); } } } });
   }
   function crack(x, y, f, len, o) {   // jagged crack running forward on the ground, with short side cracks
+    len *= KB();
     const mk = (x0, y0, dx, dy, L, w) => { const n = Math.max(3, Math.round(L / 22)), P = []; for (let i = 0; i <= n; i++) { const t = i / n; P.push([x0 + dx * L * t + (i && i < n ? rnd(-5, 5) : 0), y0 + dy * L * t + (i && i < n ? rnd(-7, 7) : 0), w * (1 - t) + 0.6]); } return P; };
     const dr = (o && o.dir) || [f, 0], main = mk(x, y, dr[0], dr[1], len, (o && o.w) || 13), br = [main]; for (let i = 1; i < main.length - 1; i++) if (i % 2) { const s = i % 4 === 1 ? 1 : -1; br.push(mk(main[i][0], main[i][1], dr[0] * 0.55 - dr[1] * s * 0.5, dr[1] * 0.55 + dr[0] * s * 0.5, len * rnd(0.16, 0.3), 6)); }
     add({ T: (o && o.T) || 1.5, L: 0, d(p) { const show = cl(p / 0.06), al = p > 0.55 ? (1 - p) / 0.45 : 1; G.globalAlpha = al;
@@ -190,7 +194,7 @@
     o = o || {}; const pv = RN; useR(o.rune); try { proj0(w, o); } finally { useR(pv); }
   };
   function proj0(w, o) {
-    const pal = o.pal || PAL.wind; let em = 0, em2 = 0;
+    const pal = o.pal || PAL.wind; let em = 0, em2 = 0; w.size = (w.size || 1) * KB();
     add({ T: 9, L: 2, d(p, layer) { if (w.gone) { this.t = 99; return; } const k = w.size || 1, wob = 1 + 0.07 * Math.sin(TT * 34);
         if (!layer) { light(w.x, w.y, 0, 70 * k, pal.glow, 0.3, 0.5); return; }
         G.translate(SX(w.x), SY(w.y) - C.HP * 0.48 * S); G.scale(w.f * S * k, S * k * wob);
@@ -735,7 +739,13 @@
     solo(o) { const P = PAL.gold; add({ T: 0.4, L: 1, d(p) { const w = 10 * (p < 0.15 ? p / 0.15 : 1 - (p - 0.15) / 0.85) + 0.5, H = 260; light(o.tx, o.ty, 60, 120, P.glow, 0.3 * (1 - p)); G.translate(SX(o.tx), SY(o.ty)); G.scale(S, S); G.globalAlpha = p > 0.5 ? (1 - p) / 0.5 : 1; G.beginPath(); G.moveTo(0, 10); G.quadraticCurveTo(-w, -H * 0.5, 0, -H); G.quadraticCurveTo(w, -H * 0.5, 0, 10); G.closePath(); soft(P, 16); G.fillStyle = P.lite; G.fill(); G.shadowBlur = 0; G.beginPath(); G.moveTo(0, 6); G.quadraticCurveTo(-w * 0.35, -H * 0.5, 0, -H + 10); G.quadraticCurveTo(w * 0.35, -H * 0.5, 0, 6); G.fillStyle = '#fff'; G.fill(); } });
       add({ x: o.tx, y: o.ty, z: 38, T: 0.3, L: 1, d(p) { at(this); const r = 70 * (1 - ease(p)) + 14; G.globalAlpha = Math.min(1, p * 4, (1 - p) * 3); G.beginPath(); G.arc(0, 0, r, 0, TAU); G.lineWidth = 3.5; soft(P, 10); G.strokeStyle = P.lite; G.stroke(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + p * 2; G.beginPath(); G.moveTo(Math.cos(a) * (r + 4), Math.sin(a) * (r + 4)); G.lineTo(Math.cos(a) * (r + 16), Math.sin(a) * (r + 16)); G.stroke(); } } }); for (let i = 0; i < 6; i++) bit('star', o.tx + rnd(-16, 16), o.ty, rnd(20, 90), 0, 0, rnd(60, 140), 0.45, { pal: P, sz: rnd(5, 8) }); }
   });
-  C.play = (id, o) => { if (!R[id]) return; const pv = RN; useR(o && o.rune); try { return R[id](o); } finally { useR(pv); } };
+  Object.assign(R, {
+    // rune ฆ่าแล้วระเบิด: what the skill killed goes off in the rune's element (plain orange without one)
+    runeBoom(o) { const el = RN && (RN.el || (RN.add !== 'bleed' && RN.add !== 'poison' && RN.add)), P = el ? PAL[el] : PAL.ember, r = o.r || 80; if (el) elHit(el, o.x, o.y, 30, 1); flash(o.x, o.y, 30, r * 1.2, P, { T: 0.22, a: 0.4 }); ring(o.x, o.y, r, { T: 0.34, pal: P, lw: 8 }); burst(o.x, o.y, 34, { pal: P, r: r * 0.5, n: 8 }); sparks(o.x, o.y, 34, 8, P, 240); dusts(o.x, o.y, 6, r * 0.7); C.hs = Math.max(C.hs, 0.07); },
+    // rune ทุกครั้งที่สาม: the third hit lands much harder (the pips by his hand are CFX.st.third = 1 or 2)
+    third(o) { const P = PAL.gold; glint(o.x, o.y, 44, { pal: P, r: 26, T: 0.26 }); ring(o.x, o.y, 54, { T: 0.3, pal: P, lw: 6 }); add({ x: o.x, y: o.y, z: 96, T: 0.8, L: 1, d(p) { this.z = 96 + 22 * ease(p); at(this); const k = 1 + 0.5 * Math.max(0, 1 - p / 0.15); G.scale(k, k); G.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; G.font = '900 19px system-ui,sans-serif'; G.textAlign = 'center'; G.lineJoin = 'round'; G.lineWidth = 5; G.strokeStyle = '#4a2a14'; G.strokeText('x2.5', 0, 0); G.fillStyle = P.lite; G.fillText('x2.5', 0, 0); } }); }
+  });
+  C.play = (id, o) => { if (!R[id]) return; const pv = RN; useR(o && o.rune); try { if (RN && RN.echo && !(o && o._echo)) add({ T: 0.02, delay: 0.15, L: 1, d() {}, u() { if (this.k) return; this.k = 1; ECH = 1; try { R[id](Object.assign({}, o, { _echo: 1, onHit: null, onEnd: null, onLand: null })); } finally { ECH = 0; } } }); return R[id](o); } finally { useR(pv); } };
   C.setRune = r => { C.rune = r || null; useR(null); };
   C.ids = Object.keys(R);
 
@@ -787,6 +797,7 @@
     if (st.merged) { if (!layer) light(st.x, st.y, C.HP * 0.5, C.HP * 0.9, PAL.fae.glow, 0.3); else for (const q of [-1, 1]) { g.save(); g.translate(X(st.x) + q * 11 * s, Y(st.y) - (C.HP * 1.02 + Math.sin(TT * 4) * 2) * s); g.scale(s * q, s); g.globalAlpha = 0.85; g.beginPath(); g.moveTo(-5, 4); g.lineTo(3, -16); g.lineTo(7, 4); g.closePath(); soft(PAL.fae, 10); inkFill(PAL.fae.ink, PAL.fae.lite, 2.5); g.restore(); } }
     if (st.petals) for (let i = 0; i < 4; i++) { const a = TT * 5 + i * TAU / 4; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * (0.38 + (i % 2) * 0.16) * s); g.scale(s, s * 0.45); g.rotate(a); g.translate(40, 0); g.globalAlpha = 0.9; cres3(30, -0.9, 0.9, 11, i % 2 ? PAL.steel : PAL.wind, 1); g.restore(); }
     if (layer && st.sheath) { const x = st.x - st.f * 10, z = C.HP * 0.42, k = 0.7 + 0.3 * Math.sin(TT * 6); light(x, st.y, z, 34, PAL.steel.glow, 0.3 * k); g.save(); g.translate(X(x), Y(st.y) - z * s); g.scale(s, s); g.rotate(TT * 0.8); star(4, 9 * k + 3, 2.2, 0); soft(PAL.steel, 10); g.fillStyle = '#fff'; g.fill(); g.restore(); }
+    if (layer) for (let i = 0; i < (st.third || 0); i++) { g.save(); g.translate(X(st.x + st.f * (22 + i * 11)), Y(st.y) - C.HP * 0.92 * s); g.scale(s, s); g.rotate(Math.PI / 4); g.beginPath(); g.rect(-3.5, -3.5, 7, 7); soft(PAL.gold, 6); inkFill(PAL.gold.ink, PAL.gold.lite, 2); g.restore(); }
     if (st.thorn) for (let i = 0; i < 8; i++) { const a = TT * 1.6 + i * TAU / 8; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 34 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 12) * s); g.scale(s, s); g.rotate(Math.cos(a) * 0.9); const hh = 15 + 3 * Math.sin(TT * 7 + i); g.beginPath(); g.moveTo(-5, 6); g.lineTo(0, -hh); g.lineTo(5, 6); g.closePath(); soft(PAL.thorn, 8); inkFill(PAL.thorn.ink, PAL.thorn.lite, 2.5); g.restore(); }
     if (!layer && st.regen) light(st.x, st.y, C.HP * 0.5, C.HP * 0.7, PAL.heal.glow, 0.16 + 0.06 * Math.sin(TT * 4));
     if (st.wind) { const n = (st.windN % 3) + 1; for (let i = 0; i < n; i++) { const a = TT * 5.2 + i * TAU / 3; if ((Math.sin(a - 0.5) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 0.52 * s); g.scale(s, s * 0.4); cres3(40, a - 1.15, a, 11, PAL.wind); g.restore(); } }
