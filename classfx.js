@@ -37,6 +37,14 @@
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
   const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0, quake: 0, bers: 0, mom: 0, grudge: 0, night: 0, toxic: 0, endless: 0, tempo: 0, eagle: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
+  // painted pictures (the owner's sheets, cut by work/classfx/cut_pics.py): name -> [cols, rows, cell w, cell h, anchor x]. CFX.picBase = folder, CFX.pics = 0 turns them off
+  const PICS = {"hawk": [4, 2, 147, 150, 0.534], "helper_bot": [4, 2, 183, 170, 0.423], "turret": [4, 2, 217, 170, 0.503], "summon_beast": [4, 2, 230, 170, 0.518], "summon_imp": [4, 2, 198, 150, 0.476], "summon_spirit": [4, 2, 201, 150, 0.504], "stone_spikes": [4, 1, 203, 260, 0.513], "stone_pillar": [4, 1, 169, 260, 0.514], "ground_crater": [4, 1, 235, 150, 0.491], "ground_crack": [4, 1, 232, 130, 0.508], "flag_blue": [4, 1, 166, 300, 0.053], "flag_red": [4, 1, 167, 300, 0.05]}, PIMG = {};
+  C.picBase = 'fxpic/'; C.pics = 1;
+  const pimg = n => { let im = PIMG[n]; if (!im) { im = PIMG[n] = new Image(); im.src = C.picBase + n + '.webp'; } return im.complete && im.naturalWidth ? im : null; };
+  // draw frame `fr` of picture `n`, `h` tall, at the current origin (ay: 1 = stands on the origin, 0.5 = centred); false while the picture is not there (callers then draw the code shape)
+  const pdraw = (n, fr, h, ay, flip) => { const m = PICS[n], im = C.pics && m && pimg(n); if (!im) return false; const w = h * m[2] / m[3]; fr = Math.max(0, Math.min(m[0] * m[1] - 1, fr | 0)); G.save(); if (flip) G.scale(-1, 1); G.shadowBlur = 0; G.drawImage(im, (fr % m[0]) * m[2], Math.floor(fr / m[0]) * m[3], m[2], m[3], -w * m[4], -h * (ay == null ? 1 : ay), w, h); G.restore(); return true; };
+  const phas = n => !!(C.pics && PICS[n] && pimg(n));
+  C.loadPics = () => { for (const n in PICS) pimg(n); }; if (typeof Image !== 'undefined') setTimeout(C.loadPics, 0);
   // A support rune can ride on any skill: { el: 'fire' | 'ice' | 'bolt' } leaves bits of that element along cuts, shots and hits (the skill keeps its own colours),
   // { add: 'fire' | 'ice' | 'bolt' | 'poison' | 'bleed' } only leaves bits of it along cuts, shots and hits. Pass it as o.rune to
   // CFX.play / CFX.hit / CFX.proj, or set it for everything with CFX.setRune(r). Each part remembers the rune it was born under.
@@ -120,6 +128,7 @@
   }
   function crack(x, y, f, len, o) {   // jagged crack running forward on the ground, with short side cracks
     len *= KB();
+    if (phas('ground_crack')) { const dr0 = (o && o.dir) || [f, 0], T0 = (o && o.T) || 1, m = PICS.ground_crack, np = Math.max(1, Math.round(len / 150)), w = Math.min(190, len / np * 1.25); runeBits(x + dr0[0] * len * 0.5, y + dr0[1] * len * 0.5, 8, 3, len * 0.4, o && o.delay); for (let q = 0; q < np; q++) { const cx = x + dr0[0] * len * (q + 0.5) / np, cy = y + dr0[1] * len * (q + 0.5) / np; add({ T: Math.max(0.9, T0), delay: ((o && o.delay) || 0) + q * 0.05, L: 0, d(p) { G.translate(SX(cx), SY(cy)); G.scale(S * ((q + (f < 0 ? 1 : 0)) % 2 ? -1 : 1), S); G.globalAlpha = p > 0.75 ? (1 - p) / 0.25 : 1; pdraw('ground_crack', p < 0.05 ? 0 : p < 0.12 ? 1 : p < 0.65 ? 2 : 3, w * m[3] / m[2], 0.5); } }); } return; }
     const mk = (x0, y0, dx, dy, L, w) => { const n = Math.max(3, Math.round(L / 22)), P = []; for (let i = 0; i <= n; i++) { const t = i / n; P.push([x0 + dx * L * t + (i && i < n ? rnd(-5, 5) : 0), y0 + dy * L * t + (i && i < n ? rnd(-7, 7) : 0), w * (1 - t) + 0.6]); } return P; };
     const dr = (o && o.dir) || [f, 0], main = mk(x, y, dr[0], dr[1], len, (o && o.w) || 13), br = [main]; for (let i = 1; i < main.length - 1; i++) if (i % 2) { const s = i % 4 === 1 ? 1 : -1; br.push(mk(main[i][0], main[i][1], dr[0] * 0.55 - dr[1] * s * 0.5, dr[1] * 0.55 + dr[0] * s * 0.5, len * rnd(0.16, 0.3), 6)); }
     add({ T: (o && o.T) || 1.5, L: 0, d(p) { const show = cl(p / 0.06), al = p > 0.55 ? (1 - p) / 0.45 : 1; G.globalAlpha = al;
@@ -176,7 +185,7 @@
   function arcs(x, y, z, f, pal, o) {   // sound arcs rolling forward (a roar)
     o = o || {}; add({ x, y, z, T: o.T || 0.55, L: 1, d(p) { at(this); G.scale(f, 1); for (let k = 0; k < 3; k++) { const q = p * 1.5 - k * 0.22; if (q <= 0 || q >= 1) continue; const r = (o.r || 150) * (0.25 + 0.75 * ease(q)); G.globalAlpha = 1 - q; cres(r, -0.75 + q * 0.15, 0.75 - q * 0.15, 13 * (1 - q * 0.5), 1); soft(pal, 10); G.fillStyle = pal.lite; G.fill(); G.shadowBlur = 0; G.lineWidth = 2; G.strokeStyle = pal.ink; G.stroke(); } } });
   }
-  function crater(x, y, r, pal, n) { runeBits(x, y, 8, 5, r * 0.5); for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-0.25, 0.25); crack(x + Math.cos(a) * 14, y + Math.sin(a) * 7, 1, r * rnd(0.6, 1), { dir: [Math.cos(a), Math.sin(a) * 0.5], pal, w: 9, T: 1.3 }); } }
+  function crater(x, y, r, pal, n) { runeBits(x, y, 8, 5, r * 0.5); if (phas('ground_crater')) { const w = r * 1.9 * KB(); add({ T: 1.5, L: 0, d(p) { G.translate(SX(x), SY(y)); G.scale(S, S); G.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; const k = p < 0.06 ? 0.7 + 0.3 * p / 0.06 : 1; G.scale(k, k); pdraw('ground_crater', p < 0.05 ? 0 : p < 0.12 ? 1 : p < 0.6 ? 2 : 3, w * PICS.ground_crater[3] / PICS.ground_crater[2], 0.5); } }); return; } for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-0.25, 0.25); crack(x + Math.cos(a) * 14, y + Math.sin(a) * 7, 1, r * rnd(0.6, 1), { dir: [Math.cos(a), Math.sin(a) * 0.5], pal, w: 9, T: 1.3 }); } }
   const rocks = (x, y, n, v, r) => { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), q = rnd(0.3, 1) * (r || 0); bit('shard', x + Math.cos(a) * q, y + Math.sin(a) * q * 0.5, 2, Math.cos(a) * rnd(20, 90), Math.sin(a) * rnd(10, 45), rnd(v * 0.7, v * 1.5), rnd(0.5, 0.8), { pal: PAL.dust, sz: rnd(5, 10), g: 1000, bounce: 1 }); } };
 
   // impact on a target: a cut along the blade's direction (o.ang, as seen facing right; o.f mirrors it), sparks flying off along the cut
@@ -294,7 +303,7 @@
     banner(o) { const T = o.T || 12, r = o.r || 170, bx = o.bx != null ? o.bx : o.x + o.f * 40, BP = o.pal || PAL.gold; dusts(bx, o.y, 6, 40, { t: -0.16 }); ring(bx, o.y, r, { T: 0.5, delay: 0.16, pal: BP, lw: 8 });
       add({ T, L: 2, d(p, layer) { const t = p * T, al = Math.min(1, (T - t) / 0.4), drop = t < 0.16 ? (1 - t / 0.16) : 0, X0 = SX(bx), Y0 = SY(o.y);
           if (!layer) { light(bx, o.y, 0, r, BP.glow, 0.13 * al, 0.5); G.globalAlpha = 0.7 * al; G.setLineDash([10 * S, 9 * S]); G.lineDashOffset = -TT * 14 * S; G.lineWidth = 2.5 * S; G.strokeStyle = BP.lite; G.beginPath(); G.ellipse(X0, Y0, r * S, r * 0.5 * S, 0, 0, TAU); G.stroke(); G.setLineDash([]); return; }
-          G.translate(X0, Y0 - drop * 260 * S); G.scale(S, S); G.globalAlpha = al; const H = 118; G.lineCap = 'round'; G.lineWidth = 7; G.strokeStyle = '#7a4310'; G.beginPath(); G.moveTo(0, 0); G.lineTo(0, -H); G.stroke(); G.lineWidth = 3.5; G.strokeStyle = '#e9c98c'; G.stroke();
+          G.translate(X0, Y0 - drop * 260 * S); G.scale(S, S); G.globalAlpha = al; if (pdraw(o.cloth === '#3a78e8' ? 'flag_blue' : 'flag_red', Math.floor(TT * 6) % 4, 150)) return; const H = 118; G.lineCap = 'round'; G.lineWidth = 7; G.strokeStyle = '#7a4310'; G.beginPath(); G.moveTo(0, 0); G.lineTo(0, -H); G.stroke(); G.lineWidth = 3.5; G.strokeStyle = '#e9c98c'; G.stroke();
           G.beginPath(); const N = 8; for (let i = 0; i <= N; i++) { const u = i / N; G.lineTo(4 + u * 58, -H + 4 + Math.sin(TT * 6 - u * 5) * 5 * u); } for (let i = N; i >= 0; i--) { const u = i / N; G.lineTo(4 + u * 58 - (i === N ? 12 : 0), -H + 46 + Math.sin(TT * 6 - u * 5 + 0.6) * 5 * u); } G.closePath(); soft(BP, 12); G.fillStyle = (o.cloth || '#e8483a'); G.fill(); G.shadowBlur = 0; G.lineWidth = 3; G.lineJoin = 'round'; G.strokeStyle = BP.lite; G.stroke();
           G.beginPath(); G.moveTo(18, -H + 18); G.lineTo(30, -H + 30); G.lineTo(42, -H + 18); G.lineTo(42, -H + 26); G.lineTo(30, -H + 38); G.lineTo(18, -H + 26); G.closePath(); G.fillStyle = BP.lite; G.fill(); star(4, 8, 3, TT * 2); G.translate(0, -H - 6); star(4, 8, 3, TT * 2); inkFill(BP.ink, BP.hi, 3); },
         u(dt) { if (!this.land && this.t > 0.16) { this.land = 1; C.hs = Math.max(C.hs, 0.06); rocks(bx, o.y, 4, 160, 8); } if ((this.em = (this.em || 0) + dt) > 0.3) { this.em = 0; const a = rnd(0, TAU), q = rnd(0.2, 0.9) * r; bit('chev', bx + Math.cos(a) * q, o.y + Math.sin(a) * q * 0.5, 6, 0, 0, 60, 0.6, { pal: BP, sz: 6 }); } } }); },
@@ -407,7 +416,8 @@
     hop(o) { dusts(o.x0, o.y, 5, 40); ring(o.x0, o.y, 46, { T: 0.3, lw: 5 }); for (let i = 0; i < 5; i++) bit('streak', o.x0 - o.f * rnd(0, 60), o.y + rnd(-8, 8), rnd(10, 60), o.f * rnd(100, 200), 0, 0, 0.22, { pal: PAL.sun, sz: 4 }); }
   });
   // ---------- hunter (class 1): green arrows, traps on the ground, a hawk of light, a red mark on the prey ----------
-  function bird(flap, pal, k) {   // a hawk of light seen from the side, nose toward +x
+  function bird(flap, pal, k, dive) {   // a hawk seen from the side, nose toward +x
+    if (phas('hawk')) { G.scale(k, k); pdraw('hawk', dive ? 6 : Math.floor(flap / 1.57) % 4, 58, 0.5); return; }
     G.scale(k, k); const w = Math.sin(flap); soft(pal, 10);
     G.beginPath(); G.moveTo(-4, -2); G.quadraticCurveTo(-10, -18 * w - 8, -24, -20 * w - 4); G.quadraticCurveTo(-12, -6 * w, 6, 0); G.closePath(); inkFill(pal.ink, pal.lite, 2.5);
     G.beginPath(); G.moveTo(16, 0); G.quadraticCurveTo(6, -6, -8, -3); G.lineTo(-22, -1); G.lineTo(-16, 2); G.lineTo(-22, 5); G.quadraticCurveTo(0, 6, 16, 0); G.closePath(); inkFill(pal.ink, pal.hi, 2.5);
@@ -440,7 +450,7 @@
     hawkCall(o) { arcs(o.x, o.y, C.HP * 0.9, o.f, PAL.hunt, { r: 70, T: 0.35 }); flash(o.x, o.y, C.HP * 1.5, 60, PAL.hunt, { T: 0.4, a: 0.5, delay: 0.15 }); for (let i = 0; i < 5; i++) bit('streak', o.x + rnd(-20, 20), o.y, C.HP * 2.4, rnd(-20, 20), 0, -rnd(200, 300), 0.3, { pal: PAL.hunt, sz: 4, t: -0.1 }); },
     hawkStrike(o) { const pal = o.gold ? PAL.gold : PAL.hunt, T = 0.5, s0 = hawkPos(); hawkBusy = TT + T; add({ T, L: 1, d(p) { const st = C.st, go = p < 0.4, q = go ? ease(p / 0.4) : (p - 0.4) / 0.6, e = hawkPos(), x = go ? s0[0] + (o.tx - s0[0]) * q : o.tx + (e[0] - o.tx) * q, y = go ? s0[1] + (o.ty - s0[1]) * q : o.ty + (e[1] - o.ty) * q, z = go ? s0[2] + (40 - s0[2]) * q : 40 + (e[2] - 40) * q + Math.sin(Math.PI * q) * 30, f = go ? (o.tx > s0[0] ? 1 : -1) : (e[0] > o.tx ? 1 : -1);
           if (go) { G.save(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = 0.5; G.lineWidth = 6 * S; G.lineCap = 'round'; G.strokeStyle = pal.mid; G.beginPath(); G.moveTo(SX(s0[0] + (x - s0[0]) * 0.5), SY(s0[1] + (y - s0[1]) * 0.5) - (s0[2] + (z - s0[2]) * 0.5) * S); G.lineTo(SX(x), SY(y) - z * S); G.stroke(); G.restore(); }
-          G.translate(SX(x), SY(y) - z * S); G.scale(f * S, S); G.rotate(go ? 0.5 : -0.4); bird(go ? 0.3 : TT * 22, pal, 1.15); },
+          G.translate(SX(x), SY(y) - z * S); G.scale(f * S, S); G.rotate(go ? 0.5 : -0.4); bird(go ? 0.3 : TT * 22, pal, 1.15, go); },
         u(dt) { if (!this.hit && this.t + dt >= T * 0.4) { this.hit = 1; const f = o.tx > s0[0] ? 1 : -1; for (let i = -1; i <= 1; i++) cut(o.tx + i * 8, o.ty, 40, f > 0 ? 0.9 : Math.PI - 0.9, 24, pal, { w: 5 }); flash(o.tx, o.ty, 40, 50, pal, { a: 0.45 }); sparks(o.tx, o.ty, 40, 5, pal, 220); C.hs = Math.max(C.hs, 0.05); if (o.onHit) o.onHit(); } } }); },
     // สายใยสัตว์: his crit calls the hawk at once: a gold thread flashes between them (then the page plays hawkStrike with gold: 1)
     bond(o) { add({ T: 0.25, L: 1, d(p) { const st = C.st, h = hawkPos(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = 1 - p; G.lineWidth = 3 * S; soft(PAL.gold, 10); G.strokeStyle = PAL.gold.lite; G.beginPath(); G.moveTo(SX(st.x), SY(st.y) - C.HP * 0.7 * S); G.quadraticCurveTo(SX((st.x + h[0]) / 2) + 14 * S, SY(st.y) - C.HP * 1.2 * S, SX(h[0]), SY(h[1]) - h[2] * S); G.stroke(); } }); },
@@ -571,6 +581,7 @@
   function rr(x, y, w, h, r) { G.beginPath(); G.moveTo(x + r, y); G.lineTo(x + w - r, y); G.quadraticCurveTo(x + w, y, x + w, y + r); G.lineTo(x + w, y + h - r); G.quadraticCurveTo(x + w, y + h, x + w - r, y + h); G.lineTo(x + r, y + h); G.quadraticCurveTo(x, y + h, x, y + h - r); G.lineTo(x, y + r); G.quadraticCurveTo(x, y, x + r, y); G.closePath(); }
   const mfill = (c, lw) => { G.lineJoin = 'round'; G.lineWidth = lw || 5; G.strokeStyle = MK; G.stroke(); G.fillStyle = c; G.fill(); };
   function turretDraw(f, rec, hot, craft) {
+    if (phas('turret')) { G.translate(0, 3); pdraw('turret', rec > 0 ? (rec > 0.6 ? 5 : rec > 0.25 ? 6 : 7) : Math.floor(TT * 5) % 4, 60, 1, f < 0); if (craft) { G.translate(0, -66); G.rotate(TT * 2); gearP(6, 6, 0); mfill(PAL.gold.mid, 2.5); } return; }
     G.lineCap = 'round'; for (const q of [[-14, 0], [14, 0], [0, 4]]) { G.beginPath(); G.moveTo(0, -16); G.lineTo(q[0], q[1]); G.lineWidth = 7; G.strokeStyle = MK; G.stroke(); G.lineWidth = 3; G.strokeStyle = PAL.brass.mid; G.stroke(); }
     G.scale(f, 1); G.translate(-rec * 5, 0);
     G.beginPath(); G.rect(8, -34, 22, 8); mfill(MG); G.beginPath(); G.rect(26, -36, 6, 12); mfill(PAL.brass.mid);
@@ -581,6 +592,7 @@
     if (craft) { G.beginPath(); G.moveTo(-16, -31); G.quadraticCurveTo(-16, -50, 0, -50); G.quadraticCurveTo(16, -50, 16, -31); G.lineTo(10, -31); G.quadraticCurveTo(10, -44, 0, -44); G.quadraticCurveTo(-10, -44, -10, -31); G.closePath(); mfill(PAL.brass.mid, 4); G.fillStyle = MK; for (const x of [-10, 0, 10]) { G.beginPath(); G.arc(x, -47 + Math.abs(x) * 0.5, 1.4, 0, TAU); G.fill(); } }
   }
   function botDraw(f, walk, sw, hot, craft) {
+    if (phas('helper_bot')) { G.translate(0, -8 + Math.sin(TT * 5) * 2); pdraw('helper_bot', sw < 0.4 ? 4 + Math.min(3, Math.floor(sw / 0.1)) : Math.floor(TT * 6) % 4, 58, 1, f < 0); if (craft) { G.translate(0, -66); G.rotate(TT * 2); gearP(6, 6, 0); mfill(PAL.gold.mid, 2.5); } return; }
     const a = Math.sin(walk), k = sw < 0.12 ? sw / 0.12 : sw < 0.4 ? 1 - (sw - 0.12) / 0.28 : 0; G.scale(f, 1);
     for (let i = 0; i < 2; i++) { const q = i ? a : -a; G.beginPath(); G.rect((i ? 3 : -10) + q * 3, -9 - Math.max(0, q) * 5, 7, 9); mfill(MG, 4); }
     G.translate(k * 4, -Math.abs(Math.cos(walk)) * 2.5);
@@ -645,12 +657,12 @@
   // ref.rush = {tgt, cb} to dash into a target once, ref.fast = TT-time the command lasts to, ref.absorb = 1 to fly into him,
   // ref.gone = 1 to dismiss, ref.bond = 1 draws the thread of the bond. o.slot = [back, side] where it waits by him.
   PAL.fae = { ink: '#6a7cff', mid: '#aab8ff', lite: '#e6eaff', hi: '#ffffff', glow: '#7088ff' };
-  function spiritDraw(P, t, angry) { const wag = Math.sin(t * 7);
+  function spiritDraw(P, t, angry, imp, lu) { const pn = imp ? 'summon_imp' : 'summon_spirit'; if (phas(pn)) { pdraw(pn, lu > 0.05 || angry ? (imp ? (lu > 0.5 ? 6 : 5) : (lu > 0.5 || angry ? 6 : 5)) : Math.floor(t * 6) % 4, imp ? 78 : 46, imp ? 0.62 : 0.6); return; } const wag = Math.sin(t * 7);
     for (const s of [-1, 1]) { G.beginPath(); G.moveTo(s * 9, -5); G.lineTo(s * 12, -20); G.lineTo(s * 2, -10); G.closePath(); inkFill(P.ink, P.mid, 3); }
     G.beginPath(); G.arc(0, 0, 11, Math.PI, 0); G.quadraticCurveTo(11, 10, -7 + wag * 5, 21); G.quadraticCurveTo(-5, 10, -11, 0); G.closePath(); soft(P, 10); inkFill(P.ink, P.lite, 3); G.shadowBlur = 0;
     G.fillStyle = '#2a2f7a'; for (const x of [2, 8]) { G.beginPath(); G.ellipse(x, -1, 1.8, angry ? 2 : 2.8, 0, 0, TAU); G.fill(); } if (angry) { G.beginPath(); G.moveTo(-1, -6); G.lineTo(4, -4); G.moveTo(11, -6); G.lineTo(6, -4); G.lineWidth = 1.6; G.strokeStyle = '#2a2f7a'; G.stroke(); }
     star(2, 4, 1.6, Math.PI / 2); G.save(); G.translate(3, -8); G.fillStyle = PAL.gold.mid; G.fill(); G.restore(); }
-  function beastDraw(P, t, angry, sw) { const br = 1 + 0.03 * Math.sin(t * 3); G.scale(1, br);
+  function beastDraw(P, t, angry, sw) { if (phas('summon_beast')) { G.translate(0, 3); pdraw('summon_beast', sw > 0.05 ? (sw > 0.5 ? 6 : 5) : Math.floor(t * 4) % 4, 62); return; } const br = 1 + 0.03 * Math.sin(t * 3); G.scale(1, br);
     G.fillStyle = PAL.gold.mid; for (const s of [-1, 1]) { G.beginPath(); G.moveTo(s * 15 + 3, -42); G.quadraticCurveTo(s * 28 + 3, -50, s * 20 + 3, -64); G.quadraticCurveTo(s * 16 + 3, -52, s * 6 + 3, -46); G.closePath(); G.lineWidth = 3; G.lineJoin = 'round'; G.strokeStyle = PAL.gold.ink; G.stroke(); G.fill(); }
     for (const x of [-12, 12]) { G.beginPath(); G.ellipse(x, -4, 8, 6, 0, 0, TAU); inkFill(P.ink, P.mid, 3); }
     G.beginPath(); G.ellipse(-20, -24, 7, 12, 0.3, 0, TAU); inkFill(P.ink, P.mid, 3);
@@ -666,7 +678,7 @@
         if (ref.bond) { G.save(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = 0.3 + 0.12 * Math.sin(TT * 5 + ph); G.lineWidth = 2 * S; G.strokeStyle = P.mid; G.beginPath(); G.moveTo(SX(st.x), SY(st.y) - C.HP * 0.55 * S); G.quadraticCurveTo(SX((st.x + ref.x) / 2), SY((st.y + ref.y) / 2) - 10 * S, SX(ref.x), SY(ref.y) - (z + 6 * k) * S); G.stroke(); G.restore(); }
         G.fillStyle = 'rgba(40,25,10,.2)'; G.beginPath(); G.ellipse(SX(ref.x), SY(ref.y), 13 * k * S, 4.5 * k * S, 0, 0, TAU); G.fill();
         light(ref.x, ref.y, z + 14 * k, (big ? 70 : 34) * k, fast ? PAL.gold.glow : P.glow, fast ? 0.4 : 0.28);
-        G.translate(SX(ref.x + lx * lu * 14), SY(ref.y) - z * S); G.scale(S * sc * ref.f, S * sc); if (big) beastDraw(P, TT + ph, fast, lu); else spiritDraw(P, TT + ph, fast || ref.rush); },
+        G.translate(SX(ref.x + lx * lu * 14), SY(ref.y) - z * S); G.scale(S * sc * ref.f, S * sc); if (big) beastDraw(P, TT + ph, fast, lu); else spiritDraw(P, TT + ph, fast || ref.rush, imp, lu); },
       u(dt) { const st = C.st, fast = ref.fast > TT, rate = fast ? 1.45 : 1, tg = ref.tgt; if (!age) { flash(ref.x, ref.y, z0 + 10, 40 * k, P, { a: 0.5 }); ring(ref.x, ref.y, 26 * k, { T: 0.26, pal: P, lw: 4 }); for (let i = 0; i < 4; i++) bit('star', ref.x + rnd(-12, 12), ref.y, z0 + rnd(0, 24), 0, 0, rnd(30, 70), 0.4, { pal: P, sz: rnd(4, 6) }); } age += dt; lg += dt;
         if (this.t >= T || ref.gone) { ref.alive = 0; this.t = 2e6; flash(ref.x, ref.y, z0 + 10, 44 * k, P, { a: 0.45 }); for (let i = 0; i < 5; i++) bit('star', ref.x + rnd(-12, 12) * k, ref.y, z0 + rnd(0, 30) * k, rnd(-30, 30), 0, rnd(30, 90), 0.45, { pal: P, sz: rnd(4, 7) }); return; }
         const go = (gx, gy, v) => { const dx = gx - ref.x, dy = gy - ref.y, d = Math.hypot(dx, dy); if (d < 1) return 0; const m = Math.min(d, v * dt); ref.x += dx / d * m; ref.y += dy / d * m; if (Math.abs(dx) > 3) ref.f = dx > 0 ? 1 : -1; return d - m; };
@@ -769,8 +781,8 @@
   // ---------- earth breaker (class 2, from the heavy warrior): the ground itself is the weapon: cracks, stone that stands up, dust ----------
   PAL.earth = { ink: '#b0703a', mid: '#e0a868', lite: '#f6dcae', hi: '#fff6e0', glow: '#ffb060' };
   function rockSpike(o) {   // a wedge of stone shoots up out of the ground at (x, y), h tall, stands, then sinks back (o.hot = lit from inside)
-    const P = o.pal || PAL.earth, h = o.h || 60, w = o.w || 18, T = o.T || 0.8, lean = o.lean || 0; runeBits(o.x, o.y, h * 0.5, 2, 10, o.delay);
-    add({ T, delay: o.delay, L: 1, d(p) { const t = p * T, up = t < 0.1 ? ease(t / 0.1) : 1, sink = p > 0.75 ? (p - 0.75) / 0.25 : 0, H = h * up * (1 - sink * 0.6); G.translate(SX(o.x), SY(o.y)); G.scale(S, S); G.globalAlpha = 1 - sink; G.lineJoin = 'round';
+    const P = o.pal || PAL.earth, h = o.h || 60, w = o.w || 18, T = o.T || 0.8, lean = o.lean || 0, pn = o.pillar ? 'stone_pillar' : 'stone_spikes'; if (o.side && phas(pn)) return; runeBits(o.x, o.y, h * 0.5, 2, 10, o.delay);
+    add({ T, delay: o.delay, L: 1, d(p) { const t = p * T, up = t < 0.1 ? ease(t / 0.1) : 1, sink = p > 0.75 ? (p - 0.75) / 0.25 : 0, H = h * up * (1 - sink * 0.6); G.translate(SX(o.x), SY(o.y)); G.scale(S, S); G.globalAlpha = 1 - sink; G.lineJoin = 'round'; if (phas(pn)) { G.scale(lean < 0 ? -1 : 1, 1 - sink * 0.5); pdraw(pn, t < 0.04 ? 0 : t < 0.09 ? 1 : t < 0.3 ? 2 : 3, h * (o.pillar ? 1.15 : 1.5)); return; }
         const body = () => { G.beginPath(); G.moveTo(-w, 0); G.lineTo(-w * 0.55, -H * 0.55); G.lineTo(lean - w * 0.1, -H); G.lineTo(lean + w * 0.5, -H * 0.7); G.lineTo(w, 0); G.closePath(); };
         body(); G.lineWidth = 3.5; G.strokeStyle = '#6a4424'; G.stroke(); G.fillStyle = '#b98a58'; G.fill(); G.beginPath(); G.moveTo(-w * 0.55, -H * 0.55); G.lineTo(lean - w * 0.1, -H); G.lineTo(lean + w * 0.12, -H * 0.5); G.lineTo(-w * 0.2, 0); G.lineTo(-w, 0); G.closePath(); G.fillStyle = '#e6c493'; G.fill();
         if (o.hot) { G.globalCompositeOperation = 'lighter'; G.globalAlpha = (1 - sink) * 0.55 * (1 - p * 0.6); body(); G.fillStyle = P.glow; G.fill(); } },
@@ -783,7 +795,7 @@
     shock(o) { const r = o.r || 200, P = PAL.ember; crater(o.x, o.y, r * 0.5, P, 7); flash(o.x, o.y, 0, r * 1.1, P, { T: 0.4, a: 0.3, L: 0, sq: 0.5 }); for (let i = 0; i < 3; i++) ring(o.x, o.y, r * (0.5 + i * 0.25), { T: 0.34 + i * 0.07, delay: i * 0.05, pal: i ? PAL.dust : P, lw: 12 - i * 3 }); dusts(o.x, o.y, 12, r * 0.9); rocks(o.x, o.y, 8, 240, r * 0.4);
       add({ T: 0.42, L: 2, d(p, layer) { const rad = r * (0.2 + 0.8 * ease(p)); G.translate(SX(o.x), SY(o.y) - 14 * S); G.scale(S, S * 0.5); G.globalAlpha = 1 - p; G.beginPath(); G.arc(0, 0, rad, layer ? 0 : Math.PI, layer ? Math.PI : TAU); G.lineWidth = 22 * (1 - p) + 3; soft(P, 12); G.strokeStyle = PAL.dust.lite; G.stroke(); G.lineWidth = 6 * (1 - p) + 1; G.strokeStyle = '#fff'; G.stroke(); } }); C.hs = Math.max(C.hs, 0.12); },
     // เสาหิน: one thick column of stone under the target, there for o.T seconds (o.onUp as it comes out)
-    pillarRock(o) { ring(o.x, o.y, 54, { T: 0.3, pal: PAL.ember, lw: 7 }); crater(o.x, o.y, 44, PAL.ember, 5); rockSpike({ x: o.x, y: o.y, h: 118, w: 30, T: o.T || 1.2, onUp: o.onUp }); rockSpike({ x: o.x - 26, y: o.y + 6, h: 44, w: 13, lean: -6, T: (o.T || 1.2) * 0.9, delay: 0.03 }); rockSpike({ x: o.x + 24, y: o.y - 5, h: 36, w: 12, lean: 6, T: (o.T || 1.2) * 0.85, delay: 0.05 }); C.hs = Math.max(C.hs, 0.07); },
+    pillarRock(o) { ring(o.x, o.y, 54, { T: 0.3, pal: PAL.ember, lw: 7 }); crater(o.x, o.y, 44, PAL.ember, 5); rockSpike({ x: o.x, y: o.y, h: 118, w: 30, T: o.T || 1.2, onUp: o.onUp, pillar: 1 }); rockSpike({ side: 1, x: o.x - 26, y: o.y + 6, h: 44, w: 13, lean: -6, T: (o.T || 1.2) * 0.9, delay: 0.03 }); rockSpike({ side: 1, x: o.x + 24, y: o.y - 5, h: 36, w: 12, lean: 6, T: (o.T || 1.2) * 0.85, delay: 0.05 }); C.hs = Math.max(C.hs, 0.07); },
     // พื้นสั่น: he drives a foot into the ground (CFX.st.quake while it lasts); quakeStep = every step he takes shakes it again
     quake(o) { const P = PAL.ember; flash(o.x, o.y, 0, 130, P, { T: 0.4, a: 0.3, L: 0, sq: 0.5 }); ring(o.x, o.y, 90, { T: 0.34, pal: P, lw: 8 }); crater(o.x, o.y, 50, P, 5); rocks(o.x, o.y, 6, 200, 20); dusts(o.x, o.y, 6, 60); },
     quakeStep(o) { ring(o.x, o.y, 64, { T: 0.3, pal: PAL.dust, lw: 5 }); dusts(o.x, o.y, 4, 42); rocks(o.x, o.y, 2, 110, 24); crack(o.x - o.f * 14, o.y + rnd(-8, 8), rnd(0, 1) < 0.5 ? 1 : -1, 46, { pal: PAL.ember, w: 4, T: 0.5 }); runeBits(o.x, o.y, 8, 2, 30); },
