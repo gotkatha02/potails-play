@@ -104,10 +104,19 @@
   }
 
   // ---------- hits and flying waves ----------
+  function cut(x, y, z, ang, len, pal, o) {   // a cut mark: a thin bright line that whips across the target along the blade's path, then closes
+    o = o || {}; add({ x, y, z, T: o.T || 0.2, t0: 0.03, L: 1, delay: o.delay, d(p) { const a = ease(p / 0.3), b = ease((p - 0.25) / 0.75), w = (o.w || 7) * (1 - p * 0.8); at(this); G.rotate(ang);
+      const x0 = -len + 2 * len * b, x1 = -len + 2 * len * a, xm = (x0 + x1) / 2; if (x1 - x0 < 2) return;
+      G.beginPath(); G.moveTo(x0, 0); G.quadraticCurveTo(xm, -w, x1, 0); G.quadraticCurveTo(xm, w, x0, 0); G.closePath(); soft(pal, 12); G.fillStyle = pal.mid; G.fill(); G.shadowBlur = 0; G.lineWidth = 2; G.strokeStyle = pal.ink; G.stroke();
+      G.beginPath(); G.moveTo(x0 + (x1 - x0) * 0.15, 0); G.quadraticCurveTo(xm, -w * 0.4, x1, 0); G.quadraticCurveTo(xm, w * 0.4, x0 + (x1 - x0) * 0.15, 0); G.fillStyle = pal.hi; G.fill(); } });
+  }
+  // impact on a target: a cut along the blade's direction (o.ang, as seen facing right; o.f mirrors it), sparks flying off along the cut
   C.hit = function (x, y, z, o) {
-    o = o || {}; const pal = o.pal || PAL.steel, big = o.big ? 1.45 : 1;
-    burst(x, y, z, { pal, r: 26 * big * (o.crit ? 1.25 : 1), crit: o.crit, n: o.big ? 9 : 7 }); flash(x, y, z, 58 * big, o.crit ? PAL.gold : pal, { t0: 0.02 }); sparks(x, y, z, o.big ? 8 : 5, o.crit ? PAL.gold : pal, 260 * big);
-    if (o.big) { shards(x, y, z, 5, pal, 120, o.f); dusts(x, y, 4, 34); }
+    o = o || {}; const f = o.f || 1, pal = o.crit ? PAL.gold : o.pal || PAL.steel, big = o.big ? 1.5 : 1, a0 = o.ang == null ? rnd(-0.9, 0.9) : o.ang, ang = f > 0 ? a0 : Math.PI - a0, len = (o.light ? 30 : 40) * big;
+    cut(x, y, z, ang, len, pal, { w: 7 * big }); if (o.crit || o.big) cut(x, y, z, ang + (o.big ? 0.5 : 1.3) * f, len * 0.8, pal, { w: 6 * big, delay: 0.04 });
+    flash(x, y, z, 44 * big, pal, { t0: 0.02, a: 0.4 });
+    for (let i = 0; i < (o.big ? 8 : o.light ? 3 : 5); i++) { const s = i % 2 ? 1 : -1, q = rnd(160, 320) * big * s, j = rnd(-0.35, 0.35); bit('spark', x, y, z, Math.cos(ang + j) * q, 0, -Math.sin(ang + j) * q, rnd(0.14, 0.24), { pal, sz: rnd(4, 6.5) }); }
+    if (o.big) { shards(x, y, z, 5, PAL.dust, 120, f); dusts(x, y, 4, 34); }
     C.hs = Math.max(C.hs, o.big ? 0.11 : o.light ? 0 : 0.055);
   };
   C.proj = function (w, o) {
@@ -137,7 +146,7 @@
       for (let i = 0; i < (o.combo || 0); i++) { const a = rnd(0, TAU); bit('spark', o.x + Math.cos(a) * 50, o.y, C.HP * 1.3 + Math.sin(a) * 40, -Math.cos(a) * 190 - o.f * 30, 0, -Math.sin(a) * 150, 0.26, { pal: PAL.gold, sz: 6 }); } },
     cleave(o) { const c = o.combo || 0, pal = c ? PAL.gold : PAL.steel, hx = o.x + o.f * 105;
       crack(o.x + o.f * 50, o.y, o.f, 150 + c * 9, { pal }); ring(hx, o.y, 70 + c * 6, { T: 0.36 }); if (c >= 5) ring(hx, o.y, 120 + c * 5, { T: 0.44, delay: 0.05, lw: 6 });
-      dusts(hx, o.y, 6 + (c > 4 ? 3 : 0), 60); shards(hx, o.y, 4, 6 + Math.round(c / 2), PAL.dust, 150, o.f); burst(hx, o.y, 12, { pal, r: 34 + c * 1.5, n: 9, T: 0.24 }); flash(hx, o.y, 20, 150 + c * 8, pal, { T: 0.22, a: 0.55 }); flash(hx, o.y, 0, 190 + c * 8, pal, { T: 0.5, a: 0.4, L: 0, sq: 0.5 }); C.hs = Math.max(C.hs, 0.11); },
+      dusts(hx, o.y, 6 + (c > 4 ? 3 : 0), 60); shards(hx, o.y, 4, 6 + Math.round(c / 2), PAL.dust, 150, o.f); flash(hx, o.y, 20, 150 + c * 8, pal, { T: 0.22, a: 0.55 }); flash(hx, o.y, 0, 190 + c * 8, pal, { T: 0.5, a: 0.4, L: 0, sq: 0.5 }); C.hs = Math.max(C.hs, 0.11); },
     // คลื่นดาบ: a quick cut that lets a wave go (the wave itself is CFX.proj)
     waveCast(o) { slash({ x: o.x, y: o.y, f: o.f, a0: -1.9, a1: 0.9, tilt: 0.1, sq: 0.8, r: 104, w: 30, T: 0.18, pal: PAL.wind }); for (let i = 0; i < 3; i++) bit('streak', o.x + o.f * 40, o.y + rnd(-12, 12), rnd(24, 52), o.f * rnd(300, 460), 0, 0, 0.16, { pal: PAL.wind, sz: 4 }); },
     // จังหวะไหลลื่น: two ribbons wind up the body and speed marks rise: he moves faster now
