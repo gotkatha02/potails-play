@@ -484,7 +484,7 @@
   const JOB_MAX = 30, jobNeed = l => Math.round(xpNeed(l) * 0.5), pc = x => Math.round(x * 100) + '%', TY = { a: 'กดใช้', p: 'ติดตัว', b: 'บัฟ' };
   const slv = id => (rp.sk || {})[id] || 0, lvK = id => 1 + 0.08 * (Math.max(1, slv(id)) - 1), L1 = id => Math.max(1, slv(id));
   const FL = [{ n: 'เลือด', hp: 0.4, mp: 0, c: '#e8483a', k: 'z' }, { n: 'มานา', hp: 0, mp: 0.5, c: '#3a8ae8', k: 'x' }, { n: 'ผสม', hp: 0.2, mp: 0.25, c: '#b05ae0', k: 'c' }];
-  CFX.J.thick = 1.3; let dimA = 0;
+  const OLDFX = new URLSearchParams(location.search).get('fx') === 'old'; CFX.J.thick = OLDFX ? 1 : 1.3; if (OLDFX) CFX.J.neon = 0; let dimA = 0;   // ?fx=old = the inked cartoon look from before the glow change, no dim ground
   const cdS = {}, hots = [], waves = []; let uiT = 0, skill = null, combo = 0, comboT = 0, flowT = 0, windT = 0, windN = 0, shk = 0;
   const comboPer = () => slv('heart') ? 0.009 + 0.001 * slv('heart') : 0, comboMul = () => 1 + combo * comboPer();
   const critC2 = () => critC() + 0.005 * slv('focus'), critX = () => 1.5 + (combo >= 10 ? 0.03 * slv('focus') : 0);
@@ -875,7 +875,7 @@
     }
     g.globalAlpha = 1;
     g.globalAlpha = 0.3; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
-    { const want = CFX.busy() > 2 ? 0.34 : 0; dimA += (want - dimA) * Math.min(1, (dt || 0.016) * (want ? 12 : 4)); if (dimA > 0.01) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = dimA; g.fillStyle = '#0c1026'; g.fillRect(0, 0, cv.width, cv.height); g.restore(); } }   // the ground goes dim while skill effects play, so their light reads on bright maps
+    { const want = !OLDFX && CFX.busy() > 2 ? 0.34 : 0; dimA += (want - dimA) * Math.min(1, (dt || 0.016) * (want ? 12 : 4)); if (dimA > 0.01) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = dimA; g.fillStyle = '#0c1026'; g.fillRect(0, 0, cv.width, cv.height); g.restore(); } }   // the ground goes dim while skill effects play, so their light reads on bright maps
     tgtGround(X, Y, s); CFX.draw(g, X, Y, s, 0, HP);
     // sorted draw
     lightsOn.length = 0;
