@@ -1,110 +1,100 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ตัวอย่าง UI กระเป๋านักเรียน</title>
-<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<title>UI กระเป๋านักเรียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#3b2a20;--paper:#fff8e6;--line:#bcd3ea;--navy:#2f3e6b;--navy2:#22305a;--red:#d8503f;--gold:#f2b63a}
+:root{--ink:#3a1c10;--gold:#f6b93b;--red:#e2513f;--H:min(340px,92vh)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font:600 14px Mali,"Noto Sans Thai",system-ui,sans-serif;color:var(--ink)}
 body{background:#9ccf7a conic-gradient(#93c872 25%,#9ccf7a 0 50%,#93c872 0 75%,#9ccf7a 0) 0 0/90px 90px}
-#hint{position:fixed;left:12px;top:10px;background:rgba(255,248,230,.9);padding:6px 10px;border-radius:10px;border:2px solid var(--ink);max-width:60vw}
-#open{position:fixed;right:14px;bottom:14px;width:74px;height:74px;border-radius:50%;border:3px solid var(--ink);background:var(--gold);font:700 15px Mali,sans-serif;color:var(--ink);box-shadow:0 4px 0 #a8741a}
-#open:active{transform:translateY(3px);box-shadow:0 1px 0 #a8741a}
-#shade{position:fixed;inset:0;background:rgba(20,16,40,.45);opacity:0;pointer-events:none;transition:opacity .2s}
-#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#hint{position:fixed;left:12px;top:10px;background:rgba(255,248,230,.92);padding:6px 10px;border-radius:10px;border:2px solid var(--ink);max-width:60vw}
+#open{position:fixed;right:12px;bottom:10px;width:78px;height:96px;background:url(bagmock/bag_closed.webp) center/contain no-repeat;filter:drop-shadow(0 4px 0 rgba(40,20,10,.35));transition:transform .12s}
+#open:active{transform:scale(.92)}
+#shade{position:fixed;inset:0;background:rgba(20,16,40,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;pointer-events:none}
 body.on #hint,body.on #open{display:none} body.on #shade{opacity:1;pointer-events:auto} body.on #ui{pointer-events:auto}
-/* the bag */
-#bag{position:relative;width:212px;height:min(340px,92vh);flex:none;transform:translateY(120%) rotate(-8deg);transition:transform .32s cubic-bezier(.2,1.4,.4,1)}
+/* the bag: two pictures on one canvas, the things sit in the opening */
+#bag{position:relative;height:var(--H);aspect-ratio:594/760;flex:none;transform:translateY(125%) rotate(-10deg);transition:transform .34s cubic-bezier(.2,1.45,.4,1);filter:drop-shadow(0 6px 0 rgba(20,10,30,.35))}
 body.on #bag{transform:none}
-#body{position:absolute;inset:44px 0 0 0;background:var(--navy);border:4px solid var(--ink);border-radius:26px 26px 34px 34px;box-shadow:inset 0 -14px 0 var(--navy2)}
-#mouth{position:absolute;left:12px;right:12px;top:14px;bottom:62px;background:#1a2244;border-radius:16px;border:3px solid var(--ink);overflow:hidden}
-#grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;height:100%;align-content:start}
-.it{position:relative;height:38px;border:2.5px solid var(--ink);border-radius:9px;background:var(--paper);font:700 11px Mali,sans-serif;color:var(--ink);display:flex;align-items:center;gap:4px;padding:0 4px;transform:translateY(60px);opacity:0;transition:transform .28s cubic-bezier(.2,1.5,.4,1),opacity .15s,background .15s}
-body.zip .it{transform:none;opacity:1}
-.it{white-space:nowrap;overflow:hidden}.it i{width:12px;height:18px;border-radius:4px;border:2px solid var(--ink);flex:none}
-.it.sel{background:var(--gold);transform:translateY(-3px) rotate(-2deg)!important}
-.it.new::after{content:"";position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--ink);animation:bob 1s infinite}
-.it.off{opacity:.55!important}
+#bag>img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .12s .12s}
+#bagO{opacity:0} body.zip #bagO{opacity:1} body.zip #bagC{opacity:0}
+body.zip #bag{animation:puff .3s .1s}
+@keyframes puff{40%{transform:scale(1.05,.96)}70%{transform:scale(.98,1.03)}}
+#grid{position:absolute;left:17%;right:13%;top:17%;bottom:36.5%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:2% 1%;align-items:end}
+.it{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:translateY(70%) scale(.6);opacity:0;transition:transform .3s cubic-bezier(.2,1.6,.4,1),opacity .12s}
+body.zip .it{transform:rotate(var(--r));opacity:1}
+.it img{max-width:100%;max-height:calc(100% - 13px);object-fit:contain;filter:drop-shadow(0 2px 0 rgba(10,8,30,.5))}
+.it span{font:700 9.5px Mali,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 0 #151a3c,0 0 3px #151a3c;line-height:13px}
+.it.sel{transform:translateY(-12%) scale(1.18)!important;z-index:2}.it.sel span{color:var(--gold)}
+.it.off img{filter:grayscale(.55) brightness(.8) drop-shadow(0 2px 0 rgba(10,8,30,.5))}
+.it.new::after{content:"";position:absolute;right:0;top:0;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--ink);animation:bob 1s infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
-#pocket{position:absolute;left:38px;right:38px;bottom:12px;height:40px;background:var(--navy2);border:3px solid var(--ink);border-radius:8px 8px 14px 14px}
-#pocket::after{content:"";position:absolute;left:10px;right:10px;top:8px;border-top:3px dashed #8fa0d8}
-#flap{position:absolute;left:-2px;right:-2px;top:26px;height:70px;background:var(--navy2);border:4px solid var(--ink);border-radius:28px 28px 16px 16px;transform-origin:50% 0;transition:transform .3s .1s cubic-bezier(.3,1.3,.5,1);z-index:3}
-body.zip #flap{transform:translateY(-34px) scaleY(.42)}
-#flap::after{content:"";position:absolute;left:14px;right:14px;bottom:8px;border-top:4px dotted #c9d2f2}
-#zip{position:absolute;right:16px;bottom:-2px;width:16px;height:22px;background:var(--gold);border:3px solid var(--ink);border-radius:4px 4px 8px 8px;transition:right .3s .1s}
-body.zip #zip{right:170px}
-#handle{position:absolute;left:70px;right:70px;top:0;height:40px;border:5px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0}
-#key{position:absolute;left:-14px;top:96px;width:26px;height:34px;transform-origin:50% 0;animation:sw 2.4s ease-in-out infinite}
-#key::before{content:"";position:absolute;left:11px;top:0;height:12px;border-left:3px solid var(--ink)}
-#key::after{content:"";position:absolute;left:0;top:10px;width:24px;height:24px;border-radius:50% 50% 50% 6px;background:var(--red);border:3px solid var(--ink)}
-@keyframes sw{50%{transform:rotate(14deg)}}
-#shut{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);font:700 12px Mali,sans-serif;background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:3px 10px;color:var(--ink)}
-/* the page that slides out */
-#page{position:relative;width:min(540px,calc(100vw - 260px));height:min(340px,92vh);flex:none;transform:translateX(-120px) scale(.5) rotate(-6deg);opacity:0;transition:transform .28s cubic-bezier(.2,1.3,.4,1),opacity .15s;transform-origin:0 60%}
+#pocket{position:absolute;left:20%;right:19%;top:66%;height:15%;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 12px Mali,sans-serif;color:#fff;text-shadow:0 1px 0 #151a3c;opacity:0;transition:opacity .2s .3s}
+body.zip #pocket{opacity:1}#pocket.sel{color:var(--gold);box-shadow:0 0 0 3px var(--gold) inset}
+#shut{position:absolute;left:50%;top:3%;transform:translateX(-50%);font:700 11px Mali,sans-serif;background:#fff8e6;border:2px solid var(--ink);border-radius:8px;padding:1px 8px;opacity:0;transition:opacity .2s .3s}
+body.zip #shut{opacity:1}
+/* the page that comes out of the bag */
+#page{position:relative;height:var(--H);aspect-ratio:1100/717;max-width:calc(100vw - var(--H)*.79 - 30px);flex:none;font-size:calc(var(--H)/23);transform:translateX(-35%) scale(.3) rotate(-12deg);opacity:0;transition:transform .3s cubic-bezier(.2,1.35,.4,1),opacity .14s;transform-origin:0 55%;filter:drop-shadow(4px 6px 0 rgba(20,10,30,.35))}
 body.zip #page.show{transform:none;opacity:1}
-.sheet{position:absolute;inset:0;border:3px solid var(--ink);border-radius:12px;padding:12px 16px;overflow:auto;box-shadow:5px 6px 0 rgba(40,24,16,.35)}
-.ruled{background:var(--paper) repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28.5px);background-position:0 44px;line-height:28.5px}
-.ruled::before{content:"";position:absolute;left:34px;top:0;bottom:0;border-left:2px solid #f1a9a0}
-h2{margin:0 0 4px;font:700 19px Mali,sans-serif}
-.clip{position:absolute;left:50%;top:-12px;width:64px;height:24px;margin-left:-32px;background:#c9ccd6;border:3px solid var(--ink);border-radius:6px}
+.pg{position:absolute;inset:0;background:center/100% 100% no-repeat}
+.paper{background-image:url(bagmock/p_paper.webp)}.cardp{background-image:url(bagmock/p_card.webp)}
+.ttl{position:absolute;left:17.5%;right:17%;top:5.5%;font:700 1.25em Mali,sans-serif;display:flex;justify-content:space-between;align-items:baseline}.ttl small{font-size:.68em;opacity:.75}
+.rows{position:absolute;left:17.5%;right:5%;top:15.7%;height:72%}
+.r{height:12.5%;display:flex;align-items:center;gap:.5em;padding:0 .3em;border-radius:.4em}
+.r small{opacity:.6;font-size:.72em}.r .sp{flex:1}
+.g{width:26%;height:38%;border:.13em solid var(--ink);border-radius:1em;background:#fff;overflow:hidden}.g i{display:block;height:100%;background:var(--gold)}
+.grade{font:700 1.3em Mali,sans-serif;color:var(--red);transform:rotate(-8deg);width:1.2em;text-align:center}
+.plus{width:1.9em;height:1.9em;background:url(bagmock/b_plus.webp) center/contain no-repeat}.plus:disabled{filter:grayscale(1);opacity:.4}.plus:active{transform:scale(.88)}
+.ic{width:1.5em;height:1.5em;border:.14em solid var(--ink);border-radius:50% 50% 50% .4em;flex:none}
+.dots{letter-spacing:.12em;color:var(--red);font-size:.9em}
+.r.pick{background:rgba(246,185,59,.5)}
+.slots{position:absolute;left:17.5%;right:6%;top:88.6%;height:8%;display:flex;gap:1.5%}
+.slot{flex:1;border:.13em dashed var(--ink);border-radius:.5em;display:flex;align-items:center;justify-content:center;font-size:.72em;background:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden}
 /* student card */
-.card{background:linear-gradient(#fff,#f2f6ff);display:grid;grid-template-columns:132px 1fr;grid-template-rows:auto 1fr;gap:12px;align-items:start}
-.card .ph{background:#cfe6ff;border:3px solid var(--ink);border-radius:10px;height:150px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.card .ph img{height:150px;image-rendering:auto}
-.card .band{grid-column:1/3;background:var(--navy);color:#fff;margin:-12px -16px 0;padding:8px 16px;border-radius:9px 9px 0 0;font-size:16px}
-.row{display:flex;gap:8px;border-bottom:2px dotted #b9a98c;padding:3px 0}.row b{width:74px;opacity:.7;font-weight:600}
-.bar{height:26px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px);margin-top:8px;opacity:.8}
-.seal{position:absolute;right:18px;bottom:16px;width:74px;height:74px;border:4px double var(--red);border-radius:50%;color:var(--red);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.15;transform:rotate(-14deg);opacity:.8}
-/* report book */
-table{width:100%;border-collapse:collapse}td{padding:1px 4px;height:28.5px}
-.g{display:inline-block;width:120px;height:12px;border:2px solid var(--ink);border-radius:6px;background:#fff;vertical-align:middle;overflow:hidden}.g i{display:block;height:100%;background:var(--gold)}
-.plus{width:26px;height:24px;border:2.5px solid var(--ink);border-radius:7px;background:#bfe6a8;font:700 15px Mali,sans-serif;color:var(--ink);padding:0;line-height:1}
-.grade{font:700 18px Mali,sans-serif;color:var(--red);transform:rotate(-8deg);display:inline-block}
-/* skills */
-.sk{display:flex;align-items:center;gap:8px}.sk .ic{width:24px;height:24px;border:2.5px solid var(--ink);border-radius:50% 50% 50% 8px;flex:none}
-.dots{letter-spacing:2px;color:var(--red);margin-left:auto}
-.slots{position:sticky;bottom:-12px;display:flex;gap:8px;background:var(--paper);padding:6px 0;border-top:3px solid var(--ink)}
-.slot{flex:1;height:34px;border:2.5px dashed var(--ink);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px}
-.sk.pick{background:rgba(242,182,58,.45);border-radius:8px}
+.ph{position:absolute;left:5.6%;top:28%;width:29.3%;height:46%;overflow:hidden;border-radius:9%;display:flex;align-items:flex-end;justify-content:center}.ph img{height:104%}
+.band{position:absolute;left:14%;top:5%;font:700 1em Mali,sans-serif;color:#fff}.band+.band{left:61%}
+.info{position:absolute;left:39.5%;right:5%;top:27%}
+.row{display:flex;gap:.6em;border-bottom:.1em dotted #9fb0d0;padding:.22em 0;font-size:.95em}.row b{width:4.2em;opacity:.6;font-weight:600}
+.bc{position:absolute;left:39.5%;top:71%;height:13%}.stamp{position:absolute;right:7%;top:58%;height:27%;transform:rotate(-14deg);opacity:.9}
 /* inside the bag */
-.inside{background:#243056;color:#fff}.inside h2{color:#fff}
-.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:6px}
-.cell{aspect-ratio:1;border:2.5px solid #0f1730;border-radius:10px;background:#34447a;position:relative;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;line-height:1.1;padding:2px}
-.cell em{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:11px;color:var(--gold)}
-.cell.e{background:#2a3766;opacity:.6}
-.stub{background:var(--paper);display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;opacity:.95}
-@media (max-height:420px){.it{height:32px}#grid{gap:5px;padding:6px}}
+.inside{background:#27305e;border:.22em solid var(--ink);border-radius:1.1em;box-shadow:inset 0 0 0 .3em #323d75;color:#fff}
+.inside .ttl{left:4%;right:4%;top:5%}.inside .ttl img{height:1.2em;vertical-align:-.2em}
+.cells{position:absolute;left:4%;right:4%;top:18%;display:grid;grid-template-columns:repeat(6,1fr);gap:1.6%}
+.cell{aspect-ratio:1;background:url(bagmock/b_slot.webp) center/100% 100%;position:relative;display:flex;align-items:center;justify-content:center;font-size:.66em;text-align:center;line-height:1.1;padding:8%}
+.cell em{position:absolute;right:12%;bottom:8%;font-style:normal;color:var(--gold)}.cell.e{opacity:.55}
+.stub{position:absolute;left:17.5%;right:6%;top:30%;text-align:center;font-size:1.1em;line-height:1.7}
+@media (orientation:portrait){#ui{flex-direction:column}:root{--H:min(250px,36vh)}#page{max-width:96vw}}
 </style></head><body>
-<div id="hint">ตัวอย่าง UI กระเป๋านักเรียน (ภาพวาดด้วยโค้ดหยาบๆ)<br>กดปุ่ม "กระเป๋า" แล้วแตะของข้างใน</div>
-<button id="open">กระเป๋า</button>
+<div id="hint">UI กระเป๋านักเรียน (ภาพจริง รอบแรก)<br>กดกระเป๋ามุมขวาล่าง แล้วแตะของข้างใน</div>
+<button id="open" aria-label="เปิดกระเป๋า"></button>
 <div id="shade"></div>
 <div id="ui">
-  <div id="bag"><div id="handle"></div><div id="body"><div id="mouth"><div id="grid"></div></div><div id="pocket"></div></div><div id="flap"><div id="zip"></div></div><div id="key"></div><button id="shut">รูดซิปปิด</button></div>
+  <div id="bag"><img id="bagC" src="bagmock/bag_closed.webp" alt=""><img id="bagO" src="bagmock/bag_open.webp" alt=""><div id="grid"></div><button id="pocket">ของในกระเป๋า</button><button id="shut">รูดซิปปิด</button></div>
   <div id="page"></div>
 </div>
 <script>
-const ITEMS = [
-  ['card', 'บัตรนักเรียน', '#cfe6ff'], ['report', 'สมุดพก', '#ffd9a0', 1], ['notes', 'สมุดจด', '#fff8e6'], ['inside', 'ช่องใหญ่', '#34447a'],
-  ['pencil', 'กล่องดินสอ', '#f7b0c0', 0, 1], ['lunch', 'กล่องข้าว', '#bfe6a8', 0, 1], ['table', 'ตารางสอน', '#e6d8ff', 0, 1], ['map', 'แผนที่พับ', '#d9f0c8', 0, 1],
-  ['sticker', 'สมุดสติกเกอร์', '#ffe680', 0, 1], ['phone', 'มือถือ', '#9aa3b8', 0, 1]];
-const STUB = { pencil: 'กล่องดินสอ = อุปกรณ์ที่ใส่อยู่\n(อาวุธ ชุด ของสวมทับ)', lunch: 'กล่องข้าว = ขวดยาและอาหาร', table: 'ตารางสอน = เควสต์ประจำวัน', map: 'แผนที่พับ = รายชื่อแมพและวาร์ป', sticker: 'สมุดสติกเกอร์ = ความสำเร็จ\nได้สติกเกอร์เมื่อผ่านบอสหรือแมพ', phone: 'มือถือ = ตั้งค่า เพื่อน แชต' };
+const ITEMS = [['card', 'บัตร', 'i_card', -4], ['report', 'สมุดพก', 'i_report', 3, 1], ['notes', 'สมุดจด', 'i_notes', -2], ['pencil', 'กล่องดินสอ', 'i_pencil', 2, 0, 1],
+  ['lunch', 'กล่องข้าว', 'i_lunch', 3, 0, 1], ['map', 'แผนที่', 'i_map', -3, 0, 1], ['sticker', 'สติกเกอร์', 'i_sticker', 2, 0, 1], ['phone', 'มือถือ', 'i_phone', -3, 0, 1]];
+const STUB = { pencil: 'กล่องดินสอ = อุปกรณ์ที่ใส่อยู่<br>(อาวุธ ชุด ของสวมทับ)', lunch: 'กล่องข้าว = ขวดยาและอาหาร', map: 'แผนที่พับ = รายชื่อแมพและวาร์ป', sticker: 'สมุดสติกเกอร์ = ความสำเร็จ<br>ได้สติกเกอร์เมื่อผ่านบอสหรือแมพ', phone: 'มือถือ = ตั้งค่า เพื่อน แชต' };
 const ST = [['พละ', 'STR', 15], ['กรีฑา', 'AGI', 15], ['สุขศึกษา', 'VIT', 5], ['วิทยาศาสตร์', 'INT', 5], ['งานช่าง', 'DEX', 5], ['ชมรมดูดวง', 'LUK', 5]]; let pts = 6;
 const SK = [['ฟันสามจังหวะ', 3, '#bfe0ff'], ['ใจนักดาบ', 2, '#ffd98a'], ['ฟันกวาดวง', 4, '#bfe0ff'], ['จังหวะไหลลื่น', 1, '#c8f0c0'], ['ฟันผ่า', 2, '#bfe0ff'], ['สมาธิดาบ', 0, '#ffd98a'], ['คลื่นดาบ', 1, '#bfe0ff'], ['ดาบอาบลม', 0, '#c8f0c0']]; const bar = [0, 2, 4, 6]; let pick = -1;
 const BAGI = [['ดาบไม้', ''], ['เศษผ้า', 12], ['เขี้ยวหอย', 7], ['ใบโอ๊ก', 31], ['ขวดเลือด', 3], ['ขวดมานา', 3], ['ชอล์ก', 5], ['แกนป่า', 1]];
-const $ = s => document.querySelector(s), grid = $('#grid'), page = $('#page'), B = document.body; let cur = null;
-ITEMS.forEach((it, i) => { const b = document.createElement('button'); b.className = 'it' + (it[3] ? ' new' : '') + (it[4] ? ' off' : ''); b.style.transitionDelay = (0.18 + i * 0.035) + 's,0s,0s'; b.innerHTML = '<i style="background:' + it[2] + '"></i>' + it[1]; b.onclick = () => show(it[0], b); grid.appendChild(b); it.el = b; });
+const $ = s => document.querySelector(s), grid = $('#grid'), page = $('#page'), B = document.body, pocket = $('#pocket'); let cur = null;
+ITEMS.forEach((it, i) => { const b = document.createElement('button'); b.className = 'it' + (it[4] ? ' new' : '') + (it[5] ? ' off' : ''); b.style.setProperty('--r', it[3] + 'deg'); b.style.transitionDelay = (0.2 + i * 0.04) + 's,0s'; b.innerHTML = '<img src="bagmock/' + it[2] + '.webp" alt=""><span>' + it[1] + '</span>'; b.onclick = () => show(it[0], b); grid.appendChild(b); it.el = b; });
+pocket.onclick = () => show('inside', pocket);
 function render(id) {
-  if (id === 'card') return '<div class="sheet card"><div class="band">บัตรประจำตัวนักเรียน · โรงเรียนหางฟู</div><div class="ph"><img src="bagmock/wolf.png" alt=""></div><div><div class="row"><b>ชื่อ</b>หมาป่าขาว</div><div class="row"><b>ห้อง</b>นักดาบ · คลาส 1</div><div class="row"><b>เลเวล</b>12 &nbsp; เลเวลคลาส 8</div><div class="row"><b>ชมรม</b>ยังไม่มีกิลด์</div><div class="bar"></div></div><div class="seal">ผ่าน<br>ปฐมนิเทศ</div></div>';
-  if (id === 'report') return '<div class="sheet ruled"><div class="clip"></div><h2>สมุดพก · ผลการเรียน <span style="float:right;font-size:14px">แต้มเหลือ ' + pts + '</span></h2><table>' + ST.map((s, i) => '<tr><td style="padding-left:28px">' + s[0] + ' <small style="opacity:.6">' + s[1] + '</small></td><td><span class="g"><i style="width:' + Math.min(100, s[2] * 2.5) + '%"></i></span></td><td>' + s[2] + '</td><td><span class="grade">' + (s[2] >= 20 ? 'A' : s[2] >= 12 ? 'B' : s[2] >= 8 ? 'C' : 'D') + '</span></td><td><button class="plus" data-s="' + i + '"' + (pts ? '' : ' disabled') + '>+</button></td></tr>').join('') + '</table></div>';
-  if (id === 'notes') return '<div class="sheet ruled"><h2>สมุดจด · สกิลนักดาบ <span style="float:right;font-size:13px">แตะสกิล แล้วแตะช่องปุ่ม</span></h2>' + SK.map((s, i) => '<div class="sk' + (pick === i ? ' pick' : '') + '" data-k="' + i + '" style="padding-left:28px"><span class="ic" style="background:' + s[2] + '"></span>' + s[0] + '<span class="dots">' + '●'.repeat(s[1]) + '○'.repeat(5 - s[1]) + '</span></div>').join('') + '<div class="slots">' + bar.map((k, i) => '<div class="slot" data-b="' + i + '">' + (i + 1) + ' · ' + SK[k][0] + '</div>').join('') + '</div></div>';
-  if (id === 'inside') return '<div class="sheet inside"><h2>ช่องใหญ่ · ของในกระเป๋า <span style="float:right;font-size:14px;color:#f2b63a">1,240 เหรียญ</span></h2><div class="cells">' + Array.from({ length: 18 }, (_, i) => BAGI[i] ? '<div class="cell">' + BAGI[i][0] + (BAGI[i][1] ? '<em>' + BAGI[i][1] + '</em>' : '') + '</div>' : '<div class="cell e"></div>').join('') + '</div></div>';
-  return '<div class="sheet stub ruled"><div>' + STUB[id].replace('\n', '<br>') + '<br><small style="opacity:.6">ยังไม่มีระบบนี้ในเกม เว้นที่ไว้ก่อน</small></div></div>';
+  if (id === 'card') return '<div class="pg cardp"><div class="band">บัตรนักเรียน</div><div class="band">โรงเรียนหางฟู</div><div class="ph"><img src="bagmock/wolf.png" alt=""></div><div class="info"><div class="row"><b>ชื่อ</b>หมาป่าขาว</div><div class="row"><b>ห้อง</b>นักดาบ · คลาส 1</div><div class="row"><b>เลเวล</b>12 · เลเวลคลาส 8</div><div class="row"><b>ชมรม</b>ยังไม่มีกิลด์</div></div><img class="bc" src="bagmock/b_barcode.webp" alt=""><img class="stamp" src="bagmock/b_stamp.webp" alt=""></div>';
+  if (id === 'report') return '<div class="pg paper"><div class="ttl">สมุดพก · ผลการเรียน<small>แต้มเหลือ ' + pts + '</small></div><div class="rows">' + ST.map((s, i) => '<div class="r">' + s[0] + ' <small>' + s[1] + '</small><span class="sp"></span><span class="g"><i style="width:' + Math.min(100, s[2] * 2.5) + '%"></i></span><span style="width:1.6em;text-align:right">' + s[2] + '</span><span class="grade">' + (s[2] >= 20 ? 'A' : s[2] >= 12 ? 'B' : s[2] >= 8 ? 'C' : 'D') + '</span><button class="plus" data-s="' + i + '"' + (pts ? '' : ' disabled') + '></button></div>').join('') + '</div></div>';
+  if (id === 'notes') return '<div class="pg paper"><div class="ttl">สมุดจด · สกิลนักดาบ<small>แตะสกิล แล้วแตะช่องปุ่ม</small></div><div class="rows">' + SK.map((s, i) => '<div class="r' + (pick === i ? ' pick' : '') + '" data-k="' + i + '"><span class="ic" style="background:' + s[2] + '"></span>' + s[0] + '<span class="sp"></span><span class="dots">' + '●'.repeat(s[1]) + '○'.repeat(5 - s[1]) + '</span></div>').join('') + '</div><div class="slots">' + bar.map((k, i) => '<div class="slot" data-b="' + i + '">' + (i + 1) + ' · ' + SK[k][0] + '</div>').join('') + '</div></div>';
+  if (id === 'inside') return '<div class="pg inside"><div class="ttl">ของในกระเป๋า<span><img src="bagmock/b_coin.webp" alt=""> 1,240</span></div><div class="cells">' + Array.from({ length: 18 }, (_, i) => BAGI[i] ? '<div class="cell">' + BAGI[i][0] + (BAGI[i][1] ? '<em>' + BAGI[i][1] + '</em>' : '') + '</div>' : '<div class="cell e"></div>').join('') + '</div></div>';
+  return '<div class="pg paper"><div class="stub">' + STUB[id] + '<br><small style="opacity:.6">ยังไม่มีระบบนี้ในเกม เว้นที่ไว้ก่อน</small></div></div>';
 }
-function show(id, el) { for (const it of ITEMS) it.el.classList.toggle('sel', it.el === el); if (el) el.classList.remove('new'); cur = id; page.classList.remove('show'); setTimeout(() => { page.innerHTML = render(id); page.classList.add('show'); }, 90); }
+function show(id, el) { for (const it of ITEMS) it.el.classList.toggle('sel', it.el === el); pocket.classList.toggle('sel', el === pocket); if (el) el.classList.remove('new'); cur = id; page.classList.remove('show'); setTimeout(() => { page.innerHTML = render(id); page.classList.add('show'); }, 100); }
 page.onclick = e => { const t = e.target; if (t.dataset.s && pts > 0) { ST[+t.dataset.s][2]++; pts--; page.innerHTML = render('report'); }
   const k = t.closest('[data-k]'), b = t.closest('[data-b]'); if (k) { pick = +k.dataset.k; page.innerHTML = render('notes'); } if (b && pick >= 0) { const j = bar.indexOf(pick); if (j >= 0) bar[j] = bar[+b.dataset.b]; bar[+b.dataset.b] = pick; pick = -1; page.innerHTML = render('notes'); } };
-const open = () => { B.classList.add('on'); setTimeout(() => B.classList.add('zip'), 240); setTimeout(() => show(cur || 'card', ITEMS.find(i => i[0] === (cur || 'card')).el), 520); };
+const open = () => { B.classList.add('on'); setTimeout(() => B.classList.add('zip'), 260); setTimeout(() => { const id = cur || 'card'; show(id, id === 'inside' ? pocket : ITEMS.find(i => i[0] === id).el); }, 560); };
 const shut = () => { page.classList.remove('show'); B.classList.remove('zip'); setTimeout(() => B.classList.remove('on'), 300); };
 $('#open').onclick = open; $('#shut').onclick = shut; $('#shade').onclick = shut;
 if (/[?&]open/.test(location.search)) open();
