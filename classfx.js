@@ -35,7 +35,7 @@
     holy: { ink: '#ffc23a', mid: '#fff0b0', lite: '#fffbe6', hi: '#ffffff', glow: '#ffe070' },
     song: { ink: '#ff6aa8', mid: '#ffc0d8', lite: '#fff0f6', hi: '#ffffff', glow: '#ff80b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); parts.push(o); return o; };
 
@@ -609,6 +609,61 @@
           if (!this.fin && this.t + dt >= T0) { this.fin = 1; R.mineBoom({ x: o.tx, y: o.ty, r }); flash(o.tx, o.ty, 30, r * 1.1, PAL.fire, { T: 0.22, a: 0.5 }); for (let i = 0; i < 10; i++) { const an = rnd(0, TAU), q = rnd(0, r * 0.7); bit('flame', o.tx + Math.cos(an) * q, o.ty + Math.sin(an) * q * 0.5, rnd(4, 40), Math.cos(an) * 60, 0, rnd(90, 220), rnd(0.3, 0.55), { pal: PAL.fire, sz: rnd(6, 11) }); }
             add({ x: o.tx, y: o.ty, z: 34, T: 0.24, L: 1, d(p) { at(this); const q = ease(p / 0.45), rad = r * 0.62 * (0.35 + 0.65 * q); G.globalAlpha = p > 0.45 ? (1 - p) / 0.55 : 1; G.rotate(0.3); star(9, rad, rad * 0.6, 0); soft(PAL.fire, 16); inkFill(PAL.fire.ink, PAL.fire.mid, 4); G.shadowBlur = 0; star(9, rad * 0.62, rad * 0.36, 0.35); G.fillStyle = PAL.fire.lite; G.fill(); star(7, rad * 0.3, rad * 0.16, 0); G.fillStyle = '#fff'; G.fill(); } }); C.hs = Math.max(C.hs, 0.1); if (o.onHit) o.onHit(); } } }); }
   });
+  // ---------- summoner (class 1): moon-blue spirits with gold marks that fight beside him ----------
+  // A summon is one long-lived part driven through its ref (like the engineer's machines): ref.tgt = {x, y} to fight,
+  // ref.rush = {tgt, cb} to dash into a target once, ref.fast = TT-time the command lasts to, ref.absorb = 1 to fly into him,
+  // ref.gone = 1 to dismiss, ref.bond = 1 draws the thread of the bond. o.slot = [back, side] where it waits by him.
+  PAL.fae = { ink: '#6a7cff', mid: '#aab8ff', lite: '#e6eaff', hi: '#ffffff', glow: '#7088ff' };
+  function spiritDraw(P, t, angry) { const wag = Math.sin(t * 7);
+    for (const s of [-1, 1]) { G.beginPath(); G.moveTo(s * 9, -5); G.lineTo(s * 12, -20); G.lineTo(s * 2, -10); G.closePath(); inkFill(P.ink, P.mid, 3); }
+    G.beginPath(); G.arc(0, 0, 11, Math.PI, 0); G.quadraticCurveTo(11, 10, -7 + wag * 5, 21); G.quadraticCurveTo(-5, 10, -11, 0); G.closePath(); soft(P, 10); inkFill(P.ink, P.lite, 3); G.shadowBlur = 0;
+    G.fillStyle = '#2a2f7a'; for (const x of [2, 8]) { G.beginPath(); G.ellipse(x, -1, 1.8, angry ? 2 : 2.8, 0, 0, TAU); G.fill(); } if (angry) { G.beginPath(); G.moveTo(-1, -6); G.lineTo(4, -4); G.moveTo(11, -6); G.lineTo(6, -4); G.lineWidth = 1.6; G.strokeStyle = '#2a2f7a'; G.stroke(); }
+    star(2, 4, 1.6, Math.PI / 2); G.save(); G.translate(3, -8); G.fillStyle = PAL.gold.mid; G.fill(); G.restore(); }
+  function beastDraw(P, t, angry, sw) { const br = 1 + 0.03 * Math.sin(t * 3); G.scale(1, br);
+    G.fillStyle = PAL.gold.mid; for (const s of [-1, 1]) { G.beginPath(); G.moveTo(s * 15 + 3, -42); G.quadraticCurveTo(s * 28 + 3, -50, s * 20 + 3, -64); G.quadraticCurveTo(s * 16 + 3, -52, s * 6 + 3, -46); G.closePath(); G.lineWidth = 3; G.lineJoin = 'round'; G.strokeStyle = PAL.gold.ink; G.stroke(); G.fill(); }
+    for (const x of [-12, 12]) { G.beginPath(); G.ellipse(x, -4, 8, 6, 0, 0, TAU); inkFill(P.ink, P.mid, 3); }
+    G.beginPath(); G.ellipse(-20, -24, 7, 12, 0.3, 0, TAU); inkFill(P.ink, P.mid, 3);
+    rr(-20, -48, 42, 44, 17); soft(P, 12); inkFill(P.ink, P.lite, 3.5); G.shadowBlur = 0; G.beginPath(); G.ellipse(4, -16, 12, 10, 0, 0, TAU); G.fillStyle = '#ffffff'; G.globalAlpha *= 0.6; G.fill(); G.globalAlpha /= 0.6;
+    G.fillStyle = '#2a2f7a'; for (const x of [3, 14]) { G.beginPath(); G.ellipse(x, -33, 2.6, angry ? 2.4 : 3.6, 0, 0, TAU); G.fill(); } G.beginPath(); G.moveTo(-2, -39); G.lineTo(6, -37); G.moveTo(19, -39); G.lineTo(11, -37); G.lineWidth = 2.2; G.strokeStyle = '#2a2f7a'; G.stroke();
+    G.beginPath(); G.moveTo(1, -25); for (let i = 1; i <= 6; i++) G.lineTo(1 + i * 2.6, -25 + (i % 2 ? 3 : 0)); G.lineWidth = 1.8; G.stroke();
+    G.save(); G.translate(18, -26); G.rotate(-0.9 + sw * 1.9); G.beginPath(); G.ellipse(8, 0, 12, 7, 0, 0, TAU); inkFill(P.ink, P.mid, 3); G.fillStyle = PAL.gold.mid; for (let i = -1; i <= 1; i++) { G.beginPath(); G.moveTo(17, i * 4 - 1.5); G.lineTo(25, i * 4); G.lineTo(17, i * 4 + 1.5); G.closePath(); G.fill(); } G.restore(); }
+  function minion(kind, o) { const ref = o.ref || {}, T = o.T || 1e5, big = kind === 'beast', imp = kind === 'imp', P = PAL.fae, k = big ? 1.4 : imp ? 0.62 : 1, sl = o.slot || [34, 20], z0 = big ? 0 : imp ? 16 : 26, ph = rnd(0, 6);
+    let cd = rnd(0.2, 0.6), lg = 9, hitDone = 1, em = 0, age = 0, lx = 0;
+    Object.assign(ref, { x: o.x, y: o.y, f: o.f || 1, kind, alive: 1 }); if (o.bond) ref.bond = 1; if (o.instant) { ref.x = o.x - (o.f || 1) * sl[0]; ref.y = o.y + sl[1]; }
+    add({ T: 1e6, L: 1,
+      d() { const st = C.st, fast = ref.fast > TT, a0 = Math.min(1, age / 0.22), pop = 1 + 0.4 * Math.max(0, 1 - (TT - (ref.pop || -9)) / 0.2), ab = ref.absorb ? Math.max(0.15, Math.min(1, Math.hypot(ref.x - st.x, ref.y - st.y) / 60)) : 1, sc = k * (0.2 + 0.8 * ease(a0) + 0.25 * Math.sin(Math.PI * a0)) * pop * ab, z = z0 + (big ? 0 : Math.sin(TT * 3 + ph) * 4), lu = lg < 0.22 ? Math.sin(Math.PI * lg / 0.22) : 0;
+        if (ref.bond) { G.save(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = 0.3 + 0.12 * Math.sin(TT * 5 + ph); G.lineWidth = 2 * S; G.strokeStyle = P.mid; G.beginPath(); G.moveTo(SX(st.x), SY(st.y) - C.HP * 0.55 * S); G.quadraticCurveTo(SX((st.x + ref.x) / 2), SY((st.y + ref.y) / 2) - 10 * S, SX(ref.x), SY(ref.y) - (z + 6 * k) * S); G.stroke(); G.restore(); }
+        G.fillStyle = 'rgba(40,25,10,.2)'; G.beginPath(); G.ellipse(SX(ref.x), SY(ref.y), 13 * k * S, 4.5 * k * S, 0, 0, TAU); G.fill();
+        light(ref.x, ref.y, z + 14 * k, (big ? 70 : 34) * k, fast ? PAL.gold.glow : P.glow, fast ? 0.4 : 0.28);
+        G.translate(SX(ref.x + lx * lu * 14), SY(ref.y) - z * S); G.scale(S * sc * ref.f, S * sc); if (big) beastDraw(P, TT + ph, fast, lu); else spiritDraw(P, TT + ph, fast || ref.rush); },
+      u(dt) { const st = C.st, fast = ref.fast > TT, rate = fast ? 1.45 : 1, tg = ref.tgt; if (!age) { flash(ref.x, ref.y, z0 + 10, 40 * k, P, { a: 0.5 }); ring(ref.x, ref.y, 26 * k, { T: 0.26, pal: P, lw: 4 }); for (let i = 0; i < 4; i++) bit('star', ref.x + rnd(-12, 12), ref.y, z0 + rnd(0, 24), 0, 0, rnd(30, 70), 0.4, { pal: P, sz: rnd(4, 6) }); } age += dt; lg += dt;
+        if (this.t >= T || ref.gone) { ref.alive = 0; this.t = 2e6; flash(ref.x, ref.y, z0 + 10, 44 * k, P, { a: 0.45 }); for (let i = 0; i < 5; i++) bit('star', ref.x + rnd(-12, 12) * k, ref.y, z0 + rnd(0, 30) * k, rnd(-30, 30), 0, rnd(30, 90), 0.45, { pal: P, sz: rnd(4, 7) }); return; }
+        const go = (gx, gy, v) => { const dx = gx - ref.x, dy = gy - ref.y, d = Math.hypot(dx, dy); if (d < 1) return 0; const m = Math.min(d, v * dt); ref.x += dx / d * m; ref.y += dy / d * m; if (Math.abs(dx) > 3) ref.f = dx > 0 ? 1 : -1; return d - m; };
+        if (ref.absorb) { if (go(st.x, st.y, 520) < 8) { ref.alive = 0; this.t = 2e6; flash(st.x, st.y, C.HP * 0.55, C.HP, P, { T: 0.35, a: 0.55 }); ring(st.x, st.y, 60, { T: 0.3, pal: P, lw: 6 }); if (o.onAbsorb) o.onAbsorb(ref); } bit('star', ref.x, ref.y, z0 + 10, 0, 0, 20, 0.25, { pal: P, sz: 5 }); return; }
+        if (ref.rush) { const r = ref.rush, tx = r.tgt.x + (r.tgt.ox || 0), ty = r.tgt.y; bit('streak', ref.x, ref.y, z0 + 10 * k, -ref.f * 60, 0, 0, 0.18, { pal: P, sz: 4 * k + 1 });
+          if (go(tx, ty + 2, 950) < 22) { ref.rush = null; C.hit(tx, ty, 36, { pal: P, big, light: !big, ang: rnd(-1, 1), f: ref.f }); ref.x -= ref.f * 44; ref.pop = TT; cd = 0.5; if (r.cb) r.cb(r.tgt, ref); } return; }
+        if (tg) { const tx = tg.x + (tg.ox || 0), side = tx >= st.x ? -1 : 1, gx = tx + side * (big ? 50 : 30 + Math.abs(sl[1]) * 0.3), gy = tg.y + sl[1] * 0.5 + 3;
+          if (go(gx, gy, (big ? 180 : imp ? 330 : 270) * rate) < 4) { ref.f = tx >= ref.x ? 1 : -1; lx = ref.f; if ((cd -= dt * rate) <= 0) { cd = big ? 1.2 : imp ? 0.7 : 0.9; lg = 0; hitDone = 0; } }
+          if (!hitDone && lg >= 0.1) { hitDone = 1; C.hit(tx, tg.y, 34, big ? { kind: 'blunt', pal: P } : { pal: P, light: 1, ang: rnd(-1, 1), f: ref.f }); if (o.onHit) o.onHit(tg, ref); } }
+        else if (go(st.x - st.f * sl[0], st.y + sl[1], 300) < 2) ref.f = st.f;
+        if (fast && (em += dt) > 0.1) { em = 0; bit('streak', ref.x + rnd(-8, 8) * k, ref.y, z0 + rnd(0, 26) * k, 0, 0, rnd(70, 120), 0.25, { pal: PAL.gold, sz: 3 }); } } });
+    return ref; }
+  Object.assign(R, {
+    // เรียกภูต / เรียกฝูง / เรียกอสูร: a summon pops out of light at him and takes its place (o.slot), or stands there already (o.instant)
+    spiritCall(o) { return minion('spirit', o); }, impCall(o) { return minion('imp', o); },
+    beastCall(o) { o.ref = o.ref || {}; const r = minion('beast', o); add({ T: 0.3, L: 1, d() {}, u() { if (!this.k) { this.k = 1; arcs(r.x, r.y, 50, 1, PAL.gold, { r: 120, T: 0.45 }); arcs(r.x, r.y, 50, -1, PAL.gold, { r: 120, T: 0.45 }); ring(r.x, r.y, 90, { T: 0.4, pal: PAL.fae, lw: 8 }); dusts(r.x, r.y, 7, 50); C.hs = Math.max(C.hs, 0.06); if (o.onRoar) o.onRoar(r); } }, delay: 0.25 }); return r; },
+    // สั่งพุ่ง / สั่งรุม: he points, every summon in o.to dashes into o.tgt (o.onHit(target, ref) as each lands); o.all = the big version
+    rush(o) { const P = PAL.fae, t = o.tgt, tx = t.x + (t.ox || 0); glint(o.x + o.f * 24, o.y, C.HP * 0.75, { pal: PAL.gold, r: 14, T: 0.2 }); ring(tx, t.y, o.all ? 80 : 50, { T: 0.3, pal: PAL.gold, lw: 5 }); (o.to || []).forEach((r, i) => { if (r.alive) add({ T: 0.01, delay: o.all ? 0.05 : i * 0.12, L: 1, d() {}, u() { r.rush = { tgt: t, cb: o.onHit }; } }); });
+      if (o.all) add({ T: 0.01, delay: 0.32, L: 1, d() {}, u() { if (this.k) return; this.k = 1; flash(tx, t.y, 30, 130, P, { T: 0.25, a: 0.55 }); ring(tx, t.y, 100, { T: 0.36, pal: P, lw: 10 }); ring(tx, t.y, 140, { T: 0.46, delay: 0.05, pal: PAL.gold, lw: 5 }); dusts(tx, t.y, 8, 60); for (let i = 0; i < 8; i++) bit('star', tx + rnd(-40, 40), t.y, rnd(10, 70), rnd(-60, 60), 0, rnd(60, 160), 0.45, { pal: P, sz: rnd(5, 9) }); C.hs = Math.max(C.hs, 0.1); if (o.onAll) o.onAll(); } }); },
+    // เสียงสั่งการ: a gold shout rolls out of him and every summon it reaches burns gold for o.T seconds
+    command(o) { const P = PAL.gold; arcs(o.x, o.y, C.HP * 0.85, 1, P, { r: 150, T: 0.5 }); arcs(o.x, o.y, C.HP * 0.85, -1, P, { r: 150, T: 0.5 }); flash(o.x, o.y, C.HP * 0.6, C.HP, P, { T: 0.35, a: 0.45 }); for (const r of o.to || []) add({ T: 0.01, delay: 0.15, L: 1, d() {}, u() { if (this.k || !r.alive) return; this.k = 1; r.fast = TT + (o.T || 8); r.pop = TT; flash(r.x, r.y, 30, 60, P, { T: 0.3, a: 0.5 }); for (let i = 0; i < 3; i++) bit('chev', r.x + (i - 1) * 10, r.y, 46 + i % 2 * 8, 0, 0, 70, 0.5, { pal: P, sz: 5 }); } }); },
+    // พันธะภูต: a pulse of his power runs down the bond to each summon and it swells
+    bondPulse(o) { const P = PAL.fae; for (const r of o.to || []) add({ T: 0.3, L: 1, d(p) { const st = C.st, x = st.x + (r.x - st.x) * p, y = st.y + (r.y - st.y) * p, z = C.HP * 0.55 + (30 - C.HP * 0.55) * p; light(x, y, z, 26, P.glow, 0.5); G.translate(SX(x), SY(y) - z * S); G.scale(S, S); G.beginPath(); G.arc(0, 0, 5, 0, TAU); soft(P, 10); inkFill(P.ink, P.hi, 2.5); }, u(dt) { if (!this.fin && this.t + dt >= 0.3) { this.fin = 1; r.pop = TT; ring(r.x, r.y, 30, { T: 0.26, pal: P, lw: 4 }); sparks(r.x, r.y, 30, 4, P, 140); } } }); },
+    // เลือดร่วม: he is hit, and part of the hurt runs off him to his summons as red drops
+    share(o) { const P = PAL.crimson, st = C.st; flash(st.x, st.y, C.HP * 0.55, 50, PAL.rage, { a: 0.45 }); for (const r of o.to || []) if (r.alive) add({ T: 0.28, L: 1, d(p) { const x = st.x + (r.x - st.x) * p, y = st.y + (r.y - st.y) * p, z = C.HP * 0.55 + (26 - C.HP * 0.55) * p + Math.sin(Math.PI * p) * 30; light(x, y, z, 18, P.glow, 0.45); G.translate(SX(x), SY(y) - z * S); G.scale(S, S); G.beginPath(); G.moveTo(0, -8); G.quadraticCurveTo(6, 1, 0, 5); G.quadraticCurveTo(-6, 1, 0, -8); soft(P, 6); inkFill(P.ink, P.mid, 2.5); }, u(dt) { if (!this.fin && this.t + dt >= 0.28) { this.fin = 1; r.pop = TT; sparks(r.x, r.y, 30, 4, P, 150); flash(r.x, r.y, 30, 40, P, { a: 0.45 }); } } }); },
+    // ยืมพลัง: one spirit (o.ref) flies into him; the page sets CFX.st.merged while its power is his
+    merge(o) { const r = o.ref; r.absorb = 1; glint(o.x, o.y, C.HP * 0.9, { pal: PAL.fae, r: 16, T: 0.25 }); add({ T: 3, L: 1, d() {}, u() { if (!r.alive) { this.t = 9; if (o.onEnd) o.onEnd(); } } }); }
+  });
   C.play = (id, o) => R[id] ? R[id](o) : undefined;
   C.ids = Object.keys(R);
 
@@ -633,6 +688,7 @@
       if (st.charged) { const a = rnd(0, TAU), r = rnd(14, 30), x = st.x + Math.cos(a) * r, z = C.HP * 0.5 + Math.sin(a) * r * 1.3; bolt([[x, st.y, z], [x + rnd(-22, 22), st.y, z + rnd(-22, 22)]], { T: 0.12, w: 2.5 }); }
       if (st.frost && Math.random() < 0.4) bit('shard', st.x + rnd(-26, 26), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, -rnd(10, 40), 0.5, { pal: PAL.ice, sz: 3, vr: 2 });
       if (st.pact) { bit('streak', st.x + rnd(-18, 18), st.y + rnd(-4, 4), rnd(8, C.HP * 0.9), rnd(-14, 14), 0, rnd(90, 170), 0.3, { pal: PAL.crimson, sz: 4, bend: rnd(-3, 3) }); if (Math.random() < 0.3) bit('bubble', st.x + st.f * rnd(10, 24), st.y, C.HP * 0.5, 0, 0, -30, 0.4, { pal: PAL.crimson, sz: 3, g: 300 }); }
+      if (st.merged) bit('flame', st.x + rnd(-18, 18), st.y, rnd(C.HP * 0.2, C.HP), 0, 0, rnd(50, 100), 0.4, { pal: PAL.fae, sz: rnd(4, 7) });
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
@@ -654,6 +710,7 @@
     for (let i = 0; i < (st.song || 0); i++) { const a = TT * 2.2 + i * TAU / 3; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 38 * s, Y(st.y) - (C.HP * 0.95 + Math.sin(a) * 9 + Math.sin(TT * 5 + i) * 3) * s); g.scale(s, s); g.rotate(Math.sin(TT * 4 + i) * 0.25); note(PAL.song, 0.9); g.restore(); }
     if (!layer && st.song) light(st.x, st.y, C.HP * 0.5, C.HP * 0.8, PAL.song.glow, 0.1 + 0.05 * st.song);
     for (let i = 0; i < (st.gears || 0); i++) { const a = -TT * 1.2 + i * TAU / st.gears; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 30 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 9) * s); g.scale(s * (0.4 + 0.6 * Math.abs(Math.sin(a))), s); g.globalAlpha = 0.9; star(3, 11, 11 * 0.87, 0.52); soft(PAL.brass, 8); inkFill(PAL.brass.ink, PAL.brass.lite, 2.5); g.shadowBlur = 0; g.beginPath(); g.arc(0, 0, 2.2, 0, TAU); g.fillStyle = PAL.brass.ink; g.fill(); g.restore(); }
+    if (st.merged) { if (!layer) light(st.x, st.y, C.HP * 0.5, C.HP * 0.9, PAL.fae.glow, 0.3); else for (const q of [-1, 1]) { g.save(); g.translate(X(st.x) + q * 11 * s, Y(st.y) - (C.HP * 1.02 + Math.sin(TT * 4) * 2) * s); g.scale(s * q, s); g.globalAlpha = 0.85; g.beginPath(); g.moveTo(-5, 4); g.lineTo(3, -16); g.lineTo(7, 4); g.closePath(); soft(PAL.fae, 10); inkFill(PAL.fae.ink, PAL.fae.lite, 2.5); g.restore(); } }
     if (st.thorn) for (let i = 0; i < 8; i++) { const a = TT * 1.6 + i * TAU / 8; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 34 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 12) * s); g.scale(s, s); g.rotate(Math.cos(a) * 0.9); const hh = 15 + 3 * Math.sin(TT * 7 + i); g.beginPath(); g.moveTo(-5, 6); g.lineTo(0, -hh); g.lineTo(5, 6); g.closePath(); soft(PAL.thorn, 8); inkFill(PAL.thorn.ink, PAL.thorn.lite, 2.5); g.restore(); }
     if (!layer && st.regen) light(st.x, st.y, C.HP * 0.5, C.HP * 0.7, PAL.heal.glow, 0.16 + 0.06 * Math.sin(TT * 4));
     if (st.wind) { const n = (st.windN % 3) + 1; for (let i = 0; i < n; i++) { const a = TT * 5.2 + i * TAU / 3; if ((Math.sin(a - 0.5) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 0.52 * s); g.scale(s, s * 0.4); cres3(40, a - 1.15, a, 11, PAL.wind); g.restore(); } }
