@@ -20,7 +20,7 @@
 <div class="row sk" id="sk"></div>
 <div class="row" id="opt"></div>
 <script src="wolfspr/data.js"></script><script src="wolfspr/swords.js"></script><script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=60"></script>
+<script src="classfx.js?v=61"></script>
 <script>
 (() => {
   const cv = document.getElementById('cv'), g = cv.getContext('2d'), HP = 82, VW = 720, VH = 400;
@@ -485,7 +485,7 @@
     st.thorn = Math.max(0, st.thorn - dt); st.regen = Math.max(0, st.regen - dt); hold = Math.max(0, hold - dt); for (const d of dum) { d.ox = (d.ox || 0) + (d.vx || 0) * dt; d.vx = (d.vx || 0) * Math.exp(-7 * dt); if (Math.abs(d.vx) < 8) d.ox *= Math.exp(-2.5 * dt); }
     if (hits.length) { hitClock += dt; if (hitClock >= hits[0]) { hits.shift(); const d = dum[0]; d.hit = 0.12; if (hitFx === 'guard') fx('guard'); else if (hitFx === 'lead') fx('lead'); else if (hitFx === 'unyield') fx('unyield', { f: d.x > hero.x ? 1 : -1 }); else if (hitFx === 'wall') fx('wallHit'); else if (hitFx === 'thornAll') { fx('guard'); fx('thornBurst', { to: dum }); for (const q of dum) q.hit = 0.15; } else if (hitFx === 'parry') { fx('guard'); fx('parryCd'); } else if (hitFx === 'unshaken') fx('unshaken', { f: d.x > hero.x ? 1 : -1 }); else if (hitFx === 'bell') fx('bellHit', { f: d.x > hero.x ? 1 : -1, tx: d.x, ty: d.y }); else if (hitFx === 'trained') fx('trainedHit', { n: st.chi, f: d.x > hero.x ? 1 : -1 }); else if (hitFx === 'deflect') fx('deflect', { f: d.x > hero.x ? 1 : -1 }); else if (hitFx === 'thorn') { fx('guard'); fx('thornHit', { tx: d.x, ty: d.y }); } } }
     st.rage = Math.max(0, st.rage - dt); if (bloodT > 0) { bloodT -= dt; st.blood = bloodT > 0 ? Math.min(1, (4 - bloodT) / 2.6) : 0; }
-    if (shake > 0) { shake -= dt; cv.style.transform = shake > 0 ? 'translate(' + (Math.random() * 8 - 4).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : ''; }
+    { const J = CFX.J; if (J.shake > 1 && CFX.hs > 0.05) shake = Math.max(shake, CFX.hs * 2); if (shake > 0) { shake -= dt; const k = J.shake * Math.min(1.6, 0.6 + shake * 3); cv.style.transform = shake > 0 && J.shake ? 'translate(' + ((Math.random() * 8 - 4) * k).toFixed(1) + 'px,' + ((Math.random() * 6 - 3) * k).toFixed(1) + 'px)' + (J.shake > 1 ? ' scale(' + (1 + 0.012 * k).toFixed(3) + ')' : '') : ''; } }
     for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.y += (w.vy || 0) * dt; w.d += 720 * dt; for (const d of dum) if (!w.hit.has(d) && Math.abs(d.x - w.x) < 48 * w.size && Math.abs(d.y - w.y) < 62 * w.size) { w.hit.add(d); d.hit = 0.2; CFX.hit(d.x, d.y, 34, { pal: CFX.PAL.wind, light: 1, ang: 1.45 }); runeSt(d); addC(1); } if (w.d > (w.range || 307)) { w.gone = 1; waves.splice(i, 1); } }
     if (sk) { const t0 = sk.t; sk.t += dt; const S = sk.S; for (const e of S.ev) if (t0 < e[0] && sk.t >= e[0]) e[1](); hero.anim = S.seq.filter(q => q[0] <= sk.t).pop()[1]; hero.t += dt * S.sp; if (S.spin) hero.f = Math.floor(sk.t / 0.07) % 2 ? -face : face; if (sk.t >= S.dur) { if (!S.end) hero.f = face; sk = null; hero.anim = 'idle'; idleT = 0; if (S.end) { laterT = 0; S.end(); } } }
     else if (basicA) { const a = hero.anim, hitT = (meta.hits[a] || meta.durations[a] * 0.4) / 1.6, dur = meta.durations[a] / 1.6, t0 = basicA.t; basicA.t += dt * (st.flow > 0 ? 1.2 : 1); hero.t = basicA.t * 1.6;
@@ -514,15 +514,17 @@
     g.fillStyle = 'rgba(40,25,10,.25)'; g.beginPath(); g.ellipse(X(hero.x), Y(hero.y), 24 * s, 8 * s, 0, 0, 7); g.fill();
     CFX.draw(g, X, Y, s, 0, HP);
     const L = dum.map(d => ({ y: d.y, d })).concat([{ y: hero.y }], isFar() === 2 ? [{ y: ally.y, d: ally }] : []).sort((a, b) => a.y - b.y);
-    for (const o of L) { if (o.d) dummy(o.d, X, Y); else if (rig) { rig.pose(hero.anim, hero.t); const k = s * HP / 188 * 193 / 795; g.globalAlpha = st.cloak > 0 ? 0.3 : 1; rig.drawImages(g, [hero.f * k, 0, 0, -k, X(hero.x), Y(hero.y) - (hero.z || 0) * s]); g.globalAlpha = 1; } }
+    for (const o of L) { if (o.d) { const d = o.d, J = CFX.J, h = Math.min(1, (d.hit || 0) / 0.2); if (J.exag && h > 0 && d !== ally) { const w = Math.sin(h * Math.PI), kx = 1 + 0.28 * J.exag * w, ky = 1 - 0.22 * J.exag * w, px = X(d.x + (d.ox || 0)) + (J.shake > 1 ? (Math.random() - 0.5) * 6 * s * h : 0), py = Y(d.y); g.save(); g.translate(px, py); g.scale(kx, ky); g.translate(-px, -py); dummy(d, X, Y); g.restore(); } else dummy(d, X, Y); } else if (rig) { rig.pose(hero.anim, hero.t); const k = s * HP / 188 * 193 / 795; g.globalAlpha = st.cloak > 0 ? 0.3 : 1; rig.drawImages(g, [hero.f * k, 0, 0, -k, X(hero.x), Y(hero.y) - (hero.z || 0) * s]); g.globalAlpha = 1; } }
     CFX.draw(g, X, Y, s, 1, HP);
+    if (CFX.J.dist) for (const w of CFX.waves) { if (w.t < 0) continue; const p = w.t / w.T, q = 1 - Math.pow(1 - p, 3), R = w.r * (0.2 + 0.8 * q) * s, bw = (34 + 20 * CFX.J.dist) * s * (1 - p * 0.5), cx = X(w.x), cy = Y(w.y), k = 1 + 0.045 * CFX.J.dist * (1 - p);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.ellipse(cx, cy, R + bw / 2, (R + bw / 2) * 0.5, 0, 0, 7); g.ellipse(cx, cy, Math.max(1, R - bw / 2), Math.max(1, R - bw / 2) * 0.5, 0, 0, 7); g.clip('evenodd'); g.translate(cx, cy); g.scale(k, k); g.translate(-cx, -cy); g.drawImage(cv, 0, 0); g.restore(); }
   }
   function size() { dpr = Math.min(2, window.devicePixelRatio || 1); const w = cv.clientWidth; cv.width = Math.round(w * dpr); cv.height = Math.round(w * VH / VW * dpr); }
   addEventListener('resize', size); size();
   const skE = document.getElementById('sk'), clE = document.getElementById('cls');
   function setClass(i) { SK = CL[i][1]; place(); skE.innerHTML = ''; [...clE.children].forEach((b, k) => b.classList.toggle('on', k === i)); st.combo = 0; st.rage = st.flow = st.wind = st.thorn = st.regen = 0; bloodT = 0; for (const d of dum) d.ox = d.vx = d.poison = 0; st.blood = 0; basicN = 0; lose = 0; CFX.clear(); for (const S of SK) { const b = document.createElement('button'); b.dataset.id = S.id; b.innerHTML = S.n + '<em>' + S.t + '</em>'; b.onclick = () => { comboDemo = 0; basicN = 0; lose = 0; st.flow = st.wind = 0; if (S.id === 'cleave') st.combo = 0; play(S); }; skE.appendChild(b); } play(SK[0]); }
   CL.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c[0] + ' (คลาส ' + (c[3] || 1) + ')'; b.onclick = () => setClass(i); clE.appendChild(b); });
-  const opt = document.getElementById('opt'), mk = (txt, fn) => { const b = document.createElement('button'); b.className = 't'; b.textContent = txt(); b.onclick = () => { fn(); b.textContent = txt(); }; opt.appendChild(b); };
+  const opt = document.getElementById('opt'), mk = (txt, fn) => { const b = document.createElement('button'); b.className = 't'; b._t = txt; b.textContent = txt(); b.onclick = () => { fn(); b.textContent = txt(); }; opt.appendChild(b); };
   mk(() => 'ความเร็ว: ' + (speed === 1 ? 'ปกติ' : 'ช้า 1/5'), () => { speed = speed === 1 ? 0.2 : 1; });
   mk(() => 'หันไปทาง: ' + (face > 0 ? 'ขวา' : 'ซ้าย'), () => { face = -face; place(); });
   mk(() => 'พื้น: ' + GR[ground][0], () => { ground = (ground + 1) % GR.length; });
@@ -530,9 +532,16 @@
   mk(() => 'รูนธาตุ: ' + RUNES[runeI][0], () => { runeI = (runeI + 1) % RUNES.length; setR(); if (cur) play(cur); });
   mk(() => 'รูนปรับท่า: ' + MODS[modI][0], () => { modI = (modI + 1) % MODS.length; setR(); if (cur) play(cur); });
   mk(() => 'ฟันผ่าแบบมีคอมโบ 10', () => { setClass(0); st.combo = 10; comboDemo = 1; basicN = 0; play(SK[2]); });
+  { const J = CFX.J, LV = ['ปิด', 'เปิด', 'แรง'], cyc = (k, vals, name, lab) => mk(() => name + ': ' + lab(J[k]), () => { J[k] = vals[(vals.indexOf(J[k]) + 1) % vals.length]; if (cur) play(cur); }), jb = [];
+    const hr = document.createElement('div'); hr.style.cssText = 'flex-basis:100%;font-size:13px;opacity:.75;margin-top:6px'; hr.textContent = 'ทดลองเพิ่มความสะใจ (กดแต่ละปุ่มเพื่อเปลี่ยนระดับ แล้วดูสกิลเดิมซ้ำ)'; opt.appendChild(hr);
+    cyc('area', [1, 1.5, 1.8], 'วงสกิล', v => '×' + v); cyc('exag', [0, 1, 2], 'เกินจริง', v => LV[v]); cyc('part', [1, 2, 3], 'อนุภาค', v => '×' + v); cyc('glow', [1, 1.5, 2], 'แสงเรือง', v => '×' + v);
+    cyc('smoke', [0, 1, 2], 'ควัน', v => LV[v]); cyc('shake', [0, 1, 2], 'สั่นจอ', v => LV[v]); cyc('wave', [0, 1, 2], 'คลื่นกระแทก', v => LV[v]); cyc('dist', [0, 1, 2], 'ภาพบิด', v => LV[v]);
+    const all = on => { Object.assign(J, on ? { exag: 1, part: 2, glow: 1, smoke: 1, shake: 2, wave: 1, dist: 1 } : { area: 1, exag: 0, part: 1, glow: 1, smoke: 0, shake: 1, wave: 0, dist: 0 }); [...opt.children].forEach(b => b.onclick && b !== bA && b !== bB && 0); location.hash = on ? 'juice' : ''; if (cur) play(cur); refresh(); };
+    const refresh = () => { for (const b of opt.querySelectorAll('button')) if (b._t) b.textContent = b._t(); };
+    let bA, bB; mk(() => 'เปิดทุกอย่าง (ชุดแนะนำ)', () => all(1)); bA = opt.lastChild; mk(() => 'ปิดทุกอย่าง (แบบเดิม)', () => all(0)); bB = opt.lastChild; }
   let last = performance.now(), auto = !/[?&]manual/.test(location.search);
-  const frame = dt => { if (CFX.hs > 0) CFX.hs -= dt; else step(dt); draw(); };
-  window.__fx = { ids: () => CL.map(c => [c[0], c[1].map(S => [S.id, S.n, S.t])]), play: id => { const i = CL.findIndex(c => c[1].some(S => S.id === id)); if (CL[i][1] !== SK) { setClass(i); CFX.clear(); later = []; place(); } play(SK.find(S => S.id === id)); }, frame, st, combo: n => { st.combo = n; }, set: o => { if (o.rune != null) { runeI = o.rune; modI = o.mod || 0; setR(); } if (o.ground != null) ground = o.ground; if (o.loop != null) loop = o.loop; } };
+  const frame = dt => { if (CFX.hs > 0) CFX.hs -= dt / (1 + 0.8 * CFX.J.exag); else step(dt); draw(); };
+  window.__fx = { J: CFX.J, ids: () => CL.map(c => [c[0], c[1].map(S => [S.id, S.n, S.t])]), play: id => { const i = CL.findIndex(c => c[1].some(S => S.id === id)); if (CL[i][1] !== SK) { setClass(i); CFX.clear(); later = []; place(); } play(SK.find(S => S.id === id)); }, frame, st, combo: n => { st.combo = n; }, set: o => { if (o.rune != null) { runeI = o.rune; modI = o.mod || 0; setR(); } if (o.ground != null) ground = o.ground; if (o.loop != null) loop = o.loop; } };
   window.loadWolfHero('wolfspr/').then(h => { rig = h.rig; meta = h.meta; setClass(0); const tick = now => { const dt = Math.min(0.05, (now - last) / 1000) * speed; last = now; if (auto) frame(dt); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
 })();
 </script></body></html>

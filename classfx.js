@@ -52,7 +52,9 @@
   // owner 2026-12-08: element runes keep the skill's own colours and only add bits; rune.tint = 1 brings the recolour back
   let RN = null; const useR = r => { RN = r || C.rune || null; const t = RN && RN.tint && RN.el && TINT[RN.el]; PAL.steel = t ? t[0] : BASE.steel; PAL.wind = t ? t[1] : BASE.wind; };
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); o.rn = RN; parts.push(o); return o; };
-  let ECH = 0; const KB = () => ((RN && RN.big) || 1) * (ECH ? 0.82 : 1);   // วงใหญ่ makes slashes, rings, cracks and waves bigger; a ตีซ้ำ echo is a little smaller
+  // C.J = the 'juice' dials (test page): area = size of every area effect, part = particle count, glow = light strength, smoke / wave / dist / exag = 0 off .. 2 strong, shake = screen shake strength
+  C.J = { area: 1, part: 1, glow: 1, smoke: 0, shake: 1, wave: 0, dist: 0, exag: 0 }; C.waves = [];
+  let ECH = 0; const KB = () => ((RN && RN.big) || 1) * (ECH ? 0.82 : 1) * C.J.area;   // วงใหญ่ makes slashes, rings, cracks and waves bigger; a ตีซ้ำ echo is a little smaller
   function runeBits(x, y, z, n, sp, t0) { const k = RN && (RN.add || RN.el); if (!k) return; C.runeN = (C.runeN || 0) + n; for (let i = 0; i < n; i++) { const X0 = x + rnd(-sp, sp), Z0 = Math.max(2, z + rnd(-sp, sp) * 0.6), o = { t: -(t0 || 0) - i * 0.015 };
     if (k === 'fire') bit('flame', X0, y, Z0, rnd(-20, 20), 0, rnd(40, 110), rnd(0.3, 0.5), Object.assign(o, { pal: PAL.fire, sz: rnd(5, 9) }));
     else if (k === 'ice') bit('shard', X0, y, Z0, rnd(-40, 40), 0, rnd(20, 90), 0.45, Object.assign(o, { pal: PAL.ice, sz: rnd(3, 6), g: 500 }));
@@ -71,7 +73,7 @@
   const inkFill = (ink, fill, lw) => { const a = G.globalAlpha; G.lineJoin = 'round'; G.lineWidth = lw || 6; G.strokeStyle = ink; G.globalAlpha = a * 0.6; G.stroke(); G.globalAlpha = a; G.fillStyle = fill; G.fill(); };
   const soft = (pal, k) => { G.shadowColor = pal.glow; G.shadowBlur = (k || 14) * S; };
   function light(x, y, z, r, col, a, sq) {   // a soft pool of light (additive), sq squashes it flat on the ground
-    if (a <= 0.01 || r < 1) return; const X0 = SX(x), Y0 = SY(y) - z * S, R = r * S, gr = G.createRadialGradient(X0, Y0 / (sq || 1), 0, X0, Y0 / (sq || 1), R); gr.addColorStop(0, col); gr.addColorStop(1, col + '00');
+    a = Math.min(0.92, a * C.J.glow); if (a <= 0.01 || r < 1) return; const X0 = SX(x), Y0 = SY(y) - z * S, R = r * S, gr = G.createRadialGradient(X0, Y0 / (sq || 1), 0, X0, Y0 / (sq || 1), R); gr.addColorStop(0, col); gr.addColorStop(1, col + '00');
     G.save(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = a; if (sq) G.scale(1, sq); G.fillStyle = gr; G.fillRect(X0 - R, Y0 / (sq || 1) - R, R * 2, R * 2); G.restore();
   }
   const flash = (x, y, z, r, pal, o) => add(Object.assign({ x, y, z, T: 0.14, L: 1, a: 0.5, d(p) { light(this.x, this.y, this.z, r * (0.7 + 0.3 * p), pal.glow, this.a * (1 - p), this.sq); } }, o));
@@ -84,7 +86,7 @@
   const at = (o, z) => { G.translate(SX(o.x), SY(o.y) - (z == null ? o.z || 0 : z) * S); G.scale(S, S); };
 
   // ---------- small pieces (pool) ----------
-  function bit(k, x, y, z, vx, vy, vz, T, o) { if (bits.length > 260) bits.shift(); bits.push(Object.assign({ k, x, y, z, vx, vy, vz, t: 0, T, g: 0, sz: 6, rot: rnd(0, TAU), vr: rnd(-8, 8), pal: PAL.steel, L: 1 }, o)); }
+  function bit(k, x, y, z, vx, vy, vz, T, o) { const xp = C.J.part - 1; if (xp > 0 && !bit.x) { bit.x = 1; for (let n = Math.floor(xp + Math.random()); n > 0; n--) bit(k, x + rnd(-6, 6), y + rnd(-3, 3), z + rnd(-6, 6), vx * rnd(0.6, 1.4) + rnd(-20, 20), vy * rnd(0.6, 1.4), vz * rnd(0.6, 1.4), T * rnd(0.8, 1.3), o); bit.x = 0; } if (bits.length > (xp > 0 ? 520 : 260)) bits.shift(); bits.push(Object.assign({ k, x, y, z, vx, vy, vz, t: 0, T, g: 0, sz: 6, rot: rnd(0, TAU), vr: rnd(-8, 8), pal: PAL.steel, L: 1 }, o)); }
   function drawBit(b) {
     const p = b.t / b.T, pal = b.pal; G.save(); at(b);
     if (b.k === 'spark') { const a = Math.atan2(b.vy * 0.5 - b.vz, b.vx), l = b.sz * (2.2 - p * 1.4); G.rotate(a); G.globalAlpha = p > 0.6 ? (1 - p) / 0.4 : 1; G.beginPath(); G.moveTo(l, 0); G.lineTo(0, b.sz * 0.33); G.lineTo(-l * 0.6, 0); G.lineTo(0, -b.sz * 0.33); G.closePath(); inkFill(pal.ink, pal.lite, 3); }
@@ -122,7 +124,10 @@
   }
   function ring(x, y, r, o) {   // broken shock ring on the ground
     r *= KB();
-    o = o || {}; const pal = o.pal || PAL.dust, rot = rnd(0, TAU);
+    o = o || {}; const pal = o.pal || PAL.dust, rot = rnd(0, TAU), J = C.J;
+    if (r >= 44 && (J.wave || J.dist || J.smoke) && !C.waves.some(w => w.t < 0.12 && Math.hypot(w.x - x, w.y - y) < 40)) { const T = (o.T || 0.34) * 1.25, dl = o.delay || 0; C.waves.push({ x, y, r: r * 1.15, t: -dl, T });
+      if (J.wave) add({ x, y, T, L: 0, delay: dl, d(p) { const q = r * 1.15 * (0.2 + 0.8 * ease(p)); G.translate(SX(x), SY(y)); G.scale(S, S * 0.5); G.globalAlpha = 0.22 * J.wave * (1 - p); G.beginPath(); G.arc(0, 0, q, 0, TAU); G.fillStyle = pal.lite; G.fill(); G.globalAlpha = Math.min(1, 0.9 * (1 - p * p)); G.lineWidth = (10 + 8 * J.wave) * (1 - p) + 2; G.strokeStyle = pal.ink; G.stroke(); G.lineWidth = (6 + 6 * J.wave) * (1 - p) + 1; G.strokeStyle = pal.hi || '#fff'; G.stroke(); } });
+      if (J.smoke) { const n = Math.round((2 + r / 60) * J.smoke); for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-0.3, 0.3), d0 = r * rnd(0.25, 0.6), d1 = r * rnd(0.75, 1.05), h = rnd(18, 28) * (0.8 + r / 400), T2 = rnd(0.7, 1.1); add({ x, y: y + Math.sin(a) * d1 * 0.5, T: T2, L: 1, delay: dl + rnd(0, 0.08), d(p) { const d = d0 + (d1 - d0) * ease(p); this.y = y + Math.sin(a) * d * 0.5; G.translate(SX(x + Math.cos(a) * d), SY(this.y) - p * 16 * S); G.scale(S, S); G.globalAlpha = p > 0.5 ? (1 - p) / 0.5 * 0.85 : 0.85; if (!pdraw('dust_puff', Math.min(3, Math.floor(p * 4)), h * (0.7 + 0.5 * p), 1, Math.cos(a) < 0)) { G.beginPath(); G.arc(0, -h * 0.3, h * 0.3, 0, TAU); G.fillStyle = PAL.dust.lite; G.fill(); } } }); } } }
     add({ x, y, T: o.T || 0.34, L: 0, delay: o.delay, d(p) { const q = r * (0.3 + 0.7 * ease(p)), lw = (o.lw || 9) * (1 - p); G.globalAlpha = 1 - p * p; G.lineCap = 'round';
       for (let pass = 0; pass < 2; pass++) { G.strokeStyle = pass ? pal.lite : pal.ink; G.lineWidth = (lw + (pass ? 0 : 4)) * S; for (let i = 0; i < 5; i++) { const a = rot + i * TAU / 5; G.beginPath(); G.ellipse(SX(x), SY(y), q * S, q * 0.5 * S, 0, a, a + 0.85); G.stroke(); } } } });
   }
@@ -1371,7 +1376,7 @@
     // ดีดตัว: the bot flashes red twice and blows up under him (o.r); the seat throws him clear on a spring of smoke
     eject(o) { const P = PAL.ember; R.mineBoom({ x: o.x, y: o.y, r: o.r || 110, a: 0.3 }); for (let i = 0; i < 6; i++) flyGear(o.x, o.y, rnd(-200, 200), rnd(6, 10)); shards(o.x, o.y, 30, 8, PAL.brass, 170); add({ T: 0.5, L: 1, d(p) { G.lineCap = 'round'; G.globalAlpha = 0.6 * (1 - p); G.lineWidth = 10 * S * (1 - p * 0.5); G.strokeStyle = '#e8e4dc'; G.beginPath(); G.moveTo(SX(o.x), SY(o.y) - 30 * S); G.quadraticCurveTo(SX(o.x - o.f * 40), SY(o.y) - 150 * S, SX(o.x - o.f * 110 * Math.min(1, p * 2.5)), SY(o.y) - (30 + 90 * Math.sin(Math.PI * Math.min(1, p * 2.5))) * S); G.stroke(); } }); }
   });
-  const pfx = (n, o) => { const m = PICS[n], N = o.n || m[0] * m[1], f0 = o.f0 || 0; add({ x: o.x, y: o.y, T: o.T, delay: o.delay || 0, L: o.L == null ? 1 : o.L, d(p) { G.translate(SX(o.x), SY(o.y) - (o.z || 0) * S); G.scale(S * (o.flip ? -1 : 1), S); if (o.fade) G.globalAlpha = Math.min(1, (1 - p) / o.fade); pdraw(n, f0 + Math.min(N - 1, Math.floor(p * N)), o.h, o.ay); } }); };
+  const pfx = (n, o) => { const m = PICS[n], N = o.n || m[0] * m[1], f0 = o.f0 || 0; add({ x: o.x, y: o.y, T: o.T, delay: o.delay || 0, L: o.L == null ? 1 : o.L, d(p) { G.translate(SX(o.x), SY(o.y) - (o.z || 0) * S); G.scale(S * (o.flip ? -1 : 1), S); if (C.J.exag) { const k = 1 + 0.3 * C.J.exag * Math.max(0, 1 - p / 0.22) * Math.sin(Math.min(1, p / 0.08) * Math.PI / 2); G.scale(k, k); } if (o.fade) G.globalAlpha = Math.min(1, (1 - p) / o.fade); pdraw(n, f0 + Math.min(N - 1, Math.floor(p * N)), o.h, o.ay); } }); };
   // ---------- bomber (class 2, from the engineer): bombs of every size, and little bots that carry them ----------
   const ballB = (r, lit) => { if (phas('bomb_ball')) { pdraw('bomb_ball', lit ? 2 : 1, r * 3.1, 0.66); return; } G.beginPath(); G.arc(0, 0, r, 0, TAU); inkFill('#16161c', lit ? '#c0342c' : '#3a3e4a', r * 0.28); G.beginPath(); G.arc(-r * 0.3, -r * 0.3, r * 0.26, 0, TAU); G.fillStyle = lit ? '#ffd0c0' : '#9aa0ac'; G.fill(); G.beginPath(); G.rect(-r * 0.22, -r * 1.3, r * 0.44, r * 0.4); G.fillStyle = PAL.brass.mid; G.fill(); G.lineWidth = r * 0.16; G.strokeStyle = '#5a3a20'; G.beginPath(); G.moveTo(0, -r * 1.3); G.quadraticCurveTo(r * 0.5, -r * 1.7, r * 0.3, -r * 1.95); G.stroke(); G.save(); G.translate(r * 0.3, -r * 1.95); G.fillStyle = '#ffe070'; star(4, r * 0.5, r * 0.2, TT * 20); G.fill(); G.restore(); };
   const boomAt2 = (x, y, r, hot, onHit) => { R.mineBoom({ x, y, r, a: 0.25 }); if (hot) R.burnPatch({ x, y, r: r * 0.7, T: 2 }); if (onHit) onHit(x, y, r); };
@@ -1445,7 +1450,7 @@
 
   // ---------- step and draw ----------
   C.step = function (dt) {
-    TT += dt; const st = C.st;
+    TT += dt; const st = C.st; for (let i = C.waves.length - 1; i >= 0; i--) { const w = C.waves[i]; w.t += dt; if (w.t >= w.T) C.waves.splice(i, 1); }
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.u && p.t >= 0) { useR(p.rn); p.u(dt); } if (p.t >= p.T) parts.splice(i, 1); } useR(null);
     for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; if (b.t < 0) continue; if (b.t >= b.T) { bits.splice(i, 1); continue; }
       b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= b.g * dt; b.rot += b.vr * dt; if (b.drag) { const k = Math.exp(-b.drag * dt); b.vx *= k; b.vy *= k; }
