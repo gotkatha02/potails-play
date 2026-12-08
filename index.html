@@ -34,6 +34,10 @@
   #win .cell .gem{width:22px;height:22px;margin:2px auto 4px;transform:rotate(45deg);border:2px solid #3a2414;border-radius:3px} #win .cell .c{font:900 16px system-ui}
   #win .tabs{display:flex;gap:6px;margin:0 0 8px} #win .tabs button{flex:1;border:2px solid #5a3a22;border-radius:9px;background:#f3e3c3;font:800 13px system-ui,"Noto Sans Thai",sans-serif;padding:5px} #win .tabs button.on{background:#ffd98a}
   #win p{margin:6px 0;font-size:13px;color:#7a5030}
+  #win .srow{padding:6px 0;border-bottom:1px dashed #c9ad86} #win .sn{display:flex;align-items:center;gap:8px} #win .sn b{font-size:15px} #win .sn span{margin-left:auto;font-weight:800}
+  #win .sn em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;border:1.5px solid #5a3a22} #win .ta{background:#cfe8ff} #win .tp{background:#d8f2d0} #win .tb{background:#ffe6a8}
+  #win .sn button,#win .sb button{border:2px solid #5a3a22;border-radius:9px;background:#ffd98a;font:900 15px system-ui;width:40px;height:34px;cursor:pointer} #win .sn button:disabled{opacity:.35}
+  #win .sd{font-size:12px;color:#7a5030;margin:2px 0} #win .sb{font-size:12px;color:#7a5030} #win .sb button{width:34px;height:28px;font-size:13px;background:#f3e3c3;margin-left:4px} #win .sb button.on{background:#8fe0a8}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}
   #list{position:fixed;left:8px;right:8px;top:8px;z-index:50;display:none;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);box-sizing:border-box;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:rgba(40,26,20,.86);border:3px solid #5a3a22;border-radius:12px;padding:8px}
   #list button{flex:1 1 130px;border:2px solid #5a3a22;border-radius:9px;background:#f3e3c3;color:#4a2a14;font:700 13px system-ui,"Noto Sans Thai",sans-serif;padding:6px 10px;text-align:left;cursor:pointer}
@@ -68,6 +72,7 @@
 <button class="btn" id="bLight">แสง: เปิด</button>
 <button class="btn" id="bMaps">แผนผังแมพ</button>
 <button class="btn" id="bChar">ตัวละคร</button>
+<button class="btn" id="bSkill">สกิล</button>
 <button class="btn" id="bBag">กระเป๋า</button>
 <button id="bAtk">โจมตี</button><div id="kills"></div>
 <div id="rpg"><span id="lvTxt"></span><div class="bar" id="hpBar"><i></i></div><div class="bar" id="mpBar"><i></i></div><div class="bar" id="xpBar"><i></i></div><div id="buffs"></div><small id="matTxt"></small></div>
@@ -84,9 +89,6 @@
 <script src="wolfspr/swords.js"></script>
 <script src="wolfspr/hero.js"></script>
 <script src="maps5/index.js"></script>
-<script>window.FX2_IMG_BASE = "wolffx/img/";</script>
-<script src="wolffx/fx2.js"></script>
-<script src="wolffx/recipes.js"></script>
 <script>
 {
   // Map v5: every part is its own layer, drawn in this order:
@@ -153,9 +155,9 @@
 
   // input
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = 1; if (e.repeat) return;
-    const si = SK.findIndex(S => S.k === k); if (si >= 0) cast(si); const fi = FL.findIndex(F => F.k === k); if (fi >= 0) drink(fi);
+    if (k >= '1' && k <= '4') cast(+k - 1); const fi = FL.findIndex(F => F.k === k); if (fi >= 0) drink(fi);
     if (k === 'shift' || k === 'l') roll(); if (k === 't') cycle(); if (k === 'escape') release();
-    if (k === 'k') document.getElementById('bChar').click(); if (k === 'b') document.getElementById('bBag').click(); });
+    if (k === 'k') document.getElementById('bChar').click(); if (k === 'n') document.getElementById('bSkill').click(); if (k === 'b') document.getElementById('bBag').click(); });
   { const b = document.getElementById('bAtk'), on = v => e => { e.preventDefault(); e.stopPropagation(); atkHeld = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointerleave', on(false)); b.addEventListener('pointercancel', on(false)); }
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
   let tap0 = null; cv.addEventListener('pointerdown', e => { tap0 = { x: e.clientX, y: e.clientY, t: performance.now() }; joy.on = true; joy.x0 = joy.x = e.clientX; joy.y0 = joy.y = e.clientY; cv.setPointerCapture(e.pointerId); });
@@ -172,11 +174,11 @@
   document.getElementById('bMaps').onclick = () => { listEl.style.display = listEl.style.display === 'flex' ? 'none' : 'flex'; menuEl.classList.remove('on'); };
   // one menu button at the top right (owner 2026-12-08): game windows first, the look-test switches under "ทดสอบ"
   const menuEl = document.getElementById('menu');
-  for (const id of ['bChar', 'bBag', 'bMaps']) menuEl.appendChild(document.getElementById(id));
+  for (const id of ['bChar', 'bSkill', 'bBag', 'bMaps']) menuEl.appendChild(document.getElementById(id));
   { const t = document.createElement('small'); t.textContent = 'ทดสอบภาพ'; menuEl.appendChild(t); }
   for (const id of ['bMood', 'bLayer', 'bLight']) menuEl.appendChild(document.getElementById(id));
   document.getElementById('bMenu').onclick = () => menuEl.classList.toggle('on');
-  for (const id of ['bChar', 'bBag']) document.getElementById(id).addEventListener('click', () => menuEl.classList.remove('on'));
+  for (const id of ['bChar', 'bSkill', 'bBag']) document.getElementById(id).addEventListener('click', () => menuEl.classList.remove('on'));
   menuEl.addEventListener('pointerdown', e => e.stopPropagation());
 
   // dark outline of a picture at low resolution (soft when stretched): the cast shadow of that thing
@@ -222,26 +224,26 @@
     'พิเศษ': { hp: 4, k: 0.5, dmg: 0.12, xp: 10, reach: 100 }, 'บอส': { hp: 5, k: 1, dmg: 0.1, xp: 80, reach: 130 } };
   const ATTR = [['str', 'พลัง', 'ดาเมจระยะใกล้ +3%'], ['agi', 'ว่องไว', 'ความเร็วโจมตี +1.5% · หลบ +2%'], ['vit', 'อึด', 'เลือด +4% · ดาเมจที่โดน -2%'], ['int', 'ปัญญา', 'มานา +4%'], ['dex', 'แม่น', 'ดาเมจยิง +3% (หมาป่ายังไม่ได้ใช้)'], ['luk', 'โชค', 'คริติคอล +1% · วัตถุดิบตก +1%']];
   const A10 = k => Math.floor(((rp.at || {})[k] || 5) / 10), attrCost = v => v < 40 ? 1 : v < 70 ? 2 : 3;
-  const dmgMul = () => (1 + 0.03 * A10('str')) * (buffT > 0 ? 1.25 : 1), aspd = () => 1 + 0.015 * A10('agi'), evade = () => Math.min(0.5, 0.02 * A10('agi')), taken = () => Math.max(0.5, 1 - 0.02 * A10('vit'));
+  const dmgMul = () => (1 + 0.03 * A10('str')) * comboMul(), aspd = () => (1 + 0.015 * A10('agi')) * (flowT > 0 ? 1.1 + 0.01 * slv('flow') : 1), evade = () => Math.min(0.5, 0.02 * A10('agi')), taken = () => Math.max(0.5, 1 - 0.02 * A10('vit'));
   const critC = () => 0.05 + 0.01 * A10('luk'), dropMul = () => 1 + 0.01 * A10('luk');
   const maxHp = () => Math.round(curve(STAB, rp.lv, 1) * (1 + 0.04 * A10('vit'))), maxMp = () => Math.round((40 + 3 * rp.lv) * (1 + 0.04 * A10('int')));
-  let buffT = 0;
   const heroMaxHp = lv => Math.round(curve(STAB, lv, 1)), weapon = lv => curve(WTAB, lv, 1), xpNeed = lv => Math.round(20 * Math.pow(lv, 1.7));
-  const SAVE = 'potails_rpg_v1', rp = Object.assign({ lv: 1, xp: 0, pts: 0, mats: {}, at: { str: 15, agi: 15, vit: 5, int: 5, dex: 5, luk: 5 }, fl: [3, 3, 3], flk: 0 }, (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })());
+  const SAVE = 'potails_rpg_v1', rp = Object.assign({ lv: 1, xp: 0, pts: 0, mats: {}, at: { str: 15, agi: 15, vit: 5, int: 5, dex: 5, luk: 5 }, fl: [3, 3, 3], flk: 0, jl: 1, jx: 0, sk: {}, bar: [null, null, null, null] }, (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })());
   rp.hp = maxHp(); rp.mp = maxMp(); let hurtT = 0, calmT = 9, deadT = 0, saveT = 0;
   const shots = [], drops = [];
-  const saveRp = () => { try { localStorage.setItem(SAVE, JSON.stringify({ lv: rp.lv, xp: rp.xp, pts: rp.pts, mats: rp.mats, at: rp.at, fl: rp.fl, flk: rp.flk })); } catch (e) {} };
+  const saveRp = () => { try { localStorage.setItem(SAVE, JSON.stringify({ lv: rp.lv, xp: rp.xp, pts: rp.pts, mats: rp.mats, at: rp.at, fl: rp.fl, flk: rp.flk, jl: rp.jl, jx: rp.jx, sk: rp.sk, bar: rp.bar })); } catch (e) {} };
   function hud() {
     const mx = maxHp(), z = MAT[ZONE(L ? L.key : '')];
     document.getElementById('lvTxt').textContent = 'Lv ' + rp.lv + ' · เลือด ' + Math.ceil(rp.hp) + '/' + mx + '';
     document.querySelector('#hpBar i').style.width = (100 * rp.hp / mx) + '%';
     document.querySelector('#mpBar i').style.width = (100 * rp.mp / maxMp()) + '%';
     document.querySelector('#xpBar i').style.width = (100 * rp.xp / xpNeed(rp.lv)) + '%';
-    document.getElementById('matTxt').textContent = (rp.pts ? 'แต้มค่าพลัง ' + rp.pts + ' · ' : '') + z[0] + ' ' + (rp.mats[z[0]] || 0) + ' · ' + z[1] + ' ' + (rp.mats[z[1]] || 0);
+    document.getElementById('matTxt').textContent = (rp.pts ? 'แต้มค่าพลัง ' + rp.pts + ' · ' : '') + (skPts() ? 'แต้มสกิล ' + skPts() + ' · ' : '') + z[0] + ' ' + (rp.mats[z[0]] || 0) + ' · ' + z[1] + ' ' + (rp.mats[z[1]] || 0);
   }
   function gainXp(n) {
     rp.xp += n;
     while (rp.xp >= xpNeed(rp.lv) && rp.lv < 99) { rp.xp -= xpNeed(rp.lv); rp.lv++; rp.pts += 3; rp.hp = maxHp(); rp.mp = maxMp(); pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.5, txt: 'เลเวลอัป! Lv ' + rp.lv, c: '#8affc0', big: 1 }); }
+    if (rp.jl < JOB_MAX) { rp.jx += n; while (rp.jl < JOB_MAX && rp.jx >= jobNeed(rp.jl)) { rp.jx -= jobNeed(rp.jl); rp.jl++; pops.push({ x: hero.x, y: hero.y, z: HP * 1.6, t: -0.9, txt: 'เลเวลคลาส ' + rp.jl + ' · ได้แต้มสกิล', c: '#8fe0ff', big: 1 }); } }
     saveRp();
   }
   let evadeN = 0; // successful roll dodges (an attack landed during the roll's i-frames); hero passives read this
@@ -265,7 +267,7 @@
     hurtT = Math.max(0, hurtT - dt); calmT += dt;
     const mm = maxMp(); if (rp.mp < mm) rp.mp = Math.min(mm, rp.mp + mm * 0.025 * dt);
     for (let i = hots.length - 1; i >= 0; i--) { const h = hots[i], k = Math.min(dt, h.t); h.t -= dt; rp.hp = Math.min(maxHp(), rp.hp + h.hp * k); rp.mp = Math.min(mm, rp.mp + h.mp * k); if (h.t <= 0) hots.splice(i, 1); }
-    buffT = Math.max(0, buffT - dt); for (let i = 0; i < 4; i++) cdT[i] = Math.max(0, cdT[i] - dt);
+    
     if ((uiT += dt) > 0.1) { uiT = 0; hud(); skUi(); buffUi(); bossUi(); }
     const mx = maxHp(); if (calmT > 5 && rp.hp < mx) { rp.hp = Math.min(mx, rp.hp + mx * 0.03 * dt); if ((saveT += dt) > 0.25) { saveT = 0; hud(); } }
     for (let i = shots.length - 1; i >= 0; i--) {
@@ -298,7 +300,7 @@
   let bfLast = '';
   function buffUi() {
     const L_ = [];
-    if (buffT > 0) L_.push(['dmg', buffT, 8, 'ดาเมจ +25%']);
+    if (flowT > 0) L_.push(['dmg', flowT, 10, 'จังหวะไหลลื่น']); if (windT > 0) L_.push(['mp', windT, 15, 'ดาบอาบลม']);
     for (const h of hots) { if (h.hp > 0) L_.push(['hp', h.t, 3, 'ฟื้นเลือด']); if (h.mp > 0) L_.push(['mp', h.t, 3, 'ฟื้นมานา']); }
     if (calmT > 5 && rp.hp < maxHp() && deadT <= 0) L_.push(['rest', 0, 0, 'พักฟื้นเลือด']);
     for (const k in hst) L_.push(['st:' + k, hst[k], 0, STN[k]]);
@@ -363,11 +365,11 @@
   // ---- dodge roll (owner 2026-12-08): 3 m, no damage for 0.3 s, every 2 s ----
   let rollCd = 0; const ghosts = [];
   function roll() {
-    if (rollCd > 0 || deadT > 0 || busy || stunned() || (skill && skill.act)) return;
+    if (rollCd > 0 || deadT > 0 || busy || stunned() || skill) return;
     let vx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), vy = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
     if (joy.on) { const dx = joy.x - joy.x0, dy = joy.y - joy.y0; if (Math.hypot(dx, dy) > 8) { vx = dx; vy = dy; } }
     const d = Math.hypot(vx, vy); if (d < 0.01) { vx = hero.face; vy = 0; } else { vx /= d; vy /= d; }
-    hero.roll = { t: 0, T: 0.3, vx, vy }; hero.atk = null; rollCd = 2; if (vx) hero.face = vx > 0 ? 1 : -1;
+    hero.roll = { t: 0, T: 0.3, vx, vy }; hero.atk = null; if (flowT <= 0) combo = 0; rollCd = 2; if (vx) hero.face = vx > 0 ? 1 : -1;
   }
   function rollStep(dt) {
     rollCd = Math.max(0, rollCd - dt);
@@ -465,7 +467,7 @@
     b.addEventListener('pointerup', e => { e.stopPropagation(); if (ht) { clearTimeout(ht); ht = 0; cycle(); } });
     document.getElementById('bRoll').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); roll(); }); }
 
-  // stun bar drain = damage x weight (owner 2026-12-07): basic hit 0.3, combo finisher 0.8, skills by SK[].stun (light 0.5, normal 1, heavy smash 3)
+  // stun bar drain = damage x weight (owner 2026-12-07): basic hit 0.3, combo finisher 0.8, class skills pass their own weight (light 0.5, normal 1, heavy 3)
   // ---- stagger (owner 2026-12-08, design doc "เสียหลัก"): heavy hits empty a bar; empty = stunned 1.5 s (boss 3 s) and every monster takes +25% damage while stunned (owner 2026-12-07) ----
   const STG = { 'ฝูง': 0.3, 'ระยะไกล': 0.4, 'ประชิด': 0.6, 'พิเศษ': 0.8, 'บอส': 1 };
   function stagger(m, dmg, k) {
@@ -475,53 +477,70 @@
       pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 40, t: -0.1, txt: 'สตั้น! ดาเมจ +25%', c: '#ffe36a', big: 1 }); }
   }
 
-  // ---- wolf skills (2026-12-08): the hero lab's effects (wolffx/fx2.js + recipes.js) played by a hidden WolfFX2.Stage,
-  // drawn over the map at the hero; the lab's 3 dummies stand for "the monsters in front at that distance" ----
-  const SK = [{ id: 1, n: 'ใบมีดวายุ', cd: 4, mp: 10, k: '1', stun: 0.5 }, { id: 2, n: 'เขี้ยวรัตติกาล', cd: 7, mp: 15, k: '2', stun: 1 }, { id: 3, n: 'หอนจันทร์', cd: 18, mp: 20, k: '3', buff: 8 }, { id: 4, n: 'ฟันกางเขน', cd: 9, mp: 18, k: '4', stun: 3 }];
+  // ---- class skills (owner 2026-12-07): active skills come from the hero's class, not from the hero. First class = นักดาบ (swordsman):
+  // 8 skills, job level 1-30 gives 1 skill point a level, every skill has 10 levels, so points never cover all (docs/CLASS_SKILLS_TH.md).
+  // No hold-to-charge skills. Effects are code-drawn cartoon shapes (thick outline, flat colour) until painted ones exist. Numbers are a first guess. ----
+  const JOB_MAX = 30, jobNeed = l => Math.round(xpNeed(l) * 0.5), pc = x => Math.round(x * 100) + '%', TY = { a: 'กดใช้', p: 'ติดตัว', b: 'บัฟ' };
+  const slv = id => (rp.sk || {})[id] || 0, lvK = id => 1 + 0.08 * (Math.max(1, slv(id)) - 1), L1 = id => Math.max(1, slv(id));
   const FL = [{ n: 'เลือด', hp: 0.4, mp: 0, c: '#e8483a', k: 'z' }, { n: 'มานา', hp: 0, mp: 0.5, c: '#3a8ae8', k: 'x' }, { n: 'ผสม', hp: 0.2, mp: 0.25, c: '#b05ae0', k: 'c' }];
-  const cdT = [0, 0, 0, 0], hots = []; let uiT = 0, fxSt = null, skill = null, fxK = 0, fxBlank = null;
-  function fxInit() {
-    const FX = window.WolfFX2, R = window.WOLF_FX2_RECIPES; if (!FX || !R) return;
-    const st = new FX.Stage(document.createElement('canvas'), { G: { targets: false, nums: false, zoom: 0, cam: 1, distort: 0, smoke: 0.3, glow: 0.6, bloom: 0.5 } });
-    st.drawBg = function (gg) { gg.clearRect(0, 0, this.W, this.H); };
-    const hc = st.heroCell.bind(st); st.heroCell = function () { if (this._r && this._hide) { if (!fxBlank || fxBlank.width !== this.cell.width) { fxBlank = document.createElement('canvas'); fxBlank.width = this.cell.width; fxBlank.height = this.cell.height; } return fxBlank; } return hc(); };
-    st.hitTarget = function (T, e) { skillHit(T.i, e); };
-    st.load('wolfspr/').then(() => { fxSt = st; }).catch(() => {});
-    for (const k of SK) k.rec = R.find(r => r.id === k.id);
-  }
-  function skillHit(i, e) {   // a lab dummy was hit: hit the living monsters in front whose distance is nearest to that dummy
-    const u = HP / 188, tx = fxSt.tg.map(T => T.x * u);
-    for (const m of mons) {
-      if (m.dead || m.born > 0) continue;
-      const dx = (m.x - hero.x) * hero.face, dy = m.y - hero.y; if (dx < -40 || dx > tx[2] + 90 || Math.abs(dy) > 95) continue;
-      let best = 0; for (let j = 1; j < 3; j++) if (Math.abs(dx - tx[j]) < Math.abs(dx - tx[best])) best = j; if (best !== i) continue;
-      const crit = Math.random() < critC(), dmg = Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * (e.dmg || 0) / 100 * rnd(0.9, 1.1) * (crit ? 1.5 : 1)));
-      if (dmg <= 0) continue; hitMon(m, dmg, crit, skill && skill.S.stun != null ? skill.S.stun : 1);
-    }
-  }
+  const cdS = {}, hots = [], waves = [], cfx = []; let uiT = 0, skill = null, combo = 0, comboT = 0, flowT = 0, windT = 0, windN = 0, shk = 0;
+  const comboPer = () => slv('heart') ? 0.009 + 0.001 * slv('heart') : 0, comboMul = () => 1 + combo * comboPer();
+  const critC2 = () => critC() + 0.005 * slv('focus'), critX = () => 1.5 + (combo >= 10 ? 0.03 * slv('focus') : 0);
+  const skDmg = mult => { const crit = Math.random() < critC2(); return [Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * mult * rnd(0.9, 1.1) * (crit ? critX() : 1))), crit]; };
+  const addCombo = n => { if (n > 0) { combo = Math.min(10, combo + n); comboT = 3; } };
+  function hitIn(test, mult, stun, per) { let n = 0; for (const m of mons) { if (m.dead || m.born > 0) continue; if (!test((m.x - hero.x) * hero.face, m.y - hero.y)) continue; const [d, c] = skDmg(mult); hitMon(m, d, c, stun); n++; } addCombo(per ? n : n ? 1 : 0); return n; }
+  const front = r => (dx, dy) => dx > -25 && dx < r && Math.abs(dy) < 75;
+  const fx = (k, o) => cfx.push(Object.assign({ k, x: hero.x, y: hero.y, f: hero.face, t: 0, T: 0.28, r: 110 }, o));
+  const act = (seq, sp, dur, ev, o) => { skill = Object.assign({ act: 1, t: 0, seq, sp, dur, ev, f0: hero.face }, o); hero.atk = null; };
+  const mkWave = (mult, stun, size) => waves.push({ x: hero.x + hero.face * 40, y: hero.y, f: hero.face, d: 0, mult, stun, size, hit: new Set() });
+  const CS = [
+    { id: 'tri', n: 'ฟันสามจังหวะ', t: 'a', cd: 3, mp: 8, d: () => 'ฟันเร็ว 3 ครั้ง ' + pc(0.6 * lvK('tri')) + ' · ' + pc(0.6 * lvK('tri')) + ' · ' + pc(1.1 * lvK('tri')) + ' ของดาเมจอาวุธ',
+      go() { const v = lvK('tri'); act([[0, 'attack1'], [0.22, 'attack2'], [0.44, 'attack3']], 2.4, 0.78, [[0.1, () => { fx('arc'); hitIn(front(140), 0.6 * v, 0.5); }], [0.32, () => { fx('arc', { up: 1 }); hitIn(front(140), 0.6 * v, 0.5); }], [0.56, () => { fx('arc', { r: 140 }); hitIn(front(160), 1.1 * v, 1); }]]); } },
+    { id: 'heart', n: 'ใจนักดาบ', t: 'p', d: () => 'ตีโดนสะสมคอมโบ สูงสุด 10 แต้ม หายถ้าไม่ตีโดน 3 วินาทีหรือกลิ้ง แต้มละดาเมจ +' + (0.9 + 0.1 * L1('heart')).toFixed(1) + '%' },
+    { id: 'spin', n: 'ฟันกวาดวง', t: 'a', cd: 6, mp: 12, d: () => 'หมุนฟันรอบตัว ' + pc(1.4 * lvK('spin')) + ' โดนกี่ตัวได้คอมโบเท่านั้น',
+      go() { const v = lvK('spin'); act([[0, 'attack2']], 1.6, 0.5, [[0.18, () => { fx('ring', { r: 170, T: 0.32 }); hitIn((dx, dy) => Math.hypot(dx, dy / 0.7) < 170, 1.4 * v, 1, 1); }]], { spin: 1 }); } },
+    { id: 'flow', n: 'จังหวะไหลลื่น', t: 'b', cd: 25, mp: 15, d: () => '10 วินาที: ตีเร็วขึ้น ' + (10 + L1('flow')) + '% และกลิ้งแล้วคอมโบไม่หาย',
+      go() { flowT = 10; fx('buff', { c: '#8fe0ff', T: 0.6 }); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'จังหวะไหลลื่น', c: '#8fe0ff', big: 1 }); } },
+    { id: 'cleave', n: 'ฟันผ่า', t: 'a', cd: 8, mp: 15, d: () => 'ฟันหนักครั้งเดียว ' + pc(2.2 * lvK('cleave')) + ' ใช้คอมโบทั้งหมด แต้มละ +8% ลดหลอดสตั้นเยอะ',
+      go() { const v = lvK('cleave'); act([[0, 'attack3']], 1.1, 0.7, [[0.36, () => { const c = combo; fx('arc', { r: 165, c: c ? '#ffd34a' : '#fff6dc', T: 0.34 }); fx('ring', { x: hero.x + hero.face * 95, r: 80 + c * 6, T: 0.3 }); hitIn(front(170), 2.2 * v * (1 + 0.08 * c), 3); combo = 0; shk = 0.22; }]]); } },
+    { id: 'focus', n: 'สมาธิดาบ', t: 'p', d: () => 'โอกาสคริติคอล +' + (0.5 * L1('focus')).toFixed(1) + '% และตอนคอมโบเต็ม 10 คริติคอลแรงขึ้น +' + 3 * L1('focus') + '%' },
+    { id: 'wave', n: 'คลื่นดาบ', t: 'a', cd: 4, mp: 10, d: () => 'ปล่อยคลื่นดาบไกล 6 เมตร ทะลุศัตรู ' + pc(1.2 * lvK('wave')),
+      go() { const v = lvK('wave'); act([[0, 'attack1']], 1.6, 0.4, [[0.14, () => { fx('arc'); mkWave(1.2 * v, 0.5, 1); }]]); } },
+    { id: 'wind', n: 'ดาบอาบลม', t: 'b', cd: 30, mp: 15, d: () => '15 วินาที: ตีธรรมดาทุกครั้งที่ 3 ปล่อยคลื่นเล็ก ' + pc(0.45 + 0.05 * L1('wind')),
+      go() { windT = 15; windN = 0; fx('buff', { c: '#dff6ff', T: 0.6 }); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'ดาบอาบลม', c: '#dff6ff', big: 1 }); } }];
+  const skPts = () => rp.jl - CS.reduce((a, S) => a + slv(S.id), 0), barSk = i => CS.find(S => S.id === rp.bar[i] && slv(S.id));
+  const windHit = () => { if (windT > 0 && ++windN % 3 === 0) mkWave(0.45 + 0.05 * L1('wind'), 0.3, 0.7); };
   function cast(i) {
-    const S = SK[i]; if (!fxSt || !S.rec || (skill && skill.act) || deadT > 0 || busy || hero.atk || hero.roll || stunned()) return;
-    if (!tgt) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1;
-    if (cdT[i] > 0) return; if (rp.mp < S.mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
-    rp.mp -= S.mp; cdT[i] = S.cd; fxSt.play(S.rec); fxSt._hide = 0; skill = { S, act: 1 }; if (S.buff) { buffT = S.buff; pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.3, txt: 'ดาเมจ +25% · ' + S.buff + ' วิ', c: '#ffe08a', big: 1 }); }
-    hud(); skUi();
+    const S = barSk(i); if (!S || skill || deadT > 0 || busy || hero.roll || stunned()) return;
+    if (cdS[S.id] > 0) return; if (rp.mp < S.mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
+    if (S.t === 'a') { if (!tgt) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1; }
+    rp.mp -= S.mp; cdS[S.id] = S.cd; S.go(); hud(); skUi();
   }
   function skillStep(dt) {
-    if (!skill || !fxSt) return;
-    fxSt.update(dt);
-    if (skill.act && fxSt.T >= fxSt.endT) { skill.act = 0; fxSt._hide = 1; }
-    if (!skill.act && !fxSt.busy()) { skill = null; cv.style.transform = ''; return; }
-    let sx = 0, sy = 0; for (const q of fxSt.shk) { const f = 1 - q.age / q.dur, a = q.amp * 0.6 * f * f; sx += Math.sin(q.age * q.freq * 6.1 + 1.3) * a; sy += Math.cos(q.age * q.freq * 5.3) * a * 0.75; }
-    cv.style.transform = sx || sy ? 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)' : '';
+    flowT = Math.max(0, flowT - dt); windT = Math.max(0, windT - dt); if (combo && (comboT -= dt) <= 0) combo = 0;
+    for (const k in cdS) cdS[k] = Math.max(0, cdS[k] - dt);
+    for (let i = cfx.length - 1; i >= 0; i--) if ((cfx[i].t += dt) >= cfx[i].T) cfx.splice(i, 1);
+    for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.d += 720 * dt;
+      for (const m of mons) { if (m.dead || m.born > 0 || w.hit.has(m)) continue; if (Math.abs(m.x - w.x) < 48 * w.size && Math.abs(m.y - w.y) < 62 * w.size) { w.hit.add(m); const [d, c] = skDmg(w.mult); hitMon(m, d, c, w.stun); addCombo(1); } }
+      if (w.d > 307) waves.splice(i, 1); }
+    if (shk > 0) { shk -= dt; cv.style.transform = shk > 0 ? 'translate(' + rnd(-5, 5).toFixed(1) + 'px,' + rnd(-4, 4).toFixed(1) + 'px)' : ''; }
+    if (!skill) return; const k = skill, t0 = k.t; k.t += dt;
+    for (const e of k.ev) if (t0 < e[0] && k.t >= e[0]) e[1]();
+    if (k.spin) hero.face = Math.floor(k.t / 0.07) % 2 ? -k.f0 : k.f0;
+    if (k.t >= k.dur) { if (k.spin) hero.face = k.f0; skill = null; }
   }
-  function drawSkillDark() {   // the lab's 'darken' covers the whole screen here
-    if (!skill || !fxSt) return;
-    for (const d of fxSt.dark) { const e = d.e, f = fxSt.envelope(d.age, e.in, e.hold, e.out) * e.a; g.fillStyle = fxSt.rgba(d.rgb, f * 0.45); g.fillRect(0, 0, W, H); }
-  }
-  function drawSkill(X, Y, s) {   // the lab stage drawn at the hero: 1 lab unit = 1 sprite pixel = s * HP / 188 screen pixels
-    const k = s * HP / 188, M = 2.4; if (Math.abs(k - fxK) > 0.005) { fxK = k; fxSt.G.cam = 1 / M; fxSt.resize(720 * k * M, 370 * k * M, 1); }   // a big margin so smoke and glow are not cut off at the edge
-    const dk = fxSt.dark; fxSt.dark = []; fxSt._r = 1; fxSt.render(); fxSt._r = 0; fxSt.dark = dk;
-    g.save(); g.translate(X(hero.x), Y(hero.y)); g.scale(hero.face, 1); g.drawImage(fxSt.comp, -(fxSt.W / 2 - 180 * k), -(fxSt.H / 2 + 125 * k)); g.restore();
+  function drawCfx(X, Y, s) {   // cartoon shapes: dark outline + one flat colour, drawn over the scene
+    g.lineJoin = 'round';
+    for (const f of cfx) { const p = f.t / f.T, x = X(f.x), y = Y(f.y), r = f.r * s; g.save();
+      if (f.k === 'arc') { const q = Math.min(1, p / 0.45), a0 = f.up ? 1.0 : -2.0, a1 = f.up ? 1.0 - q * 2.9 : -2.0 + q * 2.9; g.globalAlpha = p < 0.45 ? 1 : 1 - (p - 0.45) / 0.55;
+        g.translate(x, y - HP * 0.5 * s); g.scale(f.f, 0.9); g.beginPath(); g.arc(0, 0, r, a0, a1, !!f.up); g.arc(-r * 0.24, 0, r * 0.8, a1, a0, !f.up); g.closePath();
+        g.fillStyle = f.c || '#fff6dc'; g.fill(); g.lineWidth = 3 * s; g.strokeStyle = '#5a3a22'; g.stroke(); }
+      else if (f.k === 'ring') { const rx = r * (0.45 + 0.55 * p); g.globalAlpha = 1 - p * p; g.beginPath(); g.ellipse(x, y - 6 * s, rx, rx * 0.5, 0, 0, 7); g.lineWidth = 13 * s * (1 - p * 0.6); g.strokeStyle = '#5a3a22'; g.stroke(); g.lineWidth = 8 * s * (1 - p * 0.6); g.strokeStyle = '#fff6dc'; g.stroke(); }
+      else if (f.k === 'buff') { for (let n = 0; n < 2; n++) { const q = Math.min(1, p + n * 0.25), rx = 46 * s; g.globalAlpha = (1 - q) * 0.9; g.beginPath(); g.ellipse(x, y - q * HP * 0.9 * s, rx, rx * 0.4, 0, 0, 7); g.lineWidth = 7 * s; g.strokeStyle = '#5a3a22'; g.stroke(); g.lineWidth = 4 * s; g.strokeStyle = f.c; g.stroke(); } }
+      g.restore(); }
+    for (const w of waves) { const r = 58 * w.size * s; g.save(); g.translate(X(w.x), Y(w.y) - HP * 0.45 * s); g.scale(w.f, 1); g.globalAlpha = Math.min(1, (307 - w.d) / 80 + 0.2);
+      g.beginPath(); g.arc(0, 0, r, -1.15, 1.15); g.arc(-r * 0.42, 0, r * 0.84, 0.98, -0.98, true); g.closePath(); g.fillStyle = '#dff6ff'; g.fill(); g.lineWidth = 3 * s; g.strokeStyle = '#2a5a8a'; g.stroke(); g.restore(); }
+    if (combo > 0 && deadT <= 0) { const x = X(hero.x), y = Y(hero.y) - HP * 1.22 * s; g.font = `900 ${Math.round(14 * dpr)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 4 * dpr; g.strokeStyle = '#4a1a0a'; const t = 'คอมโบ ' + combo; g.strokeText(t, x, y); g.fillStyle = combo >= 10 ? '#ffd34a' : '#fff6dc'; g.fillText(t, x, y); }
   }
   function hitMon(m, dmg, crit, sk) {
     if (m.down > 0) dmg = Math.round(dmg * 1.25);
@@ -541,12 +560,12 @@
     hots.push({ t: 3, hp: maxHp() * F.hp / 3, mp: maxMp() * F.mp / 3 }); pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'ดื่มขวด' + F.n, c: F.c }); saveRp(); skUi();
   }
   const skEl = [0, 1, 2, 3].map(i => document.getElementById('s' + i)), flEl = [0, 1, 2].map(i => document.getElementById('f' + i));
-  skEl.forEach((b, i) => { b.innerHTML = '<i></i><span>' + SK[i].n + '</span><b>' + SK[i].k + '</b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cast(i); }); });
+  skEl.forEach((b, i) => { b.innerHTML = '<i></i><span></span><b>' + (i + 1) + '</b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cast(i); }); });
   flEl.forEach((b, i) => { b.innerHTML = '<i></i><span></span><b>' + FL[i].k.toUpperCase() + '</b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); drink(i); }); });
   let skLast = '';
   function skUi() {
-    const st = (rollCd > 0 ? 1 : 0) + cdT.map(c => Math.ceil(c * 4)).join() + '|' + rp.fl.join() + '|' + Math.floor(rp.mp) + '|' + (skill && skill.act ? 1 : 0); if (st === skLast) return; skLast = st;
-    skEl.forEach((b, i) => { const S = SK[i], c = cdT[i] / S.cd; b.querySelector('i').style.background = c > 0 ? 'conic-gradient(rgba(40,20,10,.55) ' + (c * 360) + 'deg, transparent 0)' : ''; b.classList.toggle('no', rp.mp < S.mp || !fxSt); });
+    const B = [0, 1, 2, 3].map(barSk), st = (rollCd > 0 ? 1 : 0) + B.map(S => S ? S.id + Math.ceil((cdS[S.id] || 0) * 4) : '-').join() + '|' + rp.fl.join() + '|' + Math.floor(rp.mp) + '|' + (skill && skill.act ? 1 : 0); if (st === skLast) return; skLast = st;
+    skEl.forEach((b, i) => { const S = B[i], c = S ? (cdS[S.id] || 0) / S.cd : 0; b.querySelector('span').textContent = S ? S.n : '—'; b.querySelector('i').style.background = c > 0 ? 'conic-gradient(rgba(40,20,10,.55) ' + (c * 360) + 'deg, transparent 0)' : ''; b.classList.toggle('no', !S || rp.mp < S.mp); });
     document.getElementById('bRoll').classList.toggle('cd', rollCd > 0);
     flEl.forEach((b, i) => { const F = FL[i], v = rp.fl[i] / 3; b.querySelector('i').style.background = 'linear-gradient(to top,' + F.c + ' ' + (v * 100) + '%, transparent 0)'; b.querySelector('span').textContent = rp.fl[i]; b.classList.toggle('no', !rp.fl[i]); });
   }
@@ -571,10 +590,20 @@
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.x != null) { win.style.display = 'none'; return; }
     if (t.dataset.t) { winBag(t.dataset.t); return; }
+    if (t.dataset.s) { const id = t.dataset.s, S = CS.find(S => S.id === id); if (skPts() > 0 && slv(id) < 10) { rp.sk[id] = slv(id) + 1; if (S.t !== 'p' && !rp.bar.includes(id)) { const e = rp.bar.indexOf(null); if (e >= 0) rp.bar[e] = id; } saveRp(); hud(); skLast = ''; skUi(); } winSkill(); return; }
+    if (t.dataset.b) { const [id, n] = t.dataset.b.split(':'), was = rp.bar[+n] === id; rp.bar = rp.bar.map(v => v === id ? null : v); if (!was) rp.bar[+n] = id; saveRp(); skLast = ''; skUi(); winSkill(); return; }
     const k = t.dataset.a; if (k) { const c = attrCost(rp.at[k]); if (rp.pts >= c && rp.at[k] < 99) { const hpF = rp.hp / maxHp(); rp.pts -= c; rp.at[k]++; rp.hp = hpF * maxHp(); saveRp(); hud(); } winChar(); }
   });
   win.addEventListener('pointerdown', e => e.stopPropagation());
   document.getElementById('bChar').onclick = () => { win.dataset.w = 'char'; winChar(); };
+  function winSkill() {
+    let h = '<button class="x" data-x>✕ ปิด</button><h3>สกิล · นักดาบ</h3><p>เลเวลคลาส <b>' + rp.jl + '</b>/' + JOB_MAX + (rp.jl < JOB_MAX ? ' (' + Math.floor(100 * rp.jx / jobNeed(rp.jl)) + '%)' : ' ตันแล้ว') + ' · แต้มสกิลเหลือ <b>' + skPts() + '</b> · ทุกสกิลอัปได้ 10 เลเวล แต้มไม่พออัปครบ ต้องเลือก</p>';
+    for (const S of CS) { const l = slv(S.id);
+      h += '<div class="srow"><div class="sn"><b>' + S.n + '</b><em class="t' + S.t + '">' + TY[S.t] + '</em><span>Lv ' + l + '/10</span><button data-s="' + S.id + '" ' + (skPts() < 1 || l >= 10 ? 'disabled' : '') + '>+</button></div><div class="sd">' + S.d() + (S.cd ? ' · คูลดาวน์ ' + S.cd + ' วิ · มานา ' + S.mp : '') + '</div>'
+        + (S.t !== 'p' && l ? '<div class="sb">ใส่ปุ่ม ' + [0, 1, 2, 3].map(i => '<button data-b="' + S.id + ':' + i + '" class="' + (rp.bar[i] === S.id ? 'on' : '') + '">' + (i + 1) + '</button>').join('') + '</div>' : '') + '</div>'; }
+    win.innerHTML = h; win.style.display = 'block'; win.dataset.w = 'skill';
+  }
+  document.getElementById('bSkill').onclick = () => winSkill();
   document.getElementById('bBag').onclick = () => winBag();
 
   // ---- monsters (owner 2026-12-06): one standing picture each, moved by code; they wander in their zone and turn to look at the hero ----
@@ -610,12 +639,13 @@
     m.hp = m.hp0; m.dead = 0; m.born = 0.6; m.lead = -1; m.wait = rnd(0, 2); m.aggro = 0; m.wind = 0; m.down = 0; m.sg0 = 0;
   }
   function strike() {   // the hero's swing lands: hit every living monster in front of him
+    let hitN = 0; setTimeout(() => addCombo(hitN));
     for (const m of mons) {
       if (m.dead || m.born > 0) continue;
       const dx = (m.x - hero.x) * hero.face, dy = m.y - hero.y;
       if (dx < -25 || dx > 125 || Math.abs(dy) > 70) continue;
-      const crit = Math.random() < critC(), dmg = Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * [1, 1, 1.5][hero.combo] * rnd(0.9, 1.1) * (crit ? 1.5 : 1)));
-      hitMon(m, dmg, crit, hero.combo === 2 ? 0.8 : 0.3);
+      const crit = Math.random() < critC2(), dmg = Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * [1, 1, 1.5][hero.combo] * rnd(0.9, 1.1) * (crit ? critX() : 1)));
+      hitMon(m, dmg, crit, hero.combo === 2 ? 0.8 : 0.3); hitN = 1;
     }
   }
   function atkStep(dt) {
@@ -623,7 +653,7 @@
     if (hero.atk) {
       const a = hero.atk, hitT = (rigMeta.hits[a] || rigMeta.durations[a] * 0.4) / 1.6, dur = rigMeta.durations[a] / 1.6;
       const t0 = hero.at; hero.at += dt * aspd();
-      if (t0 < hitT && hero.at >= hitT) strike();
+      if (t0 < hitT && hero.at >= hitT) { strike(); windHit(); }
       if (hero.at >= dur) { hero.atk = null; hero.combo = (hero.combo + 1) % 3; }
     }
     if (!hero.atk && deadT <= 0 && !(skill && skill.act) && !hero.roll && !stunned() && (atkHeld || keys[' '] || keys.j) && (!tgt || inReach(tgt) || chase.stop)) { hero.atk = 'attack' + (hero.combo + 1); hero.at = 0; }
@@ -722,8 +752,8 @@
       if (walk(nx, ny)) { hero.x = nx; hero.y = ny; } else if (walk(nx, hero.y)) hero.x = nx; else if (walk(hero.x, ny)) hero.y = ny;
     }
     rollStep(dt); statusStep(dt); atkStep(dt);
-    const a = hero.atk || (hero.moving || hero.roll ? 'run' : 'idle'); if (a !== hero.anim) { hero.anim = a; hero.t = 0; }
-    hero.t += dt * (hero.atk ? 1.6 * aspd() * slowK() : hero.roll ? 2.2 : 1);
+    const a = (skill ? skill.seq.filter(q => q[0] <= skill.t).pop()[1] : null) || hero.atk || (hero.moving || hero.roll ? 'run' : 'idle'); if (a !== hero.anim) { hero.anim = a; hero.t = 0; }
+    hero.t += dt * (skill ? skill.sp : hero.atk ? 1.6 * aspd() * slowK() : hero.roll ? 2.2 : 1);
     doorCool -= dt; monStep(dt); rpgStep(dt); skillStep(dt);
     if (!busy && doorCool < 0) for (const d of doors) if (hero.x > d.x0 && hero.x < d.x1 && hero.y > d.y0 && hero.y < d.y1) { go(d.to, d.at); break; }
   }
@@ -837,13 +867,13 @@
       g.transform(1, 0, (v.p.f ? 0.5 : -0.5) * cap, -0.26 * cap, 0, 0); g.drawImage(sl, -w / 2, -h * (d.foot || 0.98), w, h); g.restore();
     }
     g.globalAlpha = 1;
-    if (!(skill && skill.act)) g.globalAlpha = 0.3; else g.globalAlpha = 0; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
+    g.globalAlpha = 0.3; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
     tgtGround(X, Y, s);
     // sorted draw
     lightsOn.length = 0;
     if (layer !== 2) { for (const m of mons) { if (m.dead > 0 && !(m.d.anim && IMG['_mon/' + m.d.k + '_a'])) continue; const x = X(m.x), y = Y(m.y); if (x > -200 && x < W + 200 && y > -200 && y < H + 300) vis.push({ mon: m, sy: m.y }); } vis.sort((a, b) => a.sy - b.sy); }
     let hi = vis.findIndex(v => v.sy > hero.y); if (hi < 0) hi = vis.length;
-    const drawHero = () => { if (skill && fxSt) { drawSkill(X, Y, s); if (skill.act) return; } if (rig) { rig.pose(hero.anim, hero.t); const k = s * HP / 188 * 193 / 795; let lift = 0; for (const b of (L.bridges || [])) if (hero.x > b.x0 && hero.x < b.x1 && hero.y > b.y0 && hero.y < b.y1) lift = b.h * Math.sin(Math.PI * (hero.x - b.x0) / (b.x1 - b.x0)); for (const gh of ghosts) { g.globalAlpha = gh.a; rig.pose('run', gh.t); rig.drawImages(g, [gh.f * k, 0, 0, -k, X(gh.x), Y(gh.y)]); } g.globalAlpha = 1; rig.pose(hero.anim, hero.t);
+    const drawHero = () => { if (rig) { rig.pose(hero.anim, hero.t); const k = s * HP / 188 * 193 / 795; let lift = 0; for (const b of (L.bridges || [])) if (hero.x > b.x0 && hero.x < b.x1 && hero.y > b.y0 && hero.y < b.y1) lift = b.h * Math.sin(Math.PI * (hero.x - b.x0) / (b.x1 - b.x0)); for (const gh of ghosts) { g.globalAlpha = gh.a; rig.pose('run', gh.t); rig.drawImages(g, [gh.f * k, 0, 0, -k, X(gh.x), Y(gh.y)]); } g.globalAlpha = 1; rig.pose(hero.anim, hero.t);
       if (hero.roll) { g.save(); g.translate(X(hero.x), Y(hero.y) - 20 * s); g.rotate(hero.face * Math.min(1, hero.roll.t / hero.roll.T) * Math.PI * 2); g.translate(-X(hero.x), -Y(hero.y) + 20 * s); }
       rig.drawImages(g, [hero.face * k, 0, 0, -k, X(hero.x), Y(hero.y) - lift * s]); if (hero.roll) g.restore(); } drawHeroStatus(X, Y, s); };
     for (let n = 0; n <= vis.length; n++) {
@@ -858,6 +888,7 @@
       g.drawImage(i, -w / 2, -h * (d.foot || 0.98), w, h); g.restore();
       if (d.sparkle && layer === 0) sparkle(d.sparkle, x, y, s, p);
     }
+    drawCfx(X, Y, s);
     for (let n = pops.length - 1; n >= 0; n--) {
       const q = pops[n]; q.t += dt * (q.big ? 0.6 : 1); if (q.t > 0.7) { pops.splice(n, 1); continue; }
       const x = X(q.x), y = Y(q.y) - q.z * s;
@@ -897,7 +928,7 @@
       }
     }
     if (light && layer === 0) { lightPass(); lampPass(); }
-    drawSkillDark(); drawHurt();
+    drawHurt();
   }
   function sparkle(sp, x, y, s, p) {
     g.globalCompositeOperation = 'lighter';
@@ -947,7 +978,7 @@
     g.globalCompositeOperation = 'source-over';
   }
 
-  window.__roll = roll; window.__hurt = hurtHero; window.__hit = hitMon; window.__lock = m => lockOn(m); window.__tgt = () => tgt; window.__st = k => addStatus(k); window.__cast = cast; window.__drink = drink; window.__fx = () => [fxSt, skill]; window.__rp = () => rp; window.__mons = () => mons; window.__atk = v => { atkHeld = v; };
+  window.__roll = roll; window.__hurt = hurtHero; window.__hit = hitMon; window.__lock = m => lockOn(m); window.__tgt = () => tgt; window.__st = k => addStatus(k); window.__cast = cast; window.__drink = drink; window.__cls = () => ({ CS, skill, combo, cdS, waves, cfx, pts: skPts(), flowT, windT }); window.__learn = (id, n) => { rp.sk[id] = n; if (!rp.bar.includes(id) && CS.find(S => S.id === id).t !== 'p') rp.bar[rp.bar.indexOf(null)] = id; skLast = ''; skUi(); }; window.__rp = () => rp; window.__mons = () => mons; window.__atk = v => { atkHeld = v; };
   window.__tp = (x, y, mood, zoom, lay) => { hero.x = x; hero.y = y; if (mood) moodSel = mood; if (zoom) zoomK = zoom; if (lay != null) layer = lay; };   // for screenshot tests
   window.__go = (key, at) => go(key, at);
   window.__hp = () => [L && L.key, hero.x, hero.y];
@@ -955,7 +986,7 @@
   let last = performance.now();
   Promise.all([window.loadWolfHero('wolfspr/').then(h => { rig = h.rig; rigMeta = h.meta; }), loadMap(first)])
     .then(() => {
-      useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1]; fxInit(); skUi();
+      useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1]; skUi();
       document.getElementById('load').remove(); resize();
       const tick = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; update(dt); draw(dt); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
