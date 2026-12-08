@@ -465,13 +465,13 @@
     b.addEventListener('pointerup', e => { e.stopPropagation(); if (ht) { clearTimeout(ht); ht = 0; cycle(); } });
     document.getElementById('bRoll').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); roll(); }); }
 
-  // ---- stagger (owner 2026-12-08, design doc "เสียหลัก"): heavy hits empty a bar; empty = the monster falls (boss: 3 s and +20% damage taken) ----
+  // ---- stagger (owner 2026-12-08, design doc "เสียหลัก"): heavy hits empty a bar; empty = stunned 1.5 s (boss 3 s) and every monster takes +25% damage while stunned (owner 2026-12-07) ----
   const STG = { 'ฝูง': 0.3, 'ระยะไกล': 0.4, 'ประชิด': 0.6, 'พิเศษ': 0.8, 'บอส': 1 };
   function stagger(m, dmg, k) {
     if (!m.sg0) { m.sg0 = m.sgB = m.hp0 * (STG[m.d.role] || 0.6); m.sg = m.sg0; }
     if (m.down > 0) return; m.sg -= dmg * k; m.sgT = 0;
     if (m.sg <= 0) { m.down = m.d.role === 'บอส' ? 3 : 1.5; m.wind = 0; m.atk = 0; m.sg0 = Math.min(m.sgB * 2, m.sg0 * 1.25); m.sg = m.sg0;
-      pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 40, t: -0.1, txt: m.d.role === 'บอส' ? 'เสียหลัก! ดาเมจ +20%' : 'ล้ม!', c: '#ffe36a', big: 1 }); }
+      pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 40, t: -0.1, txt: 'สตั้น! ดาเมจ +25%', c: '#ffe36a', big: 1 }); }
   }
 
   // ---- wolf skills (2026-12-08): the hero lab's effects (wolffx/fx2.js + recipes.js) played by a hidden WolfFX2.Stage,
@@ -523,7 +523,7 @@
     g.save(); g.translate(X(hero.x), Y(hero.y)); g.scale(hero.face, 1); g.drawImage(fxSt.comp, -(fxSt.W / 2 - 180 * k), -(fxSt.H / 2 + 125 * k)); g.restore();
   }
   function hitMon(m, dmg, crit, sk) {
-    if (m.down > 0 && m.d.role === 'บอส') dmg = Math.round(dmg * 1.2);
+    if (m.down > 0) dmg = Math.round(dmg * 1.25);
     stagger(m, dmg, sk || 1);
     m.hp -= dmg; m.hit = 0.22; m.kx = hero.face * 14; m.alert = 1; m.aggro = 1;
     pops.push({ x: m.x + rnd(-18, 18), y: m.y, z: m.d.h * 51.2 * 1.2 + 22, t: 0, txt: crit ? dmg + '!' : '' + dmg, c: crit ? '#ffb02a' : null, big: crit });
