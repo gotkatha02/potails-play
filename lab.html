@@ -45,9 +45,9 @@ let HO = null; const HUE = () => HO == null ? P.hue : HO, col = (l, a) => 'hsla(
 // ---------- skill timeline ----------
 let sk = null, T = 0, slow = 1, shakeT = 0, shakeA = 0;
 const parts = [], nums = [], motes = [];
-const SKN = { seek: 'ศรเวทนำวิถี', mana: 'ระเบิดวงมานา', star: 'ดาวตก', tor: 'ทอร์นาโด' }, ORDER = ['seek', 'mana', 'star', 'tor']; let cur = 'seek';
+const SKN = { seek: 'ศรเวทนำวิถี', mana: 'ระเบิดวงมานา', star: 'ดาวตก', tor: 'ทอร์นาโด', met: 'อุกกาบาตยักษ์' }, ORDER = ['seek', 'mana', 'star', 'tor', 'met']; let cur = 'seek';
 const HOME = { x: -230, y: 20 };
-function cast() { if (sk) return; sk = { id: cur, t: 0, rel: cur === 'mana' ? 0.4 : cur === 'star' ? 0.5 : cur === 'tor' ? 0.45 : 0.95, fired: 0, hits: 0, done: 0, tot: 0, tick: 0 };
+function cast() { if (sk) return; sk = { id: cur, t: 0, rel: cur === 'mana' ? 0.4 : cur === 'star' ? 0.5 : cur === 'tor' ? 0.45 : cur === 'met' ? 0.7 : 0.95, fired: 0, hits: 0, done: 0, tot: 0, tick: 0 };
   if (cur === 'mana') { hero.x = 245; hero.y = -10; } if (cur === 'tor') sk.home = foes.map(f => [f.x, f.y]); }
 // ระเบิดวงมานา: mana gathers into the hero, then three tilted orbit rings spin out round him and hit everything inside 4 times
 const MR = () => 210 * P.circle;
@@ -68,7 +68,16 @@ function arrowsFire() {
 }
 function upd(dt) {
   if (sk) { sk.t += dt * P.speed; const t = sk.t;
-    if (sk.id === 'tor') { const D = 3.2;
+    if (sk.id === 'met') { const FALL = 1.0, cx = 195, cy = 15, R = 240 * P.circle;
+      if (!sk.fired && t >= sk.rel) { sk.fired = 1; sk.mx = cx; sk.my = cy; }
+      if (sk.fired && !sk.hitT && t >= sk.rel + FALL) { sk.hitT = t; shakeT = 0.6; shakeA = 18 * P.shake; parts.push({ k: 'flash', t: 0, T: 0.25 });
+        for (let i = 0; i < 3; i++) parts.push({ k: 'shock', x: cx, y: cy, t: -i * 0.09, T: 0.6, r: R * (1 + i * 0.25) });
+        parts.push({ k: 'crater', x: cx, y: cy, t: 0, T: 2.2, r: R });
+        for (let i = 0; i < 26 * P.sparks; i++) { const a = rnd(0, TAU), v = rnd(250, 700); parts.push({ k: 'chunk', x: cx, y: cy - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5, vz: rnd(200, 600), z: 0, t: 0, T: rnd(0.6, 1.1), s: rnd(5, 13), r: rnd(0, TAU) }); }
+        for (const f of foes) { const dx = f.x - cx, dy = (f.y - cy) / 0.6; if (dx * dx + dy * dy < R * R) { const v = P.hitDmg * 5; hitFoe(f); nums[nums.length - 1].v = v; sk.tot += v - P.hitDmg; } } }
+      if (sk.hitT && !sk.done && t > sk.hitT + 0.9) { sk.done = t; nums.push({ x: cx, y: cy - 260, v: sk.tot, t: 0, big: 1 }); }
+      if (sk.done && t > sk.done + 1.2) sk = null; }
+    else if (sk.id === 'tor') { const D = 3.2;
       if (!sk.fired && t >= sk.rel) { sk.fired = 1; sk.tx = hero.x + 110; sk.ty = hero.y; sk.nt = 0; parts.push({ k: 'flash', t: 0, T: 0.1 }); }
       if (sk.fired && !sk.done) { const lt = t - sk.rel; sk.tx += 165 * dt * P.speed; sk.ty = hero.y - 20 + Math.sin(lt * 1.7) * 55;
         if (Math.random() < dt * 30 * P.motes) parts.push({ k: 'dust', x: sk.tx + rnd(-50, 50), y: sk.ty + rnd(-14, 14), t: 0, T: rnd(0.4, 0.7), a: rnd(0, TAU) });
@@ -102,7 +111,7 @@ function upd(dt) {
   shakeT = Math.max(0, shakeT - dt);
 }
 // how strong each screen layer is right now
-function env() { if (!sk) return { tint: 0, grey: 0, circ: 0 }; const t = sk.t, r = sk.rel; if (sk.id === 'tor') return { tint: 0.45 * (t < r ? t / r : sk.done ? Math.max(0, 1 - (t - sk.done) / 0.5) : 1), grey: 0, circ: 0 }; if (sk.id === 'star') return { tint: 0.7 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 1.2)), grey: 0, circ: 0 }; if (sk.id === 'mana') return { tint: 0.5 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 0.8)), grey: 0, circ: 0 };
+function env() { if (!sk) return { tint: 0, grey: 0, circ: 0 }; const t = sk.t, r = sk.rel; if (sk.id === 'met') { const h = sk.hitT; return { tint: h ? Math.max(0, 1 - (t - h) / 0.15) : Math.min(1, t / 0.5), grey: h ? (t - h < 0.9 ? 1 : Math.max(0, 1 - (t - h - 0.9) / 0.4)) : 0, circ: 0 }; } if (sk.id === 'tor') return { tint: 0.45 * (t < r ? t / r : sk.done ? Math.max(0, 1 - (t - sk.done) / 0.5) : 1), grey: 0, circ: 0 }; if (sk.id === 'star') return { tint: 0.7 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 1.2)), grey: 0, circ: 0 }; if (sk.id === 'mana') return { tint: 0.5 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 0.8)), grey: 0, circ: 0 };
   const tint = t < r ? Math.min(1, t / 0.4) : Math.max(0, 1 - (t - r) / 0.12);
   const grey = t < r ? 0 : sk.done ? Math.max(0, 1 - (t - sk.done) / 0.35) : Math.min(1, (t - r) / 0.06);
   const circ = t < r ? Math.min(1, t / 0.3) : Math.max(0, 1 - (t - r) / 0.5);
@@ -149,6 +158,13 @@ function drawParts() { for (const p of parts) { const u = p.t / p.T; if (p.t < 0
         const hx = cx + Math.cos(sp + 2.2) * rx * Math.cos(tilt) - Math.sin(sp + 2.2) * ry * Math.sin(tilt), hy = cy + Math.cos(sp + 2.2) * rx * Math.sin(tilt) + Math.sin(sp + 2.2) * ry * Math.cos(tilt);
         g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(hx, hy, 0, hx, hy, 16 * K); rg.addColorStop(0, col(95, fade)); rg.addColorStop(1, col(70, 0)); g.fillStyle = rg; g.fillRect(hx - 16 * K, hy - 16 * K, 32 * K, 32 * K); g.globalCompositeOperation = 'source-over'; }
       glowLine(ell(hero.x, hero.y, MR() * grow), P.lineW, 0.6 * fade); }
+    else if (p.k === 'chunk') { p.vz -= 1400 * (1 / 60); p.z = Math.max(0, p.z + p.vz / 60); const a = 1 - u, X = SX(p.x), Y = SY(p.y) - p.z * K;
+      g.save(); g.translate(X, Y); g.rotate(p.r + p.t * 8); g.scale(K, K); g.globalAlpha = Math.min(1, a * 2); g.beginPath(); g.moveTo(p.s, 0); g.lineTo(0, -p.s * 0.6); g.lineTo(-p.s * 0.8, 0); g.lineTo(0, p.s * 0.7); g.closePath();
+      g.fillStyle = 'hsla(' + (HUE() + 10) + ',70%,25%,.9)'; g.fill(); g.beginPath(); g.moveTo(p.s * 0.6, 0); g.lineTo(0, -p.s * 0.3); g.lineTo(-p.s * 0.4, 0); g.closePath(); g.fillStyle = col(85, 1); g.fill(); g.restore(); g.globalAlpha = 1; }
+    else if (p.k === 'crater') { const a = u < 0.7 ? 1 : (1 - u) / 0.3, cx = p.x, cy = p.y;
+      g.fillStyle = 'rgba(20,25,40,' + 0.35 * a + ')'; g.beginPath(); g.ellipse(SX(cx), SY(cy), p.r * 0.45 * K, p.r * 0.45 * 0.45 * K, 0, 0, TAU); g.fill();
+      for (let i = 0; i < 14; i++) { const an = i / 14 * TAU + (i % 3) * 0.2, L = p.r * (0.55 + (i * 37 % 10) / 22); glowLine(() => { g.beginPath(); let x = cx + Math.cos(an) * p.r * 0.35, y = cy + Math.sin(an) * p.r * 0.35 * 0.45; g.moveTo(SX(x), SY(y));
+          for (let k = 1; k <= 4; k++) { const rr = p.r * 0.35 + (L - p.r * 0.35) * k / 4, aa = an + ((i * 7 + k * 13) % 9 - 4) * 0.04; g.lineTo(SX(cx + Math.cos(aa) * rr), SY(cy + Math.sin(aa) * rr * 0.45)); } }, P.lineW * 1.1, a * 0.9); } }
     else if (p.k === 'dust') { const a = Math.sin(u * Math.PI); glowLine(ell(p.x, p.y, 10 + 30 * u, p.a, p.a + 1.6), P.lineW * 0.7, a * 0.7); }
     else if (p.k === 'mark') { const a = Math.min(1, u * 3) * (1 - Math.max(0, u - 0.85) / 0.15); glowLine(ell(p.f.x + p.ox, p.f.y + p.oy, 26 + 10 * (1 - u)), P.lineW * 0.8, a * 0.9); }
     else if (p.k === 'star') { // a falling star: a pointed bright head with three tapered spikes trailing behind it like a fork
@@ -173,6 +189,29 @@ function drawNums() { g.textAlign = 'center'; g.lineJoin = 'round';
     const y = SY(n.y) - (big ? 20 : 40) * u * K; g.globalAlpha = u > 0.75 ? (1 - u) / 0.25 : 1; g.font = '900 ' + s + 'px system-ui,sans-serif';
     g.lineWidth = s * 0.18; g.strokeStyle = big ? '#4a1a00' : '#201040'; g.strokeText(n.v, SX(n.x), y); g.fillStyle = big ? '#ffcf3a' : '#ffffff'; g.fillText(n.v, SX(n.x), y); }
   g.globalAlpha = 1; }
+// อุกกาบาตยักษ์: a huge warning circle fills on the ground, then a giant ice-crystal meteor dives in from the upper left
+function meteor(t) { const r = sk.rel, cx = 195, cy = 15, R = 240 * P.circle, FALL = 1.0;
+  if (!sk.hitT) { const a = Math.min(1, t / 0.3), fillU = Math.min(1, t / (r + FALL));
+    glowLine(ell(cx, cy, R), P.lineW * 1.4, a); glowLine(ell(cx, cy, R * 0.94), P.lineW * 0.6, a * 0.6); glowLine(ell(cx, cy, R * fillU), P.lineW * 1.1, a * 0.9);
+    g.fillStyle = 'rgba(10,20,40,' + 0.25 * fillU + ')'; g.beginPath(); g.ellipse(SX(cx), SY(cy), R * 0.6 * fillU * K, R * 0.27 * fillU * K, 0, 0, TAU); g.fill(); }
+  if (!sk.fired || sk.hitT) return; const u = Math.min(1, (t - r) / FALL), e = 0.55 * u + 0.45 * u * u, x0 = cx - 520, y0 = cy - 640, x = x0 + (cx - x0) * e, y = y0 + (cy - 40 - y0) * e, an = Math.atan2(cy - y0, cx - x0), S2 = 1.2 + 0.6 * u;
+  g.save(); g.translate(SX(x), SY(y)); g.rotate(an); g.scale(K * S2, K * S2);
+  // trail: a wide soft glow cone and streak lines behind the rock
+  g.globalCompositeOperation = 'lighter'; const tg = g.createLinearGradient(0, 0, -520, 0); tg.addColorStop(0, col(88, 0.6 * P.glow)); tg.addColorStop(1, col(60, 0));
+  g.fillStyle = tg; g.beginPath(); g.moveTo(0, -80); g.lineTo(-520, -16); g.lineTo(-520, 16); g.lineTo(0, 80); g.closePath(); g.fill();
+  for (let i = 0; i < 9; i++) { const yy = (i - 4) * 16 + Math.sin(t * 30 + i) * 3, L = 200 + (i * 53 % 5) * 70; g.strokeStyle = col(88, 0.7); g.lineWidth = 2.5; g.beginPath(); g.moveTo(-40, yy); g.lineTo(-40 - L, yy * 0.6); g.stroke(); }
+  const hg = g.createRadialGradient(0, 0, 40, 0, 0, 150); hg.addColorStop(0, col(85, 0.6 * P.glow)); hg.addColorStop(1, col(60, 0)); g.fillStyle = hg; g.fillRect(-150, -150, 300, 300); g.globalCompositeOperation = 'source-over';
+  // the rock: a faceted ice crystal, dark rim, light faces, white edges
+  const PT = [[100, 6], [70, -40], [44, -78], [0, -70], [-30, -88], [-70, -52], [-92, -8], [-74, 30], [-50, 70], [-6, 62], [30, 86], [66, 52]];
+  const C0 = [18, -4], LIT = [96, 88, 80, 64, 52, 44, 38, 42, 50, 60, 74, 90];
+  g.rotate(Math.sin(t * 2) * 0.08);
+  g.beginPath(); PT.forEach((q, i) => i ? g.lineTo(q[0] * 1.05, q[1] * 1.05) : g.moveTo(q[0] * 1.05, q[1] * 1.05)); g.closePath(); g.fillStyle = 'hsla(' + (HUE() + 15) + ',80%,16%,.95)'; g.fill();
+  for (let i = 0; i < PT.length; i++) { const p1 = PT[i], p2 = PT[(i + 1) % PT.length]; g.beginPath(); g.moveTo(C0[0], C0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.closePath(); g.fillStyle = 'hsl(' + HUE() + ',70%,' + LIT[i] + '%)'; g.fill(); }
+  // an inner crystal core and white edges on the leading side
+  g.beginPath(); g.moveTo(60, 2); g.lineTo(26, -36); g.lineTo(-20, -20); g.lineTo(-8, 26); g.lineTo(34, 30); g.closePath(); g.fillStyle = col(92, 0.85); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); for (let i = 9; i <= 14; i++) { const q = PT[i % PT.length]; i === 9 ? g.moveTo(q[0], q[1]) : g.lineTo(q[0], q[1]); } g.stroke();
+  g.globalCompositeOperation = 'lighter'; const lg = g.createRadialGradient(90, 0, 0, 90, 0, 70); lg.addColorStop(0, 'rgba(255,255,255,.9)'); lg.addColorStop(1, col(80, 0)); g.fillStyle = lg; g.fillRect(20, -70, 140, 140); g.globalCompositeOperation = 'source-over';
+  g.restore(); }
 // the tornado: stacked spinning rings, narrow at the ground, wide at the top, swaying; front arcs bright, back arcs faint
 function tornado(lt, fade) { const grow = Math.min(1, lt / 0.35), cx = sk.tx, cy = sk.ty, N = 15, Ht = 260 * P.circle * grow;
   glowLine(ell(cx, cy, 60 * P.circle * grow), P.lineW, 0.6 * fade);
@@ -214,6 +253,7 @@ function frame(now) { const dt0 = Math.min(0.05, (now - last) / 1000); last = no
   if (E.tint > 0 && P.tint > 0) { g.fillStyle = 'hsla(' + (P.hue + 15) + ',85%,22%,' + 0.45 * E.tint * P.tint + ')'; g.fillRect(-20, -20, W + 40, H + 40);
     const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6); vg.addColorStop(0, col(30, 0)); vg.addColorStop(1, col(25, 0.85 * E.tint * P.vig)); g.fillStyle = vg; g.fillRect(-20, -20, W + 40, H + 40); }
   if (sk && sk.id === 'seek') { circle(E.circ, sk.t); if (sk.t < sk.rel + 0.3) locks(sk.t, sk.t < sk.rel ? 1 : Math.max(0, 1 - (sk.t - sk.rel) / 0.3)); }
+  if (sk && sk.id === 'met') meteor(sk.t);
   if (sk && sk.id === 'tor' && sk.fired) tornado(sk.t - sk.rel, sk.done ? Math.max(0, 1 - (sk.t - sk.done) / 0.4) : 1);
   drawParts(); drawNums();
   const fl = parts.find(p => p.k === 'flash'); if (fl) { g.fillStyle = col(95, 0.35 * (1 - fl.t / fl.T)); g.fillRect(-20, -20, W + 40, H + 40); }
