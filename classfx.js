@@ -24,8 +24,9 @@
     shade: { ink: '#9a6cff', mid: '#4a2a7a', lite: '#2a1840', hi: '#5a3a98', glow: '#7a4aff' },
     venom: { ink: '#6ac82a', mid: '#b4ee62', lite: '#e8ffc0', hi: '#ffffff', glow: '#86e02a' },
     crimson: { ink: '#ff3a5a', mid: '#ff8a9a', lite: '#ffe0e4', hi: '#ffffff', glow: '#ff2a4a' },
+    chi: { ink: '#22c8a8', mid: '#8af0d8', lite: '#dcfff6', hi: '#ffffff', glow: '#28e0b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); parts.push(o); return o; };
 
@@ -289,6 +290,40 @@
     // มือไว: now and then a normal hit throws one extra knife at the target
     knife1(o) { knife({ x: o.x + o.f * 20, y: o.y, a: Math.atan2((o.ty - o.y) * 2, o.tx - o.x), range: Math.hypot(o.tx - o.x, (o.ty - o.y) * 2) - 16, onEnd: () => C.hit(o.tx, o.ty, 36, { light: 1, ang: 0, f: o.tx > o.x ? 1 : -1 }) }); }
   });
+  // ---------- fist monk (class 1): jade chi light, fists and palms of light, gold when the body hardens ----------
+  function fistShape() { G.beginPath(); G.moveTo(-9, -8); G.lineTo(5, -9); G.quadraticCurveTo(12, -8, 12, -4); G.quadraticCurveTo(14, -2, 12, 0); G.quadraticCurveTo(14, 2, 12, 4); G.quadraticCurveTo(12, 8, 5, 9); G.lineTo(-9, 8); G.quadraticCurveTo(-12, 0, -9, -8); G.closePath(); }
+  function fist(o) {   // a fist of light punching forward `len` from (x, y, z)
+    const pal = o.pal || PAL.chi, k = o.k || 1; add({ T: o.T || 0.16, delay: o.delay, L: 1, d(p) { const q = ease(p / 0.45), x = o.x + o.f * (o.len || 70) * q; G.translate(SX(x), SY(o.y) - o.z * S); G.scale(o.f * S * k, S * k); G.globalAlpha = p > 0.6 ? (1 - p) / 0.4 : 1;
+      G.globalCompositeOperation = 'lighter'; G.beginPath(); G.moveTo(-62 * q - 8, 0); G.lineTo(-4, -8); G.lineTo(-4, 8); G.closePath(); G.fillStyle = pal.mid; G.globalAlpha *= 0.45; G.fill(); G.globalAlpha /= 0.45; G.globalCompositeOperation = 'source-over';
+      fistShape(); soft(pal, 10); inkFill(pal.ink, pal.lite, 3); G.shadowBlur = 0; G.beginPath(); for (let i = 0; i < 3; i++) { G.moveTo(6, -4.5 + i * 4.5); G.lineTo(11, -4.5 + i * 4.5); } G.lineWidth = 1.2; G.strokeStyle = pal.ink; G.stroke(); } });
+  }
+  function palmShape() { G.beginPath(); G.moveTo(-10, 16); G.quadraticCurveTo(-15, 4, -12, -4); G.lineTo(-13, -18); G.quadraticCurveTo(-10, -22, -8, -18); G.lineTo(-7, -6); G.lineTo(-6, -24); G.quadraticCurveTo(-3, -28, -1, -24); G.lineTo(0, -7); G.lineTo(2, -25); G.quadraticCurveTo(5, -29, 7, -25); G.lineTo(7, -6); G.lineTo(9, -20); G.quadraticCurveTo(12, -23, 14, -19); G.lineTo(13, 0); G.quadraticCurveTo(19, -6, 22, -4); G.quadraticCurveTo(24, -1, 16, 9); G.quadraticCurveTo(12, 17, 6, 18); G.closePath(); }
+  const orbAt = (x, y, z, r, pal) => { light(x, y, z, r * 3, pal.glow, 0.4); G.save(); G.translate(SX(x), SY(y) - z * S); G.scale(S, S); G.beginPath(); G.arc(0, 0, r, 0, TAU); soft(pal, 8); inkFill(pal.ink, pal.lite, 2.5); G.shadowBlur = 0; G.beginPath(); G.arc(-r * 0.3, -r * 0.3, r * 0.35, 0, TAU); G.fillStyle = '#fff'; G.fill(); G.restore(); };
+  Object.assign(R, {
+    // หมัดรัว: four fists of light in a quick row (the page calls it once per punch with i = 0..3)
+    jab(o) { const i = o.i || 0; fist({ x: o.x + o.f * 18, y: o.y, f: o.f, z: C.HP * (0.42 + [0.16, 0, 0.24, 0.08][i % 4]), len: 74, k: i === 3 ? 1.35 : 1 }); if (i === 3) for (let k = 0; k < 3; k++) bit('streak', o.x + o.f * 30, o.y + rnd(-10, 10), rnd(20, 60), o.f * rnd(320, 460), 0, 0, 0.15, { pal: PAL.chi, sz: 4 }); },
+    // a chi bead won from a hit flies from the target into his orbit (the beads themselves are CFX.st.chi)
+    chiGain(o) { add({ T: 0.3, L: 1, d(p) { const st = C.st, q = p * p, x = o.tx + (st.x - o.tx) * q, y = o.ty + (st.y - o.ty) * q; orbAt(x, y, 36 + (C.HP * 0.55 - 36) * q + Math.sin(Math.PI * p) * 30, 5, PAL.chi); } }); },
+    // เตะต่อเนื่อง: three kick arcs, low, middle, high, while he drives forward (the page calls it per kick, i = 0..2)
+    kick(o) { const i = o.i || 0; slash({ x: o.x, y: o.y, f: o.f, a0: [0.9, -0.3, -2.2][i], a1: [-1.3, 2.4, 0.5][i], tilt: 0, sq: [0.7, 0.4, 0.9][i], r: [84, 100, 112][i], w: [28, 30, 38][i], T: 0.2, pal: PAL.chi, z: C.HP * [0.3, 0.42, 0.55][i], L: i === 1 ? 2 : 1 });
+      for (let k = 0; k < 3; k++) bit('streak', o.x - o.f * rnd(10, 50), o.y + rnd(-8, 8), rnd(10, 50), -o.f * rnd(80, 160), 0, 0, 0.2, { pal: PAL.chi, sz: 4 }); dusts(o.x - o.f * 10, o.y, 2, 24); },
+    // จังหวะนักสู้: after four normal hits the next one is two fists at once
+    twin(o) { fist({ x: o.x + o.f * 18, y: o.y, f: o.f, z: C.HP * 0.66, len: 78, k: 1.2 }); fist({ x: o.x + o.f * 18, y: o.y, f: o.f, z: C.HP * 0.36, len: 78, k: 1.2, delay: 0.03 }); },
+    // ฝ่ามือทะลวง: every bead runs into his palm (palmUp), then a palm of light goes through the target and its force leaves out the back
+    palmUp(o) { const z = C.HP * 0.55, x = o.x + o.f * 22; gather(x, o.y, z, { pal: PAL.chi, T: 0.3, r: 70 + (o.n || 0) * 6, n: 6 + (o.n || 0) }); flash(x, o.y, z, 50 + (o.n || 0) * 6, PAL.chi, { T: 0.32, a: 0.5 }); glint(x, o.y, z, { pal: PAL.chi, delay: 0.16, T: 0.2, r: 16 + (o.n || 0) * 2 }); },
+    palm(o) { const n = o.n || 0, k = 1.3 + n * 0.22, z = C.HP * 0.55, hx = o.x + o.f * 110;
+      add({ T: 0.34, L: 1, d(p) { const q = ease(p / 0.3), x = o.x + o.f * (30 + 95 * q); G.translate(SX(x), SY(o.y) - z * S); G.scale(o.f * S * k * (0.7 + 0.5 * q) * 0.7, S * k * (0.7 + 0.5 * q)); G.globalAlpha = p > 0.5 ? (1 - p) / 0.5 : 1; palmShape(); soft(PAL.chi, 16); G.globalAlpha *= 0.75; G.fillStyle = PAL.chi.lite; G.fill(); G.globalAlpha /= 0.75; G.shadowBlur = 0; G.lineWidth = 3; G.lineJoin = 'round'; G.strokeStyle = PAL.chi.ink; G.stroke(); } });
+      add({ x: hx, y: o.y, z, T: 0.3, delay: 0.06, L: 1, d(p) { at(this); G.scale(o.f, 1); for (let i = 0; i < 3; i++) { const q = p * 1.4 - i * 0.18; if (q <= 0 || q >= 1) continue; G.globalAlpha = 1 - q; cres(30 + (70 + n * 12) * ease(q) + i * 4, -0.6, 0.6, 9 * (1 - q * 0.5), 1); soft(PAL.chi, 8); G.fillStyle = PAL.chi.lite; G.fill(); G.shadowBlur = 0; } } });
+      flash(hx, o.y, z, 80 + n * 14, PAL.chi, { T: 0.22, a: 0.55 }); ring(hx, o.y, 60 + n * 12, { T: 0.36, pal: PAL.chi, lw: 8 }); dusts(hx, o.y, 4 + n, 50);
+      for (let i = 0; i < 4 + n * 2; i++) bit('streak', hx + o.f * rnd(10, 40), o.y + rnd(-16, 16), z + rnd(-26, 26), o.f * rnd(300, 520), rnd(-50, 50), rnd(-40, 40), 0.2, { pal: PAL.chi, sz: 5 }); C.hs = Math.max(C.hs, 0.08 + n * 0.008); },
+    // เดินลมปราณ: he breathes and chi streams in from all round; while it lasts thin streams keep running into him (CFX.st.chiflow)
+    breathe(o) { gather(o.x, o.y, C.HP * 0.55, { pal: PAL.chi, T: 0.5, r: 120, n: 12 }); ribbon({ x: o.x, y: o.y, pal: PAL.chi, delay: 0.2 }); ribbon({ x: o.x, y: o.y, pal: PAL.chi, ph: Math.PI, delay: 0.26 }); flash(o.x, o.y, C.HP * 0.55, C.HP * 1.1, PAL.chi, { T: 0.5, a: 0.45, delay: 0.25 }); },
+    // เกร็งกาย: the beads sink into his body and it sets hard: plates of gold light close on him (they stay while CFX.st.plates)
+    harden(o) { const n = o.n || 1; flash(o.x, o.y, C.HP * 0.55, C.HP * (0.9 + n * 0.08), PAL.gold, { T: 0.4, a: 0.55 }); ring(o.x, o.y, 60 + n * 10, { T: 0.3, pal: PAL.gold, lw: 7 }); sparks(o.x, o.y, C.HP * 0.55, 4 + n, PAL.gold, 200);
+      for (let i = 0; i < n; i++) { const a = i / n * TAU; add({ T: 0.3, L: 1, delay: i * 0.03, d(p) { const r = 60 * (1 - ease(p)); G.translate(SX(o.x) + Math.cos(a) * r * S, SY(o.y) - (C.HP * 0.55 + Math.sin(a) * r * 0.7) * S); G.scale(S, S); G.globalAlpha = 1 - p * 0.5; star(3, 11, 11 * 0.87, a); soft(PAL.gold, 8); inkFill(PAL.gold.ink, PAL.gold.lite, 2.5); } }); } },
+    // สวนหมัด: a clean dodge gives two beads and lights his fist for the next hit (CFX.st.fist)
+    counterReady(o) { glint(o.x + o.f * 20, o.y, C.HP * 0.5, { pal: PAL.gold, r: 20, T: 0.3 }); flash(o.x + o.f * 20, o.y, C.HP * 0.5, 50, PAL.gold, { T: 0.3, a: 0.5 }); for (let i = 0; i < 2; i++) add({ T: 0.3, delay: i * 0.08, L: 1, d(p) { const st = C.st; orbAt(st.x + (i ? 26 : -26) * (1 - p), st.y, C.HP * (1.3 - 0.75 * p * p), 5, PAL.chi); } }); }
+  });
   C.play = (id, o) => { if (R[id]) R[id](o); };
   C.ids = Object.keys(R);
 
@@ -307,6 +342,8 @@
       if (st.cloak && Math.random() < 0.5) bit('dust', st.x + rnd(-18, 18), st.y, rnd(2, 20), rnd(-10, 10), 0, rnd(20, 50), 0.5, { pal: PAL.shade, sz: rnd(5, 8) });
       if (st.venom) bit('bubble', st.x + st.f * rnd(14, 26), st.y, C.HP * 0.5, rnd(-8, 8), 0, -rnd(20, 60), 0.4, { pal: PAL.venom, sz: rnd(2.5, 4.5), g: 300 });
       if (st.ready) bit('streak', st.x + st.f * rnd(12, 24), st.y, C.HP * 0.5 + rnd(-8, 8), rnd(-12, 12), 0, rnd(80, 150), 0.22, { pal: PAL.crimson, sz: 3 });
+      if (st.chiflow) { const a = rnd(0, TAU), r = rnd(50, 80); bit('streak', st.x + Math.cos(a) * r, st.y, C.HP * 0.55 + Math.sin(a) * r * 0.7, -Math.cos(a) * 190, 0, -Math.sin(a) * 135, 0.26, { pal: PAL.chi, sz: 3 }); }
+      if (st.fist) bit('streak', st.x + st.f * rnd(12, 24), st.y, C.HP * 0.5 + rnd(-8, 8), rnd(-12, 12), 0, rnd(80, 150), 0.22, { pal: PAL.gold, sz: 3 });
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
@@ -316,6 +353,9 @@
     for (const p of parts) { if (p.t < 0 || (p.L !== 2 && p.L !== layer)) continue; g.save(); p.d(p.t / p.T, layer); g.restore(); }
     if (!layer && (st.rage || st.blood > 0.15)) light(st.x, st.y, C.HP * 0.5, C.HP * (0.75 + 0.08 * Math.sin(TT * (st.blood > 0.5 ? 9 : 5))), PAL.rage.glow, st.rage ? 0.26 : 0.26 * st.blood);
     if (!layer && (st.venom || st.ready)) light(st.x + st.f * 20, st.y, C.HP * 0.5, 30, st.ready ? PAL.crimson.glow : PAL.venom.glow, 0.3);
+    for (let i = 0; i < (st.chi || 0); i++) { const a = TT * 2.6 + i * TAU / 5; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; orbAt(st.x + Math.cos(a) * 36, st.y, C.HP * 0.6 + Math.sin(a) * 12 + Math.sin(TT * 4 + i) * 2, st.chiflow ? 6 : 5, PAL.chi); }
+    for (let i = 0; i < (st.plates || 0); i++) { const a = TT * 1.1 + i * TAU / st.plates; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 28 * s, Y(st.y) - (C.HP * 0.5 - Math.sin(a) * 9) * s); g.scale(s * (0.4 + 0.6 * Math.abs(Math.sin(a))), s); g.globalAlpha = 0.85; star(3, 12, 12 * 0.87, 0.52); soft(PAL.gold, 8); inkFill(PAL.gold.ink, PAL.gold.lite, 2.5); g.restore(); }
+    if (!layer && (st.plates || st.fist)) light(st.x, st.y, C.HP * 0.5, C.HP * 0.75, PAL.gold.glow, 0.2);
     if (st.thorn) for (let i = 0; i < 8; i++) { const a = TT * 1.6 + i * TAU / 8; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 34 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 12) * s); g.scale(s, s); g.rotate(Math.cos(a) * 0.9); const hh = 15 + 3 * Math.sin(TT * 7 + i); g.beginPath(); g.moveTo(-5, 6); g.lineTo(0, -hh); g.lineTo(5, 6); g.closePath(); soft(PAL.thorn, 8); inkFill(PAL.thorn.ink, PAL.thorn.lite, 2.5); g.restore(); }
     if (!layer && st.regen) light(st.x, st.y, C.HP * 0.5, C.HP * 0.7, PAL.heal.glow, 0.16 + 0.06 * Math.sin(TT * 4));
     if (st.wind) { const n = (st.windN % 3) + 1; for (let i = 0; i < n; i++) { const a = TT * 5.2 + i * TAU / 3; if ((Math.sin(a - 0.5) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 0.52 * s); g.scale(s, s * 0.4); cres3(40, a - 1.15, a, 11, PAL.wind); g.restore(); } }
