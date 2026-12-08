@@ -20,7 +20,7 @@
 <div class="row sk" id="sk"></div>
 <div class="row" id="opt"></div>
 <script src="wolfspr/data.js"></script><script src="wolfspr/swords.js"></script><script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=70"></script>
+<script src="classfx.js?v=71"></script>
 <script>
 (() => {
   const cv = document.getElementById('cv'), g = cv.getContext('2d'), HP = 82, VW = 720, VH = 400;
@@ -558,9 +558,9 @@
     cyc('smoke', [0, 1, 2], 'ควัน', v => LV[v]); cyc('shake', [0, 1, 2], 'สั่นจอ', v => LV[v]); cyc('wave', [0, 1, 2], 'คลื่นกระแทก', v => LV[v]); cyc('dist', [0, 1, 2], 'ภาพบิด', v => LV[v]);
     const all = on => { Object.assign(J, on ? { area: 1.5, exag: 1, part: 1, glow: 1, smoke: 1, shake: 1, wave: 1, dist: 1 } : { area: 1, exag: 0, part: 1, glow: 1, smoke: 0, shake: 1, wave: 0, dist: 0 }); [...opt.children].forEach(b => b.onclick && b !== bA && b !== bB && 0); location.hash = on ? 'juice' : ''; if (cur) play(cur); refresh(); };
     const refresh = () => { for (const b of opt.querySelectorAll('button')) if (b._t) b.textContent = b._t(); };
-    let bA, bB; mk(() => 'ค่าที่ใช้จริง', () => all(1)); bA = opt.lastChild; mk(() => 'ปิดทุกอย่าง (แบบเดิม)', () => all(0)); bB = opt.lastChild; }
+    let bA, bB; mk(() => 'ค่าที่ใช้จริง', () => all(1)); bA = opt.lastChild; mk(() => 'ปิดทุกอย่าง (แบบเดิม)', () => all(0)); bB = opt.lastChild; const ph = document.createElement('div'); ph.style.cssText = 'flex-basis:100%;margin-top:8px'; opt.appendChild(ph); CFX.panel(ph); }
   let last = performance.now(), auto = !/[?&]manual/.test(location.search);
-  const frame = dt => { if (CFX.hs > 0) CFX.hs -= dt / (1 + 0.8 * CFX.J.exag); else step(dt); draw(); };
+  const frame = dt => { if (CFX.hs > 0) CFX.hs -= dt / (1 + 0.8 * CFX.J.exag); else step(dt); draw(); CFX.post(g, cv, dt); };
   window.__fx = { J: CFX.J, ids: () => CL.map(c => [c[0], c[1].map(S => [S.id, S.n, S.t])]), play: id => { const i = CL.findIndex(c => c[1].some(S => S.id === id)); if (CL[i][1] !== SK) { setClass(i); CFX.clear(); later = []; place(); } play(SK.find(S => S.id === id)); }, frame, st, combo: n => { st.combo = n; }, set: o => { if (o.rune != null) { runeI = o.rune; modI = o.mod || 0; setR(); } if (o.ground != null) ground = o.ground; if (o.loop != null) loop = o.loop; } };
   window.loadWolfHero('wolfspr/').then(h => { rig = h.rig; meta = h.meta; setClass(0); const tick = now => { const dt = Math.min(0.05, (now - last) / 1000) * speed; last = now; if (auto) frame(dt); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
 })();
