@@ -35,7 +35,7 @@
     holy: { ink: '#ffc23a', mid: '#fff0b0', lite: '#fffbe6', hi: '#ffffff', glow: '#ffe070' },
     song: { ink: '#ff6aa8', mid: '#ffc0d8', lite: '#fff0f6', hi: '#ffffff', glow: '#ff80b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0, quake: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   // A support rune can ride on any skill: { el: 'fire' | 'ice' | 'bolt' } leaves bits of that element along cuts, shots and hits (the skill keeps its own colours),
   // { add: 'fire' | 'ice' | 'bolt' | 'poison' | 'bleed' } only leaves bits of it along cuts, shots and hits. Pass it as o.rune to
@@ -766,6 +766,32 @@
     // ตาพายุ: wind winds up round him and a small eye of storm stays at his shoulder (CFX.st.eye): every wave skill lets one more wave go
     eye(o) { flash(o.x, o.y, C.HP * 0.55, C.HP * 1.1, PAL.wind, { T: 0.4, a: 0.4 }); for (let i = 0; i < 3; i++) slash({ x: o.x, y: o.y, f: o.f, a0: i * 2.1, a1: i * 2.1 + TAU * 1.1, sq: 0.4, r: 70 - i * 14, w: 15, T: 0.4, delay: i * 0.08, pal: PAL.wind, L: 2, z: C.HP * (0.3 + i * 0.3) }); ring(o.x, o.y, 70, { T: 0.3, pal: PAL.wind, lw: 4 }); }
   });
+  // ---------- earth breaker (class 2, from the heavy warrior): the ground itself is the weapon: cracks, stone that stands up, dust ----------
+  PAL.earth = { ink: '#b0703a', mid: '#e0a868', lite: '#f6dcae', hi: '#fff6e0', glow: '#ffb060' };
+  function rockSpike(o) {   // a wedge of stone shoots up out of the ground at (x, y), h tall, stands, then sinks back (o.hot = lit from inside)
+    const P = o.pal || PAL.earth, h = o.h || 60, w = o.w || 18, T = o.T || 0.8, lean = o.lean || 0; runeBits(o.x, o.y, h * 0.5, 2, 10, o.delay);
+    add({ T, delay: o.delay, L: 1, d(p) { const t = p * T, up = t < 0.1 ? ease(t / 0.1) : 1, sink = p > 0.75 ? (p - 0.75) / 0.25 : 0, H = h * up * (1 - sink * 0.6); G.translate(SX(o.x), SY(o.y)); G.scale(S, S); G.globalAlpha = 1 - sink; G.lineJoin = 'round';
+        const body = () => { G.beginPath(); G.moveTo(-w, 0); G.lineTo(-w * 0.55, -H * 0.55); G.lineTo(lean - w * 0.1, -H); G.lineTo(lean + w * 0.5, -H * 0.7); G.lineTo(w, 0); G.closePath(); };
+        body(); G.lineWidth = 3.5; G.strokeStyle = '#6a4424'; G.stroke(); G.fillStyle = '#b98a58'; G.fill(); G.beginPath(); G.moveTo(-w * 0.55, -H * 0.55); G.lineTo(lean - w * 0.1, -H); G.lineTo(lean + w * 0.12, -H * 0.5); G.lineTo(-w * 0.2, 0); G.lineTo(-w, 0); G.closePath(); G.fillStyle = '#e6c493'; G.fill();
+        if (o.hot) { G.globalCompositeOperation = 'lighter'; G.globalAlpha = (1 - sink) * 0.55 * (1 - p * 0.6); body(); G.fillStyle = P.glow; G.fill(); } },
+      u() { if (!this.k) { this.k = 1; dusts(o.x, o.y, 3, w * 1.6); for (let i = 0; i < 3; i++) bit('shard', o.x + rnd(-w, w), o.y, rnd(4, h * 0.6), rnd(-90, 90), rnd(-30, 30), rnd(140, 280), 0.6, { pal: PAL.dust, sz: rnd(4, 7), g: 900, bounce: 1 }); if (o.onUp) o.onUp(); } } }); }
+  Object.assign(R, {
+    // แผ่นดินแยก: the blow lands and a split runs forward, stone jumping up along it one piece after another (o.onSpike(x) as each comes up)
+    rift(o) { const n = o.n || 7, st = o.step || 52, P = PAL.ember; crack(o.x + o.f * 40, o.y, o.f, n * st + 40, { pal: PAL.earth, w: 7, T: 1.1 }); flash(o.x + o.f * 60, o.y, 0, 120, P, { T: 0.3, a: 0.3, L: 0, sq: 0.5 }); ring(o.x + o.f * 60, o.y, 70, { T: 0.3, pal: P, lw: 8 }); dusts(o.x + o.f * 60, o.y, 6, 50);
+      for (let i = 0; i < n; i++) { const x = o.x + o.f * (70 + i * st); rockSpike({ x, y: o.y + (i % 2 ? 8 : -8), h: 42 + i * 6, w: 15 + i, lean: o.f * 8, delay: i * 0.05, T: 0.9 - i * 0.03, onUp: () => { if (o.onSpike) o.onSpike(x); } }); rockSpike({ x: x + o.f * 16, y: o.y + (i % 2 ? -12 : 12), h: 22 + i * 2, w: 9, lean: -o.f * 4, delay: i * 0.05 + 0.03, T: 0.8 }); } C.hs = Math.max(C.hs, 0.1); },
+    // คลื่นกระแทก: a wall of dust and force rolls out from him in every direction (o.r)
+    shock(o) { const r = o.r || 200, P = PAL.ember; crater(o.x, o.y, r * 0.5, P, 7); flash(o.x, o.y, 0, r * 1.1, P, { T: 0.4, a: 0.3, L: 0, sq: 0.5 }); for (let i = 0; i < 3; i++) ring(o.x, o.y, r * (0.5 + i * 0.25), { T: 0.34 + i * 0.07, delay: i * 0.05, pal: i ? PAL.dust : P, lw: 12 - i * 3 }); dusts(o.x, o.y, 12, r * 0.9); rocks(o.x, o.y, 8, 240, r * 0.4);
+      add({ T: 0.42, L: 2, d(p, layer) { const rad = r * (0.2 + 0.8 * ease(p)); G.translate(SX(o.x), SY(o.y) - 14 * S); G.scale(S, S * 0.5); G.globalAlpha = 1 - p; G.beginPath(); G.arc(0, 0, rad, layer ? 0 : Math.PI, layer ? Math.PI : TAU); G.lineWidth = 22 * (1 - p) + 3; soft(P, 12); G.strokeStyle = PAL.dust.lite; G.stroke(); G.lineWidth = 6 * (1 - p) + 1; G.strokeStyle = '#fff'; G.stroke(); } }); C.hs = Math.max(C.hs, 0.12); },
+    // เสาหิน: one thick column of stone under the target, there for o.T seconds (o.onUp as it comes out)
+    pillarRock(o) { ring(o.x, o.y, 54, { T: 0.3, pal: PAL.ember, lw: 7 }); crater(o.x, o.y, 44, PAL.ember, 5); rockSpike({ x: o.x, y: o.y, h: 118, w: 30, T: o.T || 1.2, onUp: o.onUp }); rockSpike({ x: o.x - 26, y: o.y + 6, h: 44, w: 13, lean: -6, T: (o.T || 1.2) * 0.9, delay: 0.03 }); rockSpike({ x: o.x + 24, y: o.y - 5, h: 36, w: 12, lean: 6, T: (o.T || 1.2) * 0.85, delay: 0.05 }); C.hs = Math.max(C.hs, 0.07); },
+    // พื้นสั่น: he drives a foot into the ground (CFX.st.quake while it lasts); quakeStep = every step he takes shakes it again
+    quake(o) { const P = PAL.ember; flash(o.x, o.y, 0, 130, P, { T: 0.4, a: 0.3, L: 0, sq: 0.5 }); ring(o.x, o.y, 90, { T: 0.34, pal: P, lw: 8 }); crater(o.x, o.y, 50, P, 5); rocks(o.x, o.y, 6, 200, 20); dusts(o.x, o.y, 6, 60); },
+    quakeStep(o) { ring(o.x, o.y, 64, { T: 0.3, pal: PAL.dust, lw: 5 }); dusts(o.x, o.y, 4, 42); rocks(o.x, o.y, 2, 110, 24); crack(o.x - o.f * 14, o.y + rnd(-8, 8), rnd(0, 1) < 0.5 ? 1 : -1, 46, { pal: PAL.ember, w: 4, T: 0.5 }); runeBits(o.x, o.y, 8, 2, 30); },
+    // มือหนัก: a heavy skill bites deeper into the stun bar: a second, gold shock on the target and stars knocked loose
+    heavyHand(o) { blunt(o.x, o.y, 38, PAL.gold, 1.3, { delay: 0.05 }); ring(o.x, o.y, 60, { T: 0.3, delay: 0.05, pal: PAL.gold, lw: 6 }); for (let i = 0; i < 4; i++) bit('star', o.x + rnd(-10, 10), o.y, 70 + rnd(0, 14), rnd(-90, 90), 0, rnd(60, 150), 0.5, { pal: PAL.gold, sz: rnd(6, 9), g: 300, t: -0.05 }); },
+    // เหยียบซ้ำ: an area skill catches a stunned enemy: the ground under it bursts up once more, lit gold
+    restomp(o) { rockSpike({ x: o.x, y: o.y + 4, h: 76, w: 21, hot: 1, pal: PAL.gold, T: 0.6 }); flash(o.x, o.y, 30, 70, PAL.gold, { T: 0.22, a: 0.35 }); ring(o.x, o.y, 50, { T: 0.3, pal: PAL.gold, lw: 6 }); }
+  });
   C.play = (id, o) => { if (!R[id]) return; const pv = RN; useR(o && o.rune); try { if (RN && RN.echo && !(o && o._echo)) add({ T: 0.02, delay: 0.15, L: 1, d() {}, u() { if (this.k) return; this.k = 1; ECH = 1; try { R[id](Object.assign({}, o, { _echo: 1, onHit: null, onEnd: null, onLand: null })); } finally { ECH = 0; } } }); return R[id](o); } finally { useR(pv); } };
   C.setRune = r => { C.rune = r || null; useR(null); };
   C.ids = Object.keys(R);
@@ -794,6 +820,7 @@
       if (st.merged) bit('flame', st.x + rnd(-18, 18), st.y, rnd(C.HP * 0.2, C.HP), 0, 0, rnd(50, 100), 0.4, { pal: PAL.fae, sz: rnd(4, 7) });
       if (st.petals) { const a = rnd(0, TAU); bit('streak', st.x + Math.cos(a) * 66, st.y + Math.sin(a) * 30, C.HP * 0.45 + rnd(-8, 8), -Math.sin(a) * 220, Math.cos(a) * 110, 0, 0.16, { pal: PAL.wind, sz: 3.5 }); }
       if (st.sheath && Math.random() < 0.7) { const a = rnd(0, TAU); bit('streak', st.x - st.f * 10 + Math.cos(a) * 60, st.y, C.HP * 0.42 + Math.sin(a) * 44, -Math.cos(a) * 200, 0, -Math.sin(a) * 150, 0.26, { sz: 3 }); }
+      if (st.quake) bit('shard', st.x + rnd(-40, 40), st.y + rnd(-14, 14), 1, rnd(-20, 20), 0, rnd(90, 170), 0.4, { pal: PAL.dust, sz: rnd(3, 5), g: 900 });
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
