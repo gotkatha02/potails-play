@@ -20,14 +20,14 @@
 <div class="row sk" id="sk"></div>
 <div class="row" id="opt"></div>
 <script src="wolfspr/data.js"></script><script src="wolfspr/swords.js"></script><script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=5"></script>
+<script src="classfx.js?v=6"></script>
 <script>
 (() => {
   const cv = document.getElementById('cv'), g = cv.getContext('2d'), HP = 82, VW = 720, VH = 400;
   let dpr = 1, s = 1, rig = null, meta = null, speed = 1, face = 1, ground = 0, loop = true, cur = null, sk = null, idleT = 0, T = 0, comboDemo = 0;
   const GR = [['หญ้า', '#9ccf7a', '#8cc46c'], ['หิน', '#cdbfae', '#bfb09d'], ['หิมะ', '#eef4f8', '#dfe9f0'], ['กลางคืน', '#3a4a66', '#33425c']];
   const hero = { x: 250, y: 290, f: 1, anim: 'idle', t: 0 }, dum = [{ x: 380, y: 290, hit: 0 }, { x: 150, y: 250, hit: 0 }, { x: 330, y: 345, hit: 0 }], waves = [];
-  const st = { flow: 0, wind: 0, windN: 0, combo: 0, rage: 0, blood: 0 };
+  const st = { flow: 0, wind: 0, windN: 0, combo: 0, rage: 0, blood: 0, thorn: 0, regen: 0 };
   const fx = (id, o) => CFX.play(id, Object.assign({ x: hero.x, y: hero.y, f: hero.f }, o));
   const hitD = (test, ho) => { let n = 0; for (const d of dum) { const dx = (d.x - hero.x) * hero.f, dy = d.y - hero.y; if (!test(dx, dy)) continue; d.hit = 0.2; CFX.hit(d.x, d.y, 34, Object.assign({ f: hero.f }, ho)); n++; } return n; };
   const front = r => (dx, dy) => dx > -25 && dx < r && Math.abs(dy) < 75, addC = n => { if (n > 0) st.combo = Math.min(10, st.combo + n); };
@@ -54,13 +54,26 @@
     { id: 'blood', n: 'เลือดเดือด', t: 'ติดตัว', d: 'เลือดยิ่งน้อยยิ่งตีแรง สูงสุด +30% ไอแดงยิ่งหนาเมื่อเลือดยิ่งน้อย (ในหน้านี้เลือดค่อยๆ ลดจนเกือบหมด)', pre: () => { bloodT = 4; } },
     { id: 'whirl', n: 'เหวี่ยงรอบ', t: 'กดใช้', d: 'กดครั้งเดียวหมุนฟันเอง 2 วินาที เดินได้ระหว่างหมุน', seq: [[0, 'attack2']], sp: 2.6, dur: 2, spin: 1, pre: () => fx('whirl', { T: 2 }), ev: [0.15, 0.45, 0.75, 1.05, 1.35, 1.65, 1.92].map(t => [t, () => { for (const d of dum) if (Math.hypot(d.x - hero.x, (d.y - hero.y) / 0.7) < 175) { d.hit = 0.15; CFX.hit(d.x, d.y, 34, { pal: CFX.PAL.ember, light: 1, ang: 0.1, f: d.x > hero.x ? 1 : -1 }); } }]) },
     { id: 'momentum', n: 'แรงส่ง', t: 'ติดตัว', d: 'ฆ่าศัตรูแล้วคูลดาวน์ทุกสกิลลด 1 วินาที (ในหน้านี้: ทุบหุ่นล้ม แล้วแรงไหลกลับเข้าตัว)', seq: [[0, 'attack3']], sp: 0.8, dur: 0.95, pre: () => fx('smashUp', { lead: 0.5 }), ev: [[0.5, () => { fx('smash'); hitB(front(170), { big: 1 }); shake = 0.25; fx('momentum', { tx: dum[0].x, ty: dum[0].y }); }]] }];
-  const CL = [['นักดาบ', SW], ['นักรบหนัก', HV]]; let SK = SW, bloodT = 0;
+  const push = (d, v) => { d.vx = (d.x > hero.x ? 1 : -1) * v; }, near = r => dum.filter(d => Math.hypot(d.x + (d.ox || 0) - hero.x, (d.y - hero.y) / 0.7) < r);
+  const hurtMe = from => { fx('guard', { f: from.x > hero.x ? 1 : -1 }); };
+  const KN = [
+    { id: 'bash', n: 'กระแทกโล่', t: 'กดใช้', d: 'ดันโล่ใส่ศัตรูข้างหน้า ผลักออกไป', seq: [[0, 'attack1']], sp: 1.6, dur: 0.45, ev: [[0.12, () => { fx('bash'); }], [0.18, () => { for (const d of dum) if (front(150)((d.x - hero.x) * hero.f, d.y - hero.y)) { d.hit = 0.2; CFX.hit(d.x, d.y, 34, { kind: 'blunt', pal: CFX.PAL.guard }); push(d, 420); } }]] },
+    { id: 'guard', n: 'ตั้งโล่', t: 'ติดตัว', d: 'ดาเมจจากด้านหน้าลดลง (ในหน้านี้: โดนตีจากด้านหน้า 3 ครั้ง มีโล่แสงรับไว้)', pre: () => { hits = [0.3, 0.9, 1.5]; hitFx = 'guard'; } },
+    { id: 'taunt', n: 'ยั่วยุ', t: 'กดใช้', d: 'ศัตรูรอบตัวหันมาตีเรา 6 วินาที (เครื่องหมายโกรธบนหัว) และเราได้เกราะ', seq: [[0, 'buff']], sp: 1.2, dur: 0.5, ev: [[0.1, () => { fx('taunt'); }], [0.3, () => { for (const d of near(200)) CFX.mark(d, 'taunt', 3, { h: 78 }); }]] },
+    { id: 'wall', n: 'กำแพงมนุษย์', t: 'ติดตัว', d: 'เลือดสูงสุดเพิ่ม และฟื้นเลือดเองเร็วขึ้น มีแสงเขียวกับเครื่องหมายบวกลอยขึ้นตอนกำลังฟื้น', pre: () => { st.regen = 3.5; } },
+    { id: 'parry', n: 'ปัดสวน', t: 'กดใช้', d: 'ยกโล่ 1 วินาที ถ้าโดนตีในช่วงนั้นจะสวนกลับแรง ลดหลอดสตั้นเยอะ', seq: [[0, 'buff'], [0.62, 'attack1']], sp: 1.3, dur: 1.05, pre: () => fx('parry', { T: 0.62 }), ev: [[0.5, () => fx('parryHit')], [0.66, () => fx('counter')], [0.74, () => { for (const d of dum) if (front(190)((d.x - hero.x) * hero.f, d.y - hero.y)) { d.hit = 0.25; CFX.hit(d.x, d.y, 34, { kind: 'blunt', pal: CFX.PAL.gold, big: 1 }); push(d, 520); } shake = 0.22; }]] },
+    { id: 'thorns', n: 'โล่หนาม', t: 'บัฟ', d: '8 วินาที: สะท้อนดาเมจ 20% กลับไปหาคนที่ตีเรา หนามแสงล้อมตัว โดนตีแล้วหนามพุ่งกลับ (ในหน้านี้โชว์ 4 วินาที)', seq: [[0, 'buff']], sp: 1.2, dur: 0.4, pre: () => { fx('thorns'); st.thorn = 4; hits = [1.2, 2, 2.8]; hitFx = 'thorn'; }, ev: [] },
+    { id: 'banner', n: 'ปักธงศึก', t: 'บัฟ', d: 'ปักธง 12 วินาที เราและเพื่อนในวงธงตีแรงขึ้น เส้นประคือขอบเขตของธง (ในหน้านี้โชว์ 4 วินาที)', seq: [[0, 'attack3']], sp: 1.3, dur: 0.5, pre: () => { fx('banner', { T: 4, r: 170 }); hold = 4; }, ev: [] },
+    { id: 'lead', n: 'ใจนำทัพ', t: 'ติดตัว', d: 'ตอนมีบัฟอยู่บนตัว รับดาเมจน้อยลง มีแผ่นทองวาบที่ตัวตอนโดนตี (ในหน้านี้: ปักธงแล้วโดนตี 2 ครั้ง)', seq: [[0, 'attack3']], sp: 1.3, dur: 0.5, pre: () => { fx('banner', { T: 3.2, r: 170 }); hold = 3.2; hits = [1.2, 2.1]; hitFx = 'lead'; }, ev: [] }];
+  const CL = [['นักดาบ', SW], ['นักรบหนัก', HV], ['อัศวินโล่', KN]]; let SK = SW, bloodT = 0, hits = [], hitFx = '', hitClock = 0, hold = 0;
   let shake = 0, basicN = 0, basicT = 0, lose = 0, critDemo = 0;
-  function play(S) { cur = S; sk = null; waves.forEach(w => { w.gone = 1; w.silent = 1; }); waves.length = 0; if (S.pre) S.pre(); if (S.seq) sk = { S, t: 0 }; document.getElementById('desc').innerHTML = '<b>' + S.n + '</b> · ' + S.t + '<br>' + S.d; for (const b of document.querySelectorAll('#sk button')) b.classList.toggle('on', b.dataset.id === S.id); }
+  function play(S) { hits = []; hitClock = 0; hold = 0; cur = S; sk = null; waves.forEach(w => { w.gone = 1; w.silent = 1; }); waves.length = 0; if (S.pre) S.pre(); if (S.seq) sk = { S, t: 0 }; document.getElementById('desc').innerHTML = '<b>' + S.n + '</b> · ' + S.t + '<br>' + S.d; for (const b of document.querySelectorAll('#sk button')) b.classList.toggle('on', b.dataset.id === S.id); }
   function basic() { hero.anim = 'attack' + (1 + basicK % 3); hero.t = 0; basicA = { t: 0, k: basicK % 3 }; basicK++; }
   let basicA = null, basicK = 0;
   function step(dt) {
     T += dt; for (const d of dum) d.hit = Math.max(0, d.hit - dt); st.flow = Math.max(0, st.flow - dt); st.wind = Math.max(0, st.wind - dt);
+    st.thorn = Math.max(0, st.thorn - dt); st.regen = Math.max(0, st.regen - dt); hold = Math.max(0, hold - dt); for (const d of dum) { d.ox = (d.ox || 0) + (d.vx || 0) * dt; d.vx = (d.vx || 0) * Math.exp(-7 * dt); if (Math.abs(d.vx) < 8) d.ox *= Math.exp(-2.5 * dt); }
+    if (hits.length) { hitClock += dt; if (hitClock >= hits[0]) { hits.shift(); const d = dum[0]; d.hit = 0.12; if (hitFx === 'guard') fx('guard'); else if (hitFx === 'lead') fx('lead'); else if (hitFx === 'thorn') { fx('guard'); fx('thornHit', { tx: d.x, ty: d.y }); } } }
     st.rage = Math.max(0, st.rage - dt); if (bloodT > 0) { bloodT -= dt; st.blood = bloodT > 0 ? Math.min(1, (4 - bloodT) / 2.6) : 0; }
     if (shake > 0) { shake -= dt; cv.style.transform = shake > 0 ? 'translate(' + (Math.random() * 8 - 4).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : ''; }
     for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.d += 720 * dt; for (const d of dum) if (!w.hit.has(d) && Math.abs(d.x - w.x) < 48 * w.size && Math.abs(d.y - w.y) < 62 * w.size) { w.hit.add(d); d.hit = 0.2; CFX.hit(d.x, d.y, 34, { pal: CFX.PAL.wind, light: 1, ang: 1.45 }); addC(1); } if (w.d > 307) { w.gone = 1; waves.splice(i, 1); } }
@@ -69,11 +82,11 @@
       if (t0 < hitT && basicA.t >= hitT) { const crit = critDemo && basicA.k === 2; addC(hitD(front(125), { light: basicA.k !== 2, crit, ang: [0.9, -0.9, 0.1][basicA.k] }) ? 1 : 0); if (st.wind > 0 && ++st.windN % 3 === 0) { fx('windWave'); mkWave(0.7); } }
       if (basicA.t >= dur) { basicA = null; hero.anim = 'idle'; basicN--; basicT = 0.05; if (basicN <= 0) critDemo = 0; } }
     else { hero.t += dt; idleT += dt; if (basicN > 0 && (basicT -= dt) <= 0) basic(); else if (basicN <= 0 && lose > 0 && (lose -= dt) <= 0 && st.combo) { fx('comboLost', { n: st.combo }); st.combo = 0; }
-      else if (loop && cur && idleT > 1.5 && basicN <= 0 && lose <= 0 && st.flow <= 0 && st.wind <= 0 && st.rage <= 0 && bloodT <= 0) { if (cur.id === 'cleave' && !comboDemo) { st.combo = 8; comboDemo = 1; } else comboDemo = 0; play(cur); } }
-    Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.f, flow: st.flow > 0, wind: st.wind > 0, windN: st.windN, combo: st.combo, full: st.combo >= 10, rage: st.rage > 0, blood: st.blood }); CFX.step(dt);
+      else if (loop && cur && idleT > 1.5 && basicN <= 0 && lose <= 0 && st.flow <= 0 && st.wind <= 0 && st.rage <= 0 && bloodT <= 0 && st.thorn <= 0 && st.regen <= 0 && hold <= 0 && !hits.length) { if (cur.id === 'cleave' && !comboDemo) { st.combo = 8; comboDemo = 1; } else comboDemo = 0; play(cur); } }
+    Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.f, flow: st.flow > 0, wind: st.wind > 0, windN: st.windN, combo: st.combo, full: st.combo >= 10, rage: st.rage > 0, blood: st.blood, thorn: st.thorn > 0, regen: st.regen > 0 }); CFX.step(dt);
   }
   function dummy(d, X, Y) {   // training post, drawn by code
-    const x = X(d.x) + (d.hit > 0 ? Math.sin(d.hit * 90) * 4 * s : 0), y = Y(d.y); g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#5a3a22';
+    const x = X(d.x + (d.ox || 0)) + (d.hit > 0 ? Math.sin(d.hit * 90) * 4 * s : 0), y = Y(d.y); g.save(); g.translate(x, y); g.scale(s, s); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#5a3a22';
     g.fillStyle = 'rgba(40,25,10,.22)'; g.beginPath(); g.ellipse(0, 0, 24, 8, 0, 0, 7); g.fill();
     g.fillStyle = '#a9743c'; g.beginPath(); g.rect(-5, -52, 10, 52); g.fill(); g.stroke(); g.beginPath(); g.rect(-24, -42, 48, 8); g.fill(); g.stroke();
     g.fillStyle = d.hit > 0.12 ? '#fff' : '#e9cf8c'; g.beginPath(); g.ellipse(0, -30, 15, 19, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(0, -62, 11, 0, 7); g.fill(); g.stroke();
@@ -91,7 +104,7 @@
   function size() { dpr = Math.min(2, window.devicePixelRatio || 1); const w = cv.clientWidth; cv.width = Math.round(w * dpr); cv.height = Math.round(w * VH / VW * dpr); }
   addEventListener('resize', size); size();
   const skE = document.getElementById('sk'), clE = document.getElementById('cls');
-  function setClass(i) { SK = CL[i][1]; skE.innerHTML = ''; [...clE.children].forEach((b, k) => b.classList.toggle('on', k === i)); st.combo = 0; st.rage = st.flow = st.wind = 0; bloodT = 0; st.blood = 0; basicN = 0; lose = 0; CFX.clear(); for (const S of SK) { const b = document.createElement('button'); b.dataset.id = S.id; b.innerHTML = S.n + '<em>' + S.t + '</em>'; b.onclick = () => { comboDemo = 0; basicN = 0; lose = 0; st.flow = st.wind = 0; if (S.id === 'cleave') st.combo = 0; play(S); }; skE.appendChild(b); } play(SK[0]); }
+  function setClass(i) { SK = CL[i][1]; skE.innerHTML = ''; [...clE.children].forEach((b, k) => b.classList.toggle('on', k === i)); st.combo = 0; st.rage = st.flow = st.wind = st.thorn = st.regen = 0; bloodT = 0; for (const d of dum) d.ox = d.vx = 0; st.blood = 0; basicN = 0; lose = 0; CFX.clear(); for (const S of SK) { const b = document.createElement('button'); b.dataset.id = S.id; b.innerHTML = S.n + '<em>' + S.t + '</em>'; b.onclick = () => { comboDemo = 0; basicN = 0; lose = 0; st.flow = st.wind = 0; if (S.id === 'cleave') st.combo = 0; play(S); }; skE.appendChild(b); } play(SK[0]); }
   CL.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c[0] + ' (คลาส 1)'; b.onclick = () => setClass(i); clE.appendChild(b); });
   const opt = document.getElementById('opt'), mk = (txt, fn) => { const b = document.createElement('button'); b.className = 't'; b.textContent = txt(); b.onclick = () => { fn(); b.textContent = txt(); }; opt.appendChild(b); };
   mk(() => 'ความเร็ว: ' + (speed === 1 ? 'ปกติ' : 'ช้า 1/5'), () => { speed = speed === 1 ? 0.2 : 1; });
