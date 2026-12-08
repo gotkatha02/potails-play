@@ -25,8 +25,9 @@
     venom: { ink: '#6ac82a', mid: '#b4ee62', lite: '#e8ffc0', hi: '#ffffff', glow: '#86e02a' },
     crimson: { ink: '#ff3a5a', mid: '#ff8a9a', lite: '#ffe0e4', hi: '#ffffff', glow: '#ff2a4a' },
     chi: { ink: '#22c8a8', mid: '#8af0d8', lite: '#dcfff6', hi: '#ffffff', glow: '#28e0b8' },
+    sun: { ink: '#f0a820', mid: '#ffe27a', lite: '#fff8d0', hi: '#ffffff', glow: '#ffd040' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); parts.push(o); return o; };
 
@@ -324,6 +325,41 @@
     // สวนหมัด: a clean dodge gives two beads and lights his fist for the next hit (CFX.st.fist)
     counterReady(o) { glint(o.x + o.f * 20, o.y, C.HP * 0.5, { pal: PAL.gold, r: 20, T: 0.3 }); flash(o.x + o.f * 20, o.y, C.HP * 0.5, 50, PAL.gold, { T: 0.3, a: 0.5 }); for (let i = 0; i < 2; i++) add({ T: 0.3, delay: i * 0.08, L: 1, d(p) { const st = C.st; orbAt(st.x + (i ? 26 : -26) * (1 - p), st.y, C.HP * (1.3 - 0.75 * p * p), 5, PAL.chi); } }); }
   });
+  // ---------- archer (class 1): arrows of warm light; the further the shot the bigger its mark ----------
+  function arrow(o) {   // flies from (x, y) toward (tx, ty) on the ground plane, `range` long (default: to the target); pass = [{x, y, fn}] called as it goes by
+    const pal = o.pal || PAL.sun, a = Math.atan2((o.ty - o.y) * 2, o.tx - o.x), dist = Math.hypot(o.tx - o.x, (o.ty - o.y) * 2), range = o.range || dist, T = range / (o.v || 1150), k = o.k || 1, z0 = o.z0 == null ? C.HP * 0.58 : o.z0, z1 = o.z1 == null ? 38 : o.z1, vx = Math.cos(a), vy = Math.sin(a) * 0.5, ps = (o.pass || []).map(q => [Math.hypot(q.x - o.x, (q.y - o.y) * 2), q.fn]); let em = 0;
+    add({ T, delay: o.delay, L: 1, d(p) { const x = o.x + vx * range * p, y = o.y + vy * range * p, z = z0 + (z1 - z0) * Math.min(1, range * p / dist); G.translate(SX(x), SY(y) - z * S); G.scale(S * k, S * k); G.rotate(Math.atan2(vy * range - (z1 - z0) * (range * p < dist ? range / dist : 0), vx * range));
+        G.globalCompositeOperation = 'lighter'; G.beginPath(); G.moveTo(-80, 0); G.lineTo(-6, -3.5); G.lineTo(-6, 3.5); G.closePath(); G.fillStyle = pal.mid; G.globalAlpha = 0.5; G.fill(); G.globalAlpha = 1; G.globalCompositeOperation = 'source-over';
+        G.lineCap = 'round'; G.beginPath(); G.moveTo(-22, 0); G.lineTo(6, 0); G.lineWidth = 4.5; G.strokeStyle = pal.ink; G.stroke(); G.lineWidth = 2; G.strokeStyle = pal.hi; G.stroke();
+        G.beginPath(); G.moveTo(17, 0); G.lineTo(4, -5.5); G.lineTo(7, 0); G.lineTo(4, 5.5); G.closePath(); soft(pal, 10); inkFill(pal.ink, pal.hi, 2.5); G.shadowBlur = 0; G.beginPath(); G.moveTo(-22, 0); G.lineTo(-28, -5); G.lineTo(-20, -5); G.lineTo(-15, 0); G.lineTo(-20, 5); G.lineTo(-28, 5); G.closePath(); G.fillStyle = pal.mid; G.fill(); },
+      u(dt) { const d = range * Math.min(1, (this.t + dt) / T); for (const q of ps) if (!q[2] && d >= q[0]) { q[2] = 1; q[1](); } if ((em += dt) > 0.03 && o.spiral) { em = 0; const p = this.t / T; bit('streak', o.x + vx * range * p, o.y + vy * range * p, z0 + rnd(-14, 14), -vx * 120, -vy * 120, rnd(-60, 60), 0.2, { pal, sz: 3.5, bend: rnd(-5, 5) }); } if (o.onEnd && this.t + dt >= T && !this.fin) { this.fin = 1; o.onEnd(); } } });
+    return T;
+  }
+  const bowFlash = (o, pal, k) => { const x = o.x + o.f * 26, z = C.HP * 0.58; flash(x, o.y, z, 40 * (k || 1), pal, { a: 0.5 }); add({ x, y: o.y, z, T: 0.16, L: 1, d(p) { at(this); G.scale(o.f * (k || 1), k || 1); G.globalAlpha = 1 - p; cres(26 + 8 * p, -1.25, 1.25, 7, 1); soft(pal, 8); G.fillStyle = pal.lite; G.fill(); } }); for (let i = 0; i < 3; i++) bit('streak', x, o.y + rnd(-8, 8), z + rnd(-10, 10), o.f * rnd(260, 420), 0, 0, 0.14, { pal, sz: 3.5 }); };
+  Object.assign(R, {
+    // a normal shot (o.n = 3 while Split Arrows is on); o.onHit(i) is called when arrow i lands
+    shot(o) { const n = o.n || 1; bowFlash(o, PAL.sun, 0.8); for (let i = 0; i < n; i++) { const off = (i - (n - 1) / 2) * 46; arrow({ x: o.x + o.f * 26, y: o.y, tx: o.tx, ty: o.ty + off, k: n > 1 ? 0.85 : 1, onEnd: () => { C.hit(o.tx, o.ty + off * 0.3, 38, { pal: PAL.sun, light: 1, ang: 0, f: o.f, crit: o.crit }); if (o.onHit) o.onHit(i); } }); } },
+    // ยิงเล็ง: a sight line and a mark settle on the target, then one heavy arrow
+    aim(o) { add({ T: o.T || 0.3, L: 1, d(p) { const x0 = o.x + o.f * 26, z0 = C.HP * 0.58; G.globalAlpha = Math.min(1, p * 5) * 0.8; G.setLineDash([7 * S, 6 * S]); G.lineDashOffset = -TT * 60 * S; G.lineWidth = 2 * S; G.strokeStyle = PAL.sun.lite; G.beginPath(); G.moveTo(SX(x0), SY(o.y) - z0 * S); G.lineTo(SX(o.tx), SY(o.ty) - 38 * S); G.stroke(); G.setLineDash([]); } });
+      add({ x: o.tx, y: o.ty, z: 38, T: o.T || 0.3, L: 1, d(p) { at(this); const r = 34 * (1 - ease(p / 0.7)) + 10; G.rotate(-p * 2); G.globalAlpha = Math.min(1, p * 8); G.beginPath(); G.arc(0, 0, r, 0, TAU); G.lineWidth = 2.5; soft(PAL.sun, 8); G.strokeStyle = PAL.sun.lite; G.stroke(); G.shadowBlur = 0; for (let i = 0; i < 4; i++) { G.rotate(Math.PI / 2); G.beginPath(); G.moveTo(r - 5, 0); G.lineTo(r + 7, 0); G.stroke(); } } }); },
+    aimShot(o) { bowFlash(o, PAL.sun, 1.3); arrow({ x: o.x + o.f * 26, y: o.y, tx: o.tx, ty: o.ty, k: 1.5, v: 1500, onEnd: () => { C.hit(o.tx, o.ty, 38, { pal: PAL.sun, ang: 0, f: o.f, big: 1, crit: o.crit }); if (o.far) R.farMark({ x: o.tx, y: o.ty }); if (o.onHit) o.onHit(); } }); },
+    // สายตานักธนู: a target further than 4 m takes a harder hit: a second ring opens round the mark
+    farMark(o) { add({ x: o.x, y: o.y, z: 38, T: 0.4, L: 1, d(p) { at(this); G.globalAlpha = 1 - p; for (let i = 0; i < 2; i++) { G.beginPath(); G.arc(0, 0, (18 + i * 14) + 30 * ease(p), 0, TAU); G.lineWidth = 3 * (1 - p) + 1; soft(PAL.gold, 8); G.strokeStyle = PAL.gold.lite; G.stroke(); } G.shadowBlur = 0; G.font = '900 14px system-ui,"Noto Sans Thai",sans-serif'; G.textAlign = 'center'; G.lineJoin = 'round'; G.lineWidth = 4; G.strokeStyle = '#7a4310'; G.strokeText('ไกล!', 0, -46 - 10 * p); G.fillStyle = PAL.gold.lite; G.fillText('ไกล!', 0, -46 - 10 * p); } }); },
+    // ยิงทะลุ: one big arrow wrapped in wind goes through everything on its line; o.pass = the targets it passes
+    pierce(o) { bowFlash(o, PAL.sun, 1.5); const rg = o.range || 430; add({ T: 0.3, L: 0, d(p) { light(o.x + o.f * rg * 0.5, o.y, 0, rg * 0.55, PAL.sun.glow, 0.22 * (1 - p), 0.16); } });
+      arrow({ x: o.x + o.f * 26, y: o.y, tx: o.x + o.f * 300, ty: o.y, range: rg, k: 1.9, v: 1300, z1: C.HP * 0.58, spiral: 1, pass: (o.pass || []).map(q => ({ x: q.x, y: o.y, fn: () => { C.hit(q.x, q.y, 38, { pal: PAL.sun, ang: 0, f: o.f }); if (o.onHit) o.onHit(q); } })) }); },
+    // นิ่งสงบ: standing still, his aim settles: a ring closes on him and two small lights keep circling his head (CFX.st.calm) until he moves
+    calm(o) { add({ x: o.x, y: o.y, z: C.HP * 0.6, T: 0.4, L: 1, d(p) { at(this); G.globalAlpha = Math.min(1, p * 4) * (1 - p * 0.3); G.beginPath(); G.arc(0, 0, 60 * (1 - ease(p)) + 14, 0, TAU); G.lineWidth = 2.5; soft(PAL.sun, 8); G.strokeStyle = PAL.sun.lite; G.stroke(); } }); glint(o.x + o.f * 8, o.y, C.HP * 0.86, { pal: PAL.sun, r: 13, T: 0.3, delay: 0.3 }); },
+    // ฝนลูกศร: arrows fall into the ring for o.T seconds (the dashed ring is the area); o.onTick() every 0.4 s for the hits
+    rain(o) { const T = o.T || 2, r = o.r || 105; let em = 0, tk = 0.2; add({ T: T + 0.3, L: 0, d(p) { const al = Math.min(1, p * 8, (1 - p) * 6); light(o.tx, o.ty, 0, r * 1.2, PAL.sun.glow, 0.2 * al, 0.5); G.globalAlpha = 0.8 * al; G.setLineDash([9 * S, 8 * S]); G.lineDashOffset = TT * 16 * S; G.lineWidth = 2.5 * S; G.strokeStyle = PAL.sun.lite; G.beginPath(); G.ellipse(SX(o.tx), SY(o.ty), r * S, r * 0.5 * S, 0, 0, TAU); G.stroke(); G.setLineDash([]); },
+        u(dt) { if (this.t > T) return; if ((em += dt) > 0.055) { em = 0; const a = rnd(0, TAU), q = Math.sqrt(Math.random()) * r, x = o.tx + Math.cos(a) * q, y = o.ty + Math.sin(a) * q * 0.5;
+            arrow({ x: x - 70, y, tx: x, ty: y, z0: 330, z1: 0, v: 1500, k: 0.9, onEnd: () => { bit('dust', x, y, 2, 0, 0, 14, 0.25, { sz: 5, L: 0 }); sparks(x, y, 3, 2, PAL.sun, 120); add({ x, y, T: 0.35, L: 1, d(p) { G.translate(SX(x), SY(y)); G.scale(S, S); G.rotate(-1.15); G.globalAlpha = 1 - p * p; G.lineCap = 'round'; G.beginPath(); G.moveTo(0, 0); G.lineTo(-20, 0); G.lineWidth = 3.5; G.strokeStyle = PAL.sun.ink; G.stroke(); G.lineWidth = 1.5; G.strokeStyle = PAL.sun.hi; G.stroke(); } }); } }); }
+          if ((tk -= dt) <= 0) { tk = 0.4; if (o.onTick) o.onTick(); } } }); },
+    // ลูกศรแตก: three arrowheads flash apart over the bow; while it lasts three small heads ride at his bow hand (CFX.st.split) and every shot is three arrows
+    splitBuff(o) { flash(o.x, o.y, C.HP * 0.58, C.HP, PAL.sun, { T: 0.4, a: 0.45 }); for (let i = -1; i <= 1; i++) add({ T: 0.45, L: 1, delay: 0.05, d(p) { const q = ease(p / 0.5); G.translate(SX(o.x + o.f * (24 + 26 * q)), SY(o.y) - (C.HP * 0.58 - i * 26 * q) * S); G.scale(o.f * S, S); G.rotate(i * 0.35 * q); G.globalAlpha = p > 0.6 ? (1 - p) / 0.4 : 1; G.beginPath(); G.moveTo(14, 0); G.lineTo(-4, -7); G.lineTo(0, 0); G.lineTo(-4, 7); G.closePath(); soft(PAL.sun, 8); inkFill(PAL.sun.ink, PAL.sun.hi, 2.5); } }); },
+    // ถอยยิง: he springs back (the page moves him) and looses one arrow from the air; o.x0 = where he left the ground
+    hop(o) { dusts(o.x0, o.y, 5, 40); ring(o.x0, o.y, 46, { T: 0.3, lw: 5 }); for (let i = 0; i < 5; i++) bit('streak', o.x0 - o.f * rnd(0, 60), o.y + rnd(-8, 8), rnd(10, 60), o.f * rnd(100, 200), 0, 0, 0.22, { pal: PAL.sun, sz: 4 }); }
+  });
   C.play = (id, o) => { if (R[id]) R[id](o); };
   C.ids = Object.keys(R);
 
@@ -344,6 +380,7 @@
       if (st.ready) bit('streak', st.x + st.f * rnd(12, 24), st.y, C.HP * 0.5 + rnd(-8, 8), rnd(-12, 12), 0, rnd(80, 150), 0.22, { pal: PAL.crimson, sz: 3 });
       if (st.chiflow) { const a = rnd(0, TAU), r = rnd(50, 80); bit('streak', st.x + Math.cos(a) * r, st.y, C.HP * 0.55 + Math.sin(a) * r * 0.7, -Math.cos(a) * 190, 0, -Math.sin(a) * 135, 0.26, { pal: PAL.chi, sz: 3 }); }
       if (st.fist) bit('streak', st.x + st.f * rnd(12, 24), st.y, C.HP * 0.5 + rnd(-8, 8), rnd(-12, 12), 0, rnd(80, 150), 0.22, { pal: PAL.gold, sz: 3 });
+      if (st.swift) { bit('dust', st.x - st.f * 8, st.y + rnd(-3, 3), 2, -st.f * 30, 0, 16, 0.28, { sz: 5, L: 0 }); bit('streak', st.x - st.f * rnd(4, 14), st.y, rnd(4, 26), -st.f * rnd(120, 200), 0, 0, 0.18, { pal: PAL.sun, sz: 3 }); }
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
@@ -356,6 +393,8 @@
     for (let i = 0; i < (st.chi || 0); i++) { const a = TT * 2.6 + i * TAU / 5; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; orbAt(st.x + Math.cos(a) * 36, st.y, C.HP * 0.6 + Math.sin(a) * 12 + Math.sin(TT * 4 + i) * 2, st.chiflow ? 6 : 5, PAL.chi); }
     for (let i = 0; i < (st.plates || 0); i++) { const a = TT * 1.1 + i * TAU / st.plates; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 28 * s, Y(st.y) - (C.HP * 0.5 - Math.sin(a) * 9) * s); g.scale(s * (0.4 + 0.6 * Math.abs(Math.sin(a))), s); g.globalAlpha = 0.85; star(3, 12, 12 * 0.87, 0.52); soft(PAL.gold, 8); inkFill(PAL.gold.ink, PAL.gold.lite, 2.5); g.restore(); }
     if (!layer && (st.plates || st.fist)) light(st.x, st.y, C.HP * 0.5, C.HP * 0.75, PAL.gold.glow, 0.2);
+    if (st.calm) for (let i = 0; i < 2; i++) { const a = TT * 2 + i * Math.PI; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 22 * s, Y(st.y) - (C.HP * 0.98 + Math.sin(a) * 5) * s); g.scale(s, s); star(4, 6, 2, TT * 2); soft(PAL.sun, 6); inkFill(PAL.sun.ink, PAL.sun.hi, 2.5); g.restore(); }
+    if (layer && st.split) for (let i = -1; i <= 1; i++) { g.save(); g.translate(X(st.x + st.f * 30), Y(st.y) - (C.HP * 0.58 - i * 11 + Math.sin(TT * 5 + i) * 1.5) * s); g.scale(st.f * s, s); g.rotate(i * 0.3); g.beginPath(); g.moveTo(8, 0); g.lineTo(-3, -4); g.lineTo(0, 0); g.lineTo(-3, 4); g.closePath(); soft(PAL.sun, 6); inkFill(PAL.sun.ink, PAL.sun.hi, 2); g.restore(); }
     if (st.thorn) for (let i = 0; i < 8; i++) { const a = TT * 1.6 + i * TAU / 8; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 34 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 12) * s); g.scale(s, s); g.rotate(Math.cos(a) * 0.9); const hh = 15 + 3 * Math.sin(TT * 7 + i); g.beginPath(); g.moveTo(-5, 6); g.lineTo(0, -hh); g.lineTo(5, 6); g.closePath(); soft(PAL.thorn, 8); inkFill(PAL.thorn.ink, PAL.thorn.lite, 2.5); g.restore(); }
     if (!layer && st.regen) light(st.x, st.y, C.HP * 0.5, C.HP * 0.7, PAL.heal.glow, 0.16 + 0.06 * Math.sin(TT * 4));
     if (st.wind) { const n = (st.windN % 3) + 1; for (let i = 0; i < n; i++) { const a = TT * 5.2 + i * TAU / 3; if ((Math.sin(a - 0.5) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 0.52 * s); g.scale(s, s * 0.4); cres3(40, a - 1.15, a, 11, PAL.wind); g.restore(); } }
