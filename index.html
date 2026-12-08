@@ -41,6 +41,14 @@
   #rpg .bar i{display:block;height:100%;width:0;transition:width .15s}
   #hpBar i{background:linear-gradient(#ff7a5a,#d8382a)} #xpBar{height:7px!important} #xpBar i{background:linear-gradient(#ffe48a,#e8a92a)}
   #rpg small{display:block;font-weight:700;font-size:12px}
+  #buffs{display:flex;gap:4px;margin:3px 0 2px;min-height:0}
+  .bf{position:relative;width:26px;height:26px;border:2px solid #4a2a14;border-radius:7px;background:#f6ead0;overflow:hidden}
+  .bf svg{position:absolute;inset:2px;width:18px;height:18px}
+  .bf b{position:absolute;right:1px;bottom:-1px;font:900 9px system-ui;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+  .bf i{position:absolute;left:0;bottom:0;height:3px;background:#4a2a14}
+  #boss{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(420px,46vw);display:none;text-align:center;color:#fff6dc;font:800 13px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 1px 2px #000;pointer-events:none;z-index:5}
+  #boss .bar{height:14px;border:2px solid #4a2a14;border-radius:8px;background:rgba(40,20,10,.75);overflow:hidden;margin-top:3px;position:relative}
+  #boss .bar i{display:block;height:100%;background:linear-gradient(#ff7a5a,#c8281a);transition:width .12s} #boss .bar u{position:absolute;inset:0;font:800 10px system-ui;line-height:14px;text-decoration:none}
   #dead{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(30,0,0,.45);color:#fff;font:900 30px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 3px 0 #4a1a0a;z-index:40}
 </style>
 </head>
@@ -54,7 +62,8 @@
 <button class="btn" id="bChar">ตัวละคร</button>
 <button class="btn" id="bBag">กระเป๋า</button>
 <button id="bAtk">โจมตี</button><div id="kills"></div>
-<div id="rpg"><span id="lvTxt"></span><div class="bar" id="hpBar"><i></i></div><div class="bar" id="mpBar"><i></i></div><div class="bar" id="xpBar"><i></i></div><small id="matTxt"></small></div>
+<div id="rpg"><span id="lvTxt"></span><div class="bar" id="hpBar"><i></i></div><div class="bar" id="mpBar"><i></i></div><div class="bar" id="xpBar"><i></i></div><div id="buffs"></div><small id="matTxt"></small></div>
+<div id="boss"><span id="bossN"></span><div class="bar"><i></i><u></u></div></div>
 <button class="sk" id="s0"></button><button class="sk" id="s1"></button><button class="sk" id="s2"></button><button class="sk" id="s3"></button>
 <button class="fl" id="f0"></button><button class="fl" id="f1"></button><button class="fl" id="f2"></button>
 <div id="win"></div>
@@ -236,7 +245,7 @@
     const mm = maxMp(); if (rp.mp < mm) rp.mp = Math.min(mm, rp.mp + mm * 0.025 * dt);
     for (let i = hots.length - 1; i >= 0; i--) { const h = hots[i], k = Math.min(dt, h.t); h.t -= dt; rp.hp = Math.min(maxHp(), rp.hp + h.hp * k); rp.mp = Math.min(mm, rp.mp + h.mp * k); if (h.t <= 0) hots.splice(i, 1); }
     buffT = Math.max(0, buffT - dt); for (let i = 0; i < 4; i++) cdT[i] = Math.max(0, cdT[i] - dt);
-    if ((uiT += dt) > 0.1) { uiT = 0; hud(); skUi(); }
+    if ((uiT += dt) > 0.1) { uiT = 0; hud(); skUi(); buffUi(); bossUi(); }
     const mx = maxHp(); if (calmT > 5 && rp.hp < mx) { rp.hp = Math.min(mx, rp.hp + mx * 0.03 * dt); if ((saveT += dt) > 0.25) { saveT = 0; hud(); } }
     for (let i = shots.length - 1; i >= 0; i--) {
       const b = shots[i]; b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt;
@@ -259,6 +268,29 @@
     for (const b of shots) { const x = X(b.x), y = Y(b.y) - 34 * s, r = 8 * s;
       g.fillStyle = '#ffb35a'; g.strokeStyle = '#5a2a10'; g.lineWidth = 2.5 * s; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
       g.fillStyle = '#fff3c8'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, 7); g.fill(); }
+  }
+  // buff icons under the bars (owner 2026-12-08); our own simple SVG glyphs
+  const BIC = { dmg: ['#ffd98a', '<path d="M9 2l2 6h-4z M8 8h2v8H8z M5 13l4-3 4 3" fill="#b8321a" stroke="#4a2a14" stroke-width="1.2"/>'],
+    hp: ['#ffd0c8', '<path d="M9 16C3 11 2 8 4 5c2-2 4-1 5 1 1-2 3-3 5-1 2 3 1 6-5 11z" fill="#e8483a" stroke="#4a2a14" stroke-width="1.2"/>'],
+    mp: ['#d0e6ff', '<path d="M9 2C6 7 4 9 4 12a5 5 0 0010 0c0-3-2-5-5-10z" fill="#3a8ae8" stroke="#4a2a14" stroke-width="1.2"/>'],
+    rest: ['#d8f2d0', '<path d="M3 15h12M5 15V9h8v6M7 9V6h4v3" fill="#8fd06a" stroke="#4a2a14" stroke-width="1.2"/><path d="M9 3v2" stroke="#e8483a" stroke-width="1.6"/>'] };
+  let bfLast = '';
+  function buffUi() {
+    const L_ = [];
+    if (buffT > 0) L_.push(['dmg', buffT, 8, 'ดาเมจ +25%']);
+    for (const h of hots) { if (h.hp > 0) L_.push(['hp', h.t, 3, 'ฟื้นเลือด']); if (h.mp > 0) L_.push(['mp', h.t, 3, 'ฟื้นมานา']); }
+    if (calmT > 5 && rp.hp < maxHp() && deadT <= 0) L_.push(['rest', 0, 0, 'พักฟื้นเลือด']);
+    const key = L_.map(b => b[0] + Math.ceil(b[1])).join(); if (key === bfLast) return; bfLast = key;
+    document.getElementById('buffs').innerHTML = L_.slice(0, 8).map(([k, t, t0, n]) => '<div class="bf" title="' + n + '" style="background:' + BIC[k][0] + '"><svg viewBox="0 0 18 18">' + BIC[k][1] + '</svg>' + (t0 ? '<b>' + Math.ceil(t) + '</b><i style="width:' + (100 * t / t0) + '%"></i>' : '') + '</div>').join('');
+  }
+  // boss / leader bar at the top middle: the nearest angry boss or special monster
+  let bossM = null;
+  function bossUi() {
+    let best = null, bd = 1e9;
+    for (const m of mons) if (!m.dead && m.aggro && (m.d.role === 'บอส' || m.d.role === 'พิเศษ')) { const d = Math.hypot(m.x - hero.x, m.y - hero.y) - (m.d.role === 'บอส' ? 600 : 0); if (d < bd && d < 900) { bd = d; best = m; } }
+    const el = document.getElementById('boss'); if (!best) { if (bossM) { el.style.display = 'none'; bossM = null; } return; }
+    if (best !== bossM) { bossM = best; el.style.display = 'block'; document.getElementById('bossN').textContent = (best.d.role === 'บอส' ? 'บอส · ' : 'หัวหน้า · ') + 'Lv ' + best.lv + ' ' + best.d.name; }
+    el.querySelector('i').style.width = (100 * Math.max(0, best.hp) / best.hp0) + '%'; el.querySelector('u').textContent = Math.max(0, Math.ceil(best.hp)) + ' / ' + best.hp0;
   }
   function drawHurt() {
     if (hurtT <= 0) return; const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.72);
