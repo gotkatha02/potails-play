@@ -16,7 +16,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .s b{font-weight:600}.s i{font-style:normal;text-align:right;color:#ffd76a}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="bar"><button id="go">▶ ใช้สกิล</button><button id="slow">ช้า: ปิด</button><button id="ed">⚙ ปรับค่า</button></div>
+<div id="bar"><button id="go">▶ ใช้สกิล</button><button id="pick">สกิล: ศรเวทนำวิถี</button><button id="slow">ช้า: ปิด</button><button id="ed">⚙ ปรับค่า</button></div>
 <div id="pn"></div>
 <script>
 // ห้องทดลองสกิลแบบใหม่: thin sharp lines, big but see-through shapes, screen tint while casting,
@@ -45,7 +45,14 @@ const col = (l, a) => 'hsla(' + P.hue + ',100%,' + l + '%,' + a + ')';
 // ---------- skill timeline ----------
 let sk = null, T = 0, slow = 1, shakeT = 0, shakeA = 0;
 const parts = [], nums = [], motes = [];
-function cast() { if (sk) return; sk = { t: 0, rel: 0.95, fired: 0, hits: 0, done: 0, tot: 0 }; }
+const SKN = { seek: 'ศรเวทนำวิถี', mana: 'ระเบิดวงมานา' }; let cur = 'seek';
+const HOME = { x: -230, y: 20 };
+function cast() { if (sk) return; sk = { id: cur, t: 0, rel: cur === 'mana' ? 0.4 : 0.95, fired: 0, hits: 0, done: 0, tot: 0, tick: 0 };
+  if (cur === 'mana') { hero.x = 245; hero.y = -10; } }
+// ระเบิดวงมานา: mana gathers into the hero, then three tilted orbit rings spin out round him and hit everything inside 4 times
+const MR = () => 210 * P.circle;
+function manaTick() { const R = MR(); sk.tick++; parts.push({ k: 'shock', t: 0, T: 0.35, r: R }); shakeT = 0.1; shakeA = 4 * P.shake;
+  for (const f of foes) { const dx = f.x - hero.x, dy = (f.y - hero.y) / 0.6; if (dx * dx + dy * dy < R * R) hitFoe(f); } }
 function hitFoe(f, i) {
   f.hit = 0.14; f.sx = rnd(-1, 1) * 6; sk.tot += P.hitDmg; shakeT = 0.12; shakeA = 4 * P.shake;
   nums.push({ x: f.x + rnd(-18, 18), y: f.y - f.h - 10 - (sk.hits % 4) * 14, v: P.hitDmg, t: 0, big: 0 });
@@ -61,10 +68,16 @@ function arrowsFire() {
 }
 function upd(dt) {
   if (sk) { sk.t += dt * P.speed; const t = sk.t;
+    if (sk.id === 'mana') { if (t < sk.rel && Math.random() < dt * 60 * P.motes) { const a = rnd(0, TAU), r = MR() * rnd(0.7, 1.1); parts.push({ k: 'in', x: hero.x + Math.cos(a) * r, y: hero.y + Math.sin(a) * r * 0.45 - 40, t: 0, T: 0.3 }); }
+      if (!sk.fired && t >= sk.rel) { sk.fired = 1; parts.push({ k: 'orbit', t: 0, T: 1.0 }, { k: 'flash', t: 0, T: 0.1 }); }
+      if (sk.fired && sk.tick < 4 && t >= sk.rel + 0.08 + sk.tick * 0.17) manaTick();
+      if (sk.tick >= 4 && !sk.done && t > sk.rel + 0.75) { sk.done = t; nums.push({ x: hero.x, y: hero.y - 200, v: sk.tot, t: 0, big: 1 }); }
+      if (sk.done && t > sk.done + 1.0) { sk = null; hero.x = HOME.x; hero.y = HOME.y; } }
+    else {
     if (t > 0.05 && t < sk.rel && Math.random() < dt * 40 * P.motes) motes.push({ x: hero.x + rnd(-120, 120) * P.circle, y: hero.y + rnd(-40, 40) * P.circle, t: 0, T: rnd(0.5, 0.9), v: rnd(40, 90) });
     if (!sk.fired && t >= sk.rel) { sk.fired = 1; arrowsFire(); shakeT = 0.18; shakeA = 7 * P.shake; parts.push({ k: 'flash', t: 0, T: 0.12 }); }
     if (sk.fired && !sk.done && !parts.some(p => p.k === 'arrow')) { sk.done = t; nums.push({ x: 130, y: -190, v: sk.tot, t: 0, big: 1 }); shakeT = 0.2; shakeA = 9 * P.shake; }
-    if (sk.done && t > sk.done + 1.0) sk = null; }
+    if (sk.done && t > sk.done + 1.0) sk = null; } }
   for (const p of parts) { p.t += dt * (p.k === 'arrow' ? P.speed : 1); if (p.vx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; }
     if (p.k === 'arrow' && p.t >= p.T && !p.hit) { p.hit = 1; hitFoe(p.f); } }
   for (let i = parts.length; i--;) if (parts[i].t > parts[i].T) parts.splice(i, 1);
@@ -74,7 +87,7 @@ function upd(dt) {
   shakeT = Math.max(0, shakeT - dt);
 }
 // how strong each screen layer is right now
-function env() { if (!sk) return { tint: 0, grey: 0, circ: 0 }; const t = sk.t, r = sk.rel;
+function env() { if (!sk) return { tint: 0, grey: 0, circ: 0 }; const t = sk.t, r = sk.rel; if (sk.id === 'mana') return { tint: 0.5 * (t < r ? t / r : Math.max(0, 1 - (t - r) / 0.8)), grey: 0, circ: 0 };
   const tint = t < r ? Math.min(1, t / 0.4) : Math.max(0, 1 - (t - r) / 0.12);
   const grey = t < r ? 0 : sk.done ? Math.max(0, 1 - (t - sk.done) / 0.35) : Math.min(1, (t - r) / 0.06);
   const circ = t < r ? Math.min(1, t / 0.3) : Math.max(0, 1 - (t - r) / 0.5);
@@ -111,6 +124,16 @@ function drawParts() { for (const p of parts) { const u = p.t / p.T; if (p.t < 0
       glowLine(() => { g.beginPath(); tail.forEach((q, k) => k ? g.lineTo(SX(q[0]), SY(q[1])) : g.moveTo(SX(q[0]), SY(q[1]))); }, P.lineW * 1.1, 1);
       const h = tail[0], b = tail[1], an = Math.atan2(h[1] - b[1], h[0] - b[0]); g.save(); g.translate(SX(h[0]), SY(h[1])); g.rotate(an); g.scale(K, K);
       g.globalCompositeOperation = 'lighter'; g.fillStyle = col(88, 1); g.beginPath(); g.moveTo(14, 0); g.lineTo(-5, -4); g.lineTo(-2, 0); g.lineTo(-5, 4); g.closePath(); g.fill(); g.restore(); }
+    else if (p.k === 'in') { const hx = hero.x, hy = hero.y - 45, x = p.x + (hx - p.x) * u * u, y = p.y + (hy - p.y) * u * u, x2 = p.x + (hx - p.x) * Math.max(0, u - 0.25) ** 2, y2 = p.y + (hy - p.y) * Math.max(0, u - 0.25) ** 2;
+      glowLine(() => { g.beginPath(); g.moveTo(SX(x2), SY(y2)); g.lineTo(SX(x), SY(y)); }, P.lineW * 0.8, Math.sin(u * Math.PI)); }
+    else if (p.k === 'shock') { const a = 1 - u; glowLine(ell(hero.x, hero.y, p.r * (0.4 + 0.65 * Math.sqrt(u))), P.lineW * (1 + a), a); }
+    else if (p.k === 'orbit') { const grow = Math.min(1, u / 0.18), fade = u > 0.75 ? (1 - u) / 0.25 : 1, R = MR() * (0.25 + 0.75 * (1 - (1 - grow) ** 3)), cx = SX(hero.x), cy = SY(hero.y - 45);
+      for (let i = 0; i < 3; i++) { const tilt = i / 3 * Math.PI + 0.3, ry = R * 0.32 * K, rx = R * K, sp = p.t * (9 + i * 2) * (i % 2 ? -1 : 1);
+        glowLine(() => { g.beginPath(); g.ellipse(cx, cy, rx, ry, tilt, 0, TAU); }, P.lineW * 0.5, 0.35 * fade);
+        glowLine(() => { g.beginPath(); g.ellipse(cx, cy, rx, ry, tilt, sp, sp + 2.2); }, P.lineW * 1.6, fade);
+        const hx = cx + Math.cos(sp + 2.2) * rx * Math.cos(tilt) - Math.sin(sp + 2.2) * ry * Math.sin(tilt), hy = cy + Math.cos(sp + 2.2) * rx * Math.sin(tilt) + Math.sin(sp + 2.2) * ry * Math.cos(tilt);
+        g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(hx, hy, 0, hx, hy, 16 * K); rg.addColorStop(0, col(95, fade)); rg.addColorStop(1, col(70, 0)); g.fillStyle = rg; g.fillRect(hx - 16 * K, hy - 16 * K, 32 * K, 32 * K); g.globalCompositeOperation = 'source-over'; }
+      glowLine(ell(hero.x, hero.y, MR() * grow), P.lineW, 0.6 * fade); }
     else if (p.k === 'spark') { const a = 1 - u, dx = p.vx / 400 * p.L, dy = p.vy / 400 * p.L; glowLine(() => { g.beginPath(); g.moveTo(SX(p.x), SY(p.y)); g.lineTo(SX(p.x - dx), SY(p.y - dy)); }, P.lineW * 0.7, a); }
     else if (p.k === 'cross') { const a = 1 - u, s = 30 + 50 * u; glowLine(() => { g.beginPath(); for (let i = 0; i < 4; i++) { const an = p.a + i * Math.PI / 4 + (i % 2) * 0.0; const r = i % 2 ? s * 0.5 : s; g.moveTo(SX(p.x - Math.cos(an) * r), SY(p.y - Math.sin(an) * r)); g.lineTo(SX(p.x + Math.cos(an) * r), SY(p.y + Math.sin(an) * r)); } }, P.lineW, a);
       g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(SX(p.x), SY(p.y), 0, SX(p.x), SY(p.y), 40 * K); rg.addColorStop(0, col(90, 0.6 * a)); rg.addColorStop(1, col(60, 0)); g.fillStyle = rg; g.fillRect(SX(p.x) - 40 * K, SY(p.y) - 40 * K, 80 * K, 80 * K); g.globalCompositeOperation = 'source-over'; } }
@@ -146,13 +169,13 @@ function frame(now) { const dt0 = Math.min(0.05, (now - last) / 1000); last = no
   if (E.grey > 0 && P.grey > 0) { g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,128,128,' + E.grey * P.grey + ')'; g.fillRect(-20, -20, W + 40, H + 40); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(15,12,20,' + 0.35 * E.grey * P.grey + ')'; g.fillRect(-20, -20, W + 40, H + 40); }
   if (E.tint > 0 && P.tint > 0) { g.fillStyle = 'hsla(' + (P.hue + 15) + ',85%,22%,' + 0.45 * E.tint * P.tint + ')'; g.fillRect(-20, -20, W + 40, H + 40);
     const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6); vg.addColorStop(0, col(30, 0)); vg.addColorStop(1, col(25, 0.85 * E.tint * P.vig)); g.fillStyle = vg; g.fillRect(-20, -20, W + 40, H + 40); }
-  if (sk) { circle(E.circ, sk.t); if (sk.t < sk.rel + 0.3) locks(sk.t, sk.t < sk.rel ? 1 : Math.max(0, 1 - (sk.t - sk.rel) / 0.3)); }
+  if (sk && sk.id === 'seek') { circle(E.circ, sk.t); if (sk.t < sk.rel + 0.3) locks(sk.t, sk.t < sk.rel ? 1 : Math.max(0, 1 - (sk.t - sk.rel) / 0.3)); }
   drawParts(); drawNums();
   const fl = parts.find(p => p.k === 'flash'); if (fl) { g.fillStyle = col(95, 0.35 * (1 - fl.t / fl.T)); g.fillRect(-20, -20, W + 40, H + 40); }
   requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 // ---------- controls + editor ----------
-document.getElementById('go').onclick = cast; cv.onclick = cast;
+document.getElementById('go').onclick = cast; const pk = document.getElementById('pick'); pk.onclick = () => { if (sk) return; cur = cur === 'seek' ? 'mana' : 'seek'; pk.textContent = 'สกิล: ' + SKN[cur]; }; cv.onclick = cast;
 const sb = document.getElementById('slow'); sb.onclick = () => { slow = slow === 1 ? 0.25 : 1; sb.textContent = 'ช้า: ' + (slow === 1 ? 'ปิด' : '¼'); };
 const pn = document.getElementById('pn'); document.getElementById('ed').onclick = () => pn.classList.toggle('on');
 function buildPanel() { pn.innerHTML = '<h4>ปรับค่าสกิล (บันทึกในเครื่องนี้)</h4>' + SL.map(s => '<label class="s"><b>' + s[0] + '</b><i id="v_' + s[1] + '">' + P[s[1]] + '</i><input type="range" min="' + s[2] + '" max="' + s[3] + '" step="' + s[4] + '" value="' + P[s[1]] + '" data-k="' + s[1] + '"></label>').join('') +
@@ -161,5 +184,5 @@ function buildPanel() { pn.innerHTML = '<h4>ปรับค่าสกิล (�
   document.getElementById('rs').onclick = () => { P = Object.assign({}, DEF); localStorage.removeItem('lab_fx_v2'); buildPanel(); };
   document.getElementById('cp').onclick = () => { const s = JSON.stringify(P); navigator.clipboard && navigator.clipboard.writeText(s); alert(s); }; }
 buildPanel();
-if (/[?&]auto/.test(location.search)) setTimeout(cast, 600);
+const qs = new URLSearchParams(location.search); if (qs.get('sk')) { cur = qs.get('sk'); pk.textContent = 'สกิล: ' + SKN[cur]; } if (qs.has('auto')) setTimeout(cast, 600);
 </script></body></html>
