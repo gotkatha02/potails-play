@@ -88,7 +88,7 @@
 <script src="wolfspr/data.js"></script>
 <script src="wolfspr/swords.js"></script>
 <script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=71"></script>
+<script src="classfx.js?v=70"></script>
 <script src="maps5/index.js"></script>
 <script>
 {
@@ -123,7 +123,7 @@
     flies = flowersAt.length ? Array.from({ length: 8 }, (_, i) => { const p = flowersAt[(i * 37) % flowersAt.length]; return { x: p.x, y: p.y, z: 30, tx: p.x, ty: p.y, c: BCOL[i % 4], ph: Math.random() * 6.3, wait: 0 }; }) : [];
     doors = L.doors || []; petals.length = 0; spawnMons(key);
     moodSel = L.mood || 'day'; document.getElementById('bMood').textContent = 'เวลา: ' + MOODN[moodSel];
-    document.getElementById('title').textContent = L.name + (MLV[key] ? ' · Lv ' + MLV[key] : '') + ' (รุ่น 5)'; CFX.ppMap(key); shots.length = 0; drops.length = 0; hud();
+    document.getElementById('title').textContent = L.name + (MLV[key] ? ' · Lv ' + MLV[key] : '') + ' (รุ่น 5)'; shots.length = 0; drops.length = 0; hud();
     for (const b of document.querySelectorAll('#list button')) b.classList.toggle('cur', b.dataset.k === key);
     try { history.replaceState(null, '', '?map=' + key); } catch (e) {}
   }
@@ -178,7 +178,6 @@
   for (const id of ['bChar', 'bSkill', 'bBag', 'bMaps']) menuEl.appendChild(document.getElementById(id));
   { const t = document.createElement('small'); t.textContent = 'ทดสอบภาพ'; menuEl.appendChild(t); }
   for (const id of ['bMood', 'bLayer', 'bLight']) menuEl.appendChild(document.getElementById(id));
-  { const b = document.createElement('button'), box = document.createElement('div'); b.className = 'btn'; b.textContent = 'ปรับแสงสี'; menuEl.appendChild(b); box.style.cssText = 'display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:60;max-width:420px;margin:auto'; document.body.appendChild(box); CFX.panel(box); const x = document.createElement('button'); x.textContent = 'ปิด'; x.className = 'btn'; x.style.cssText = 'position:absolute;right:8px;top:6px;padding:2px 10px'; box.appendChild(x); x.onclick = () => { box.style.display = 'none'; }; b.onclick = () => { box.style.display = 'block'; menuEl.classList.remove('on'); }; box.addEventListener('pointerdown', e => e.stopPropagation()); }
   document.getElementById('bMenu').onclick = () => menuEl.classList.toggle('on');
   for (const id of ['bChar', 'bSkill', 'bBag']) document.getElementById(id).addEventListener('click', () => menuEl.classList.remove('on'));
   menuEl.addEventListener('pointerdown', e => e.stopPropagation());
@@ -999,7 +998,7 @@
     .then(() => {
       useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1]; skUi();
       document.getElementById('load').remove(); resize();
-      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; if (CFX.hs > 0 && hsRest <= 0) { CFX.hs = Math.min(CFX.hs, 0.07) - dt; if (CFX.hs <= 0) hsRest = 0.45; } else { if (hsRest > 0) { hsRest -= dt; CFX.hs = 0; } update(dt); } /* hit-stop: short, at most one per 0.45 s, so skills that hit many times do not stutter */ draw(dt); CFX.post(g, cv, dt); requestAnimationFrame(tick); };
+      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; if (CFX.hs > 0 && hsRest <= 0) { CFX.hs = Math.min(CFX.hs, 0.07) - dt; if (CFX.hs <= 0) hsRest = 0.45; } else { if (hsRest > 0) { hsRest -= dt; CFX.hs = 0; } update(dt); } /* hit-stop: short, at most one per 0.45 s, so skills that hit many times do not stutter */ draw(dt); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }).catch(e => { document.getElementById('load').textContent = 'โหลดไม่ได้: ' + e; });
 }
