@@ -20,7 +20,7 @@
 <div class="row sk" id="sk"></div>
 <div class="row" id="opt"></div>
 <script src="wolfspr/data.js"></script><script src="wolfspr/swords.js"></script><script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=17"></script>
+<script src="classfx.js?v=18"></script>
 <script>
 (() => {
   const cv = document.getElementById('cv'), g = cv.getContext('2d'), HP = 82, VW = 720, VH = 400;
@@ -29,7 +29,9 @@
   const hero = { x: 250, y: 290, f: 1, anim: 'idle', t: 0 }, dum = [{ x: 380, y: 290, hit: 0 }, { x: 150, y: 250, hit: 0 }, { x: 330, y: 345, hit: 0 }], waves = [];
   const st = { flow: 0, wind: 0, windN: 0, combo: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0 };
   const fx = (id, o) => CFX.play(id, Object.assign({ x: hero.x, y: hero.y, f: hero.f }, o));
-  const hitD = (test, ho) => { let n = 0; for (const d of dum) { const dx = (d.x - hero.x) * hero.f, dy = d.y - hero.y; if (!test(dx, dy)) continue; d.hit = 0.2; CFX.hit(d.x, d.y, 34, Object.assign({ f: hero.f }, ho)); n++; } return n; };
+  const RUNES = [['ไม่มี', null], ['แปลงไฟ', { el: 'fire' }], ['แปลงน้ำแข็ง', { el: 'ice' }], ['แปลงสายฟ้า', { el: 'bolt' }], ['เลือดไหล', { add: 'bleed' }], ['พิษ', { add: 'poison' }]]; let runeI = 0;
+  const runeSt = d => { const r = RUNES[runeI][1]; if (!r) return; if (r.add === 'poison') d.poison = Math.min(5, (d.poison || 0) + 1); if (T - (d.stAt || -9) < 2.8) return; d.stAt = T; if (r.el) { d.el = r.el; CFX.mark(d, 'el', 3); } else if (r.add === 'poison') CFX.mark(d, 'poison', 3); else CFX.mark(d, 'bleed', 3); };
+  const hitD = (test, ho) => { let n = 0; for (const d of dum) { const dx = (d.x - hero.x) * hero.f, dy = d.y - hero.y; if (!test(dx, dy)) continue; d.hit = 0.2; CFX.hit(d.x, d.y, 34, Object.assign({ f: hero.f }, ho)); runeSt(d); n++; } return n; };
   const front = r => (dx, dy) => dx > -25 && dx < r && Math.abs(dy) < 75, addC = n => { if (n > 0) st.combo = Math.min(cmax, st.combo + n); };
   const mkWave = size => { const w = { x: hero.x + hero.f * 40, y: hero.y, f: hero.f, d: 0, size, hit: new Set() }; waves.push(w); CFX.proj(w); };
   // the same timelines as the game (index.html block "class skills"); keep both in step
@@ -179,7 +181,7 @@
   const isFar = () => { const c = CL.find(c => c[1] === SK); return c && c[2]; };
   function place() { const fr = isFar(), P0 = fr ? [[440, 290], [545, 250], [490, 345]] : [[380, 290], [150, 250], [330, 345]]; dum.forEach((d, i) => { d.x = face > 0 ? P0[i][0] : 720 - P0[i][0]; d.y = P0[i][1]; d.ox = d.vx = 0; }); hero.x = home(); hero.y = 290; hero.f = face; ally.x = face > 0 ? 300 : 420; ally.y = 340; } let later = [], laterT = 0, quick = 0; let SK = SW, bloodT = 0, hits = [], hitFx = '', hitClock = 0, hold = 0;
   let shake = 0, basicN = 0, basicT = 0, lose = 0, critDemo = 0;
-  function play(S) { later = []; laterT = 0; quick = 0; chiDemo = 0; twinAt = -1; fistDemo = 0; st.cloak = st.venom = st.ready = st.chi = st.chiflow = st.plates = st.fist = st.calm = st.split = st.swift = st.hawk = st.charged = st.frost = st.pact = st.souls = st.song = st.gears = st.merged = st.petals = st.sheath = 0; cmax = 10; mv.t = 0; for (const m of machs) { m.volatile = 0; m.gone = 1; } machs = []; for (const d of dum) d.el = null; hopT = 0; prey = 0; hawkDemo = 0; swiftStay = 0; for (const d of dum) if (d.y0) { d.y = d.y0; d.y0 = 0; } hero.x = home(); hero.y = 290; hero.f = face; hits = []; hitClock = 0; hold = 0; cur = S; sk = null; waves.forEach(w => { w.gone = 1; w.silent = 1; }); waves.length = 0; if (S.pre) S.pre(); if (S.seq) sk = { S, t: 0 }; document.getElementById('desc').innerHTML = '<b>' + S.n + '</b> · ' + S.t + '<br>' + S.d; for (const b of document.querySelectorAll('#sk button')) b.classList.toggle('on', b.dataset.id === S.id); }
+  function play(S) { later = []; laterT = 0; quick = 0; chiDemo = 0; twinAt = -1; fistDemo = 0; st.cloak = st.venom = st.ready = st.chi = st.chiflow = st.plates = st.fist = st.calm = st.split = st.swift = st.hawk = st.charged = st.frost = st.pact = st.souls = st.song = st.gears = st.merged = st.petals = st.sheath = 0; cmax = 10; mv.t = 0; for (const m of machs) { m.volatile = 0; m.gone = 1; } machs = []; for (const d of dum) { d.el = null; d.stAt = -9; if (RUNES[runeI][1]) d.poison = 0; } hopT = 0; prey = 0; hawkDemo = 0; swiftStay = 0; for (const d of dum) if (d.y0) { d.y = d.y0; d.y0 = 0; } hero.x = home(); hero.y = 290; hero.f = face; hits = []; hitClock = 0; hold = 0; cur = S; sk = null; waves.forEach(w => { w.gone = 1; w.silent = 1; }); waves.length = 0; if (S.pre) S.pre(); if (S.seq) sk = { S, t: 0 }; document.getElementById('desc').innerHTML = '<b>' + S.n + '</b> · ' + S.t + '<br>' + S.d; for (const b of document.querySelectorAll('#sk button')) b.classList.toggle('on', b.dataset.id === S.id); }
   function basic() { hero.anim = 'attack' + (1 + basicK % 3); hero.t = 0; basicA = { t: 0, k: basicK % 3 }; basicK++; }
   let basicA = null, basicK = 0;
   function step(dt) {
@@ -192,7 +194,7 @@
     if (hits.length) { hitClock += dt; if (hitClock >= hits[0]) { hits.shift(); const d = dum[0]; d.hit = 0.12; if (hitFx === 'guard') fx('guard'); else if (hitFx === 'lead') fx('lead'); else if (hitFx === 'deflect') fx('deflect', { f: d.x > hero.x ? 1 : -1 }); else if (hitFx === 'thorn') { fx('guard'); fx('thornHit', { tx: d.x, ty: d.y }); } } }
     st.rage = Math.max(0, st.rage - dt); if (bloodT > 0) { bloodT -= dt; st.blood = bloodT > 0 ? Math.min(1, (4 - bloodT) / 2.6) : 0; }
     if (shake > 0) { shake -= dt; cv.style.transform = shake > 0 ? 'translate(' + (Math.random() * 8 - 4).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)' : ''; }
-    for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.d += 720 * dt; for (const d of dum) if (!w.hit.has(d) && Math.abs(d.x - w.x) < 48 * w.size && Math.abs(d.y - w.y) < 62 * w.size) { w.hit.add(d); d.hit = 0.2; CFX.hit(d.x, d.y, 34, { pal: CFX.PAL.wind, light: 1, ang: 1.45 }); addC(1); } if (w.d > 307) { w.gone = 1; waves.splice(i, 1); } }
+    for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.d += 720 * dt; for (const d of dum) if (!w.hit.has(d) && Math.abs(d.x - w.x) < 48 * w.size && Math.abs(d.y - w.y) < 62 * w.size) { w.hit.add(d); d.hit = 0.2; CFX.hit(d.x, d.y, 34, { pal: CFX.PAL.wind, light: 1, ang: 1.45 }); runeSt(d); addC(1); } if (w.d > 307) { w.gone = 1; waves.splice(i, 1); } }
     if (sk) { const t0 = sk.t; sk.t += dt; const S = sk.S; for (const e of S.ev) if (t0 < e[0] && sk.t >= e[0]) e[1](); hero.anim = S.seq.filter(q => q[0] <= sk.t).pop()[1]; hero.t += dt * S.sp; if (S.spin) hero.f = Math.floor(sk.t / 0.07) % 2 ? -face : face; if (sk.t >= S.dur) { if (!S.end) hero.f = face; sk = null; hero.anim = 'idle'; idleT = 0; if (S.end) { laterT = 0; S.end(); } } }
     else if (basicA) { const a = hero.anim, hitT = (meta.hits[a] || meta.durations[a] * 0.4) / 1.6, dur = meta.durations[a] / 1.6, t0 = basicA.t; basicA.t += dt * (st.flow > 0 ? 1.2 : 1); hero.t = basicA.t * 1.6;
       if (t0 < hitT && basicA.t >= hitT) { if (basicA.k === 9) { basicA.t = Math.max(basicA.t, hitT + 0.001); return CFX.step(dt); }
@@ -232,10 +234,11 @@
   mk(() => 'หันไปทาง: ' + (face > 0 ? 'ขวา' : 'ซ้าย'), () => { face = -face; place(); });
   mk(() => 'พื้น: ' + GR[ground][0], () => { ground = (ground + 1) % GR.length; });
   mk(() => 'เล่นวน: ' + (loop ? 'เปิด' : 'ปิด'), () => { loop = !loop; });
+  mk(() => 'รูนเสริม: ' + RUNES[runeI][0], () => { runeI = (runeI + 1) % RUNES.length; CFX.setRune(RUNES[runeI][1]); for (const d of dum) { d.el = null; d.poison = 0; d.stAt = -9; } if (cur) play(cur); });
   mk(() => 'ฟันผ่าแบบมีคอมโบ 10', () => { setClass(0); st.combo = 10; comboDemo = 1; basicN = 0; play(SK[2]); });
   let last = performance.now(), auto = !/[?&]manual/.test(location.search);
   const frame = dt => { if (CFX.hs > 0) CFX.hs -= dt; else step(dt); draw(); };
-  window.__fx = { play: id => { const i = CL.findIndex(c => c[1].some(S => S.id === id)); if (CL[i][1] !== SK) setClass(i); play(SK.find(S => S.id === id)); }, frame, st, combo: n => { st.combo = n; }, set: o => { if (o.ground != null) ground = o.ground; if (o.loop != null) loop = o.loop; } };
+  window.__fx = { play: id => { const i = CL.findIndex(c => c[1].some(S => S.id === id)); if (CL[i][1] !== SK) setClass(i); play(SK.find(S => S.id === id)); }, frame, st, combo: n => { st.combo = n; }, set: o => { if (o.rune != null) { runeI = o.rune; CFX.setRune(RUNES[runeI][1]); } if (o.ground != null) ground = o.ground; if (o.loop != null) loop = o.loop; } };
   window.loadWolfHero('wolfspr/').then(h => { rig = h.rig; meta = h.meta; setClass(0); const tick = now => { const dt = Math.min(0.05, (now - last) / 1000) * speed; last = now; if (auto) frame(dt); requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
 })();
 </script></body></html>

@@ -37,7 +37,18 @@
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
   const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
-  const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); parts.push(o); return o; };
+  // A support rune can ride on any skill: { el: 'fire' | 'ice' | 'bolt' } recolours the skill's steel and wind into that element,
+  // { add: 'fire' | 'ice' | 'bolt' | 'poison' | 'bleed' } only leaves bits of it along cuts, shots and hits. Pass it as o.rune to
+  // CFX.play / CFX.hit / CFX.proj, or set it for everything with CFX.setRune(r). Each part remembers the rune it was born under.
+  const BASE = { steel: PAL.steel, wind: PAL.wind }, TINT = { fire: [PAL.fire, PAL.ember], ice: [PAL.ice, { ink: '#6ac0f0', mid: '#c8ecff', lite: '#f2fbff', hi: '#ffffff', glow: '#7ad0ff' }], bolt: [PAL.bolt, { ink: '#8a5cff', mid: '#c8b0ff', lite: '#efe6ff', hi: '#ffffff', glow: '#a080ff' }] };
+  let RN = null; const useR = r => { RN = r || C.rune || null; const t = RN && RN.el && TINT[RN.el]; PAL.steel = t ? t[0] : BASE.steel; PAL.wind = t ? t[1] : BASE.wind; };
+  const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); o.rn = RN; parts.push(o); return o; };
+  function runeBits(x, y, z, n, sp, t0) { const k = RN && (RN.add || RN.el); if (!k) return; for (let i = 0; i < n; i++) { const X0 = x + rnd(-sp, sp), Z0 = Math.max(2, z + rnd(-sp, sp) * 0.6), o = { t: -(t0 || 0) - i * 0.015 };
+    if (k === 'fire') bit('flame', X0, y, Z0, rnd(-20, 20), 0, rnd(40, 110), rnd(0.3, 0.5), Object.assign(o, { pal: PAL.fire, sz: rnd(5, 9) }));
+    else if (k === 'ice') bit('shard', X0, y, Z0, rnd(-40, 40), 0, rnd(20, 90), 0.45, Object.assign(o, { pal: PAL.ice, sz: rnd(3, 6), g: 500 }));
+    else if (k === 'bolt') bit('spark', X0, y, Z0, rnd(-200, 200), 0, rnd(-200, 200), 0.14, Object.assign(o, { pal: PAL.bolt, sz: 5 }));
+    else if (k === 'poison') bit('bubble', X0, y, Z0, rnd(-20, 20), 0, rnd(20, 70), 0.5, Object.assign(o, { pal: PAL.venom, sz: rnd(3, 5) }));
+    else bit('bubble', X0, y, Z0, rnd(-70, 70), 0, rnd(40, 150), 0.5, Object.assign(o, { pal: PAL.crimson, sz: rnd(2.5, 4), g: 700 })); } }
 
   // ---------- shapes ----------
   // crescent between angles A..B at radius r, w thick: pointed tail at A, thick head at B (sym = both ends pointed)
@@ -83,6 +94,7 @@
   // ---------- parts ----------
   function slash(o) {   // a blade smear: the head sweeps A -> B fast, then the tail eats it up (born part-way open: effects start on the hit frame)
     o.t0 = o.t0 == null ? (o.T || 0.26) * 0.22 : o.t0;
+    if (RN) { const r = o.r || 120, a0 = o.a0 == null ? -2.2 : o.a0, a1 = o.a1 == null ? 0.8 : o.a1, sq = o.sq == null ? 0.85 : o.sq, z = o.z == null ? C.HP * 0.5 : o.z, flat = sq < 0.6, n = Math.min(10, 3 + Math.round(Math.abs(a1 - a0) * 1.2)); for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * (i + 0.5) / n, cx = o.x + (o.f || 1) * Math.cos(a) * r; if (flat) { runeBits(cx, o.y + Math.sin(a) * r * sq, z, 1, 6, (o.delay || 0) + i * 0.02); } else runeBits(cx, o.y, z - Math.sin(a) * r * sq, 1, 6, (o.delay || 0) + i * 0.02); } }
     return add(Object.assign({ T: 0.26, r: 120, w: 40, a0: -2.2, a1: 0.8, tilt: 0, sq: 0.85, z: C.HP * 0.5, pal: PAL.steel, L: 1, f: 1,
       d(p, layer) { const lead = ease(p / 0.42), tail = ease((p - 0.26) / 0.74); if (lead - tail < 0.03) return; const A = this.a0 + (this.a1 - this.a0) * tail, B = this.a0 + (this.a1 - this.a0) * lead;
         if (!layer || this.L === 1) light(this.x + this.f * this.r * (this.L === 2 ? 0 : 0.45), this.y, 0, this.r * 0.9, this.pal.glow, 0.2 * (1 - p), 0.5);
@@ -149,6 +161,7 @@
         G.translate(SX(ref.x + (ref.ox || 0)), SY(ref.y) - (h + 16 + Math.sin(TT * 4) * 2) * S); G.scale(S, S); if (kind === 'weak') { G.beginPath(); G.moveTo(-6, -8); G.lineTo(6, -8); G.lineTo(6, 0); G.lineTo(11, 0); G.lineTo(0, 10); G.lineTo(-11, 0); G.lineTo(-6, 0); G.closePath(); soft(P, 6); inkFill(P.ink, P.lite, 2.5); } else { G.rotate(-TT * 2); G.beginPath(); for (let i = 0; i <= 14; i++) { const a = i * 0.55, r = 1.5 + i * 0.7; G.lineTo(Math.cos(a) * r, Math.sin(a) * r); } G.lineCap = 'round'; G.lineWidth = 5; G.strokeStyle = P.ink; G.stroke(); G.lineWidth = 2.2; soft(P, 6); G.strokeStyle = P.lite; G.stroke(); } }
       else if (kind === 'brand') { const P = PAL.holy; if (!layer) { light(ref.x, ref.y, 0, 36, P.glow, 0.2, 0.5); return; } const drop = Math.max(0, 1 - p * T / 0.15); G.translate(SX(ref.x + (ref.ox || 0)), SY(ref.y) - (h + 20 + drop * 70) * S); G.scale(S, S); const b = 1 + 0.5 * Math.max(0, 1 - Math.abs(p * T - 0.15) / 0.1) + 0.06 * Math.sin(TT * 5); G.scale(b, b); G.beginPath(); G.moveTo(0, -13); G.lineTo(11, 0); G.lineTo(0, 13); G.lineTo(-11, 0); G.closePath(); soft(P, 10); inkFill(P.ink, P.lite, 3); G.shadowBlur = 0; G.beginPath(); G.moveTo(-5, -3); G.lineTo(0, 3); G.lineTo(5, -3); G.lineWidth = 2.5; G.lineCap = 'round'; G.strokeStyle = P.ink; G.stroke(); }
       else if (kind === 'ward') { const P = PAL.holy, al = G.globalAlpha; if (!layer) return; G.translate(SX(ref.x + (ref.ox || 0)), SY(ref.y) - h * 0.5 * S); G.scale(S, S); G.globalAlpha = al * 0.18; G.beginPath(); G.ellipse(0, 0, 30, h * 0.62, 0, 0, TAU); G.fillStyle = P.mid; G.fill(); G.globalAlpha = al * (0.8 + 0.2 * Math.sin(TT * 5)); G.lineWidth = 2.5; soft(P, 10); G.strokeStyle = P.lite; G.stroke(); G.beginPath(); G.ellipse(0, 0, 30, h * 0.62, 0, -2.4 + TT * 2, -1.4 + TT * 2); G.lineWidth = 4; G.strokeStyle = '#fff'; G.stroke(); }
+      else if (kind === 'bleed') { if (!layer) return; const P = PAL.crimson; for (let i = 0; i < 3; i++) { const q = (TT * 1.3 + i / 3) % 1; G.save(); G.translate(SX(ref.x + (ref.ox || 0)) + (i - 1) * 9 * S, SY(ref.y) - (44 - q * q * 40) * S); G.scale(S, S); G.globalAlpha *= q > 0.85 ? (1 - q) / 0.15 : 1; G.beginPath(); G.moveTo(0, -6); G.quadraticCurveTo(4.5, 1, 0, 4); G.quadraticCurveTo(-4.5, 1, 0, -6); soft(P, 5); inkFill(P.ink, P.mid, 2); G.restore(); } }
       else if (kind === 'sunder') { if (!layer) return; const drop = Math.max(0, 1 - p * T / 0.12), gp = 3 + Math.sin(TT * 4) * 0.8; G.translate(SX(ref.x + (ref.ox || 0)), SY(ref.y) - (h + drop * 20) * S); G.scale(S, S); for (const s of [-1, 1]) { G.save(); G.translate(s * gp, s * 1.5); G.rotate(s * 0.12); G.beginPath(); G.moveTo(0, -11); G.lineTo(s * 9, -8); G.lineTo(s * 8, 3); G.lineTo(0, 11); G.lineTo(s * 2.5, 3); G.lineTo(s * -1.5, -3); G.closePath(); soft(PAL.steel, 6); inkFill('#5a6a7a', '#dfe7ea', 2.5); G.restore(); } G.shadowBlur = 0; G.beginPath(); G.moveTo(7, 14); G.lineTo(11, 20); G.lineTo(15, 14); G.lineWidth = 3; G.lineCap = 'round'; G.strokeStyle = PAL.rage.ink; G.stroke(); }
       else if (kind === 'fatal') { const P = PAL.crimson; if (!layer) { light(ref.x, ref.y, 36, 40, P.glow, 0.25 + 0.12 * Math.sin(TT * 8)); return; } const b = 1 + 0.12 * Math.sin(TT * 8); G.translate(SX(ref.x + (ref.ox || 0)), SY(ref.y) - 34 * S); G.scale(S * b, S * b); G.lineCap = 'round'; for (const pass of [0, 1]) { G.beginPath(); G.moveTo(-9, -9); G.lineTo(-2, -2); G.lineTo(-5, 1); G.lineTo(9, 9); G.moveTo(9, -9); G.lineTo(3, -3); G.moveTo(-3, 3); G.lineTo(-9, 9); G.lineWidth = pass ? 2 : 5; if (!pass) soft(P, 10); G.strokeStyle = pass ? '#fff' : P.ink; G.stroke(); } }
       else if (kind === 'taunt') { if (!layer) return; const b = 1 + 0.15 * Math.sin(TT * 12); G.translate(SX(ref.x + 14), SY(ref.y) - (h + 6) * S); G.scale(S * b, S * b); G.rotate(0.3); for (let i = 0; i < 4; i++) { G.rotate(Math.PI / 2); G.beginPath(); G.moveTo(3, 3); G.quadraticCurveTo(5, 9, 3, 12); G.lineTo(7, 12); G.quadraticCurveTo(9, 7, 12, 7); G.lineTo(12, 3); G.closePath(); inkFill(PAL.rage.ink, PAL.rage.lite, 3); } }
@@ -162,7 +175,10 @@
 
   // impact on a target: a cut along the blade's direction (o.ang, as seen facing right; o.f mirrors it), sparks flying off along the cut
   C.hit = function (x, y, z, o) {
-    o = o || {}; const f = o.f || 1, pal = o.crit ? o.cpal || PAL.gold : o.pal || PAL.steel, big = o.big ? 1.5 : 1, a0 = o.ang == null ? rnd(-0.9, 0.9) : o.ang, ang = f > 0 ? a0 : Math.PI - a0, len = (o.light ? 30 : 40) * big;
+    o = o || {}; const pv = RN; useR(o.rune); try { hit0(x, y, z, o); runeBits(x, y, z, o.big ? 7 : 4, 14); } finally { useR(pv); }
+  };
+  function hit0(x, y, z, o) {
+    const f = o.f || 1, pal = o.crit ? o.cpal || PAL.gold : o.pal || PAL.steel, big = o.big ? 1.5 : 1, a0 = o.ang == null ? rnd(-0.9, 0.9) : o.ang, ang = f > 0 ? a0 : Math.PI - a0, len = (o.light ? 30 : 40) * big;
     if (o.kind === 'blunt') { blunt(x, y, z, pal, big * (o.strong ? 1.3 : 1)); if (o.strong) blunt(x, y, z, PAL.gold, big * 0.8, { delay: 0.05 }); flash(x, y, z, 46 * big, pal, { t0: 0.02, a: 0.3 }); sparks(x, y, z, o.big ? 7 : 4, pal, 220 * big); if (o.big) { rocks(x, y, 4, 150, 10); dusts(x, y, 4, 34); } C.hs = Math.max(C.hs, o.big ? 0.12 : o.light ? 0 : 0.06); return; }
     cut(x, y, z, ang, len, pal, { w: 7 * big }); if (o.crit || o.big) cut(x, y, z, ang + (o.big ? 0.5 : 1.3) * f, len * 0.8, pal, { w: 6 * big, delay: 0.04 });
     flash(x, y, z, 44 * big, pal, { t0: 0.02, a: 0.4 });
@@ -171,13 +187,17 @@
     C.hs = Math.max(C.hs, o.big ? 0.11 : o.light ? 0 : 0.055);
   };
   C.proj = function (w, o) {
-    o = o || {}; const pal = o.pal || PAL.wind; let em = 0;
+    o = o || {}; const pv = RN; useR(o.rune); try { proj0(w, o); } finally { useR(pv); }
+  };
+  function proj0(w, o) {
+    const pal = o.pal || PAL.wind; let em = 0, em2 = 0;
     add({ T: 9, L: 2, d(p, layer) { if (w.gone) { this.t = 99; return; } const k = w.size || 1, wob = 1 + 0.07 * Math.sin(TT * 34);
         if (!layer) { light(w.x, w.y, 0, 70 * k, pal.glow, 0.3, 0.5); return; }
         G.translate(SX(w.x), SY(w.y) - C.HP * 0.48 * S); G.scale(w.f * S * k, S * k * wob);
         G.globalCompositeOperation = 'lighter'; for (let i = 5; i > 0; i--) { G.globalAlpha = 0.07 * (6 - i); cres(48 - i * 13, -1.15 + i * 0.04, 1.15 - i * 0.04, 15, 1); G.fillStyle = pal.mid; G.fill(); } G.globalCompositeOperation = 'source-over';
         G.globalAlpha = 1; cres3(48, -1.22, 1.22, 24, pal, 1); },
       u(dt) { if (w.gone) { if (!w.silent) { for (let i = 0; i < 5; i++) bit('streak', w.x, w.y, C.HP * 0.48 + rnd(-14, 14), w.f * rnd(120, 260), rnd(-60, 60), rnd(-40, 90), 0.22, { pal, sz: 5, bend: rnd(-3, 3) }); sparks(w.x, w.y, C.HP * 0.48, 4, pal, 160); } return; }
+        if (RN && (em2 += dt) > 0.06) { em2 = 0; runeBits(w.x, w.y, C.HP * 0.48, 1, 22); }
         if ((em += dt) > 0.035) { em = 0; const k = w.size || 1; bit('streak', w.x - w.f * 26 * k, w.y + rnd(-10, 10), C.HP * 0.48 + rnd(-26, 26) * k, -w.f * rnd(60, 160), 0, rnd(-20, 20), 0.2, { pal, sz: rnd(3, 5) * k, bend: rnd(-2, 2) }); if (Math.random() < 0.4) bit('dust', w.x - w.f * 10, w.y, 2, -w.f * 40, 0, 20, 0.3, { sz: 6 * k, L: 0 }); } } });
   };
 
@@ -715,13 +735,14 @@
     solo(o) { const P = PAL.gold; add({ T: 0.4, L: 1, d(p) { const w = 10 * (p < 0.15 ? p / 0.15 : 1 - (p - 0.15) / 0.85) + 0.5, H = 260; light(o.tx, o.ty, 60, 120, P.glow, 0.3 * (1 - p)); G.translate(SX(o.tx), SY(o.ty)); G.scale(S, S); G.globalAlpha = p > 0.5 ? (1 - p) / 0.5 : 1; G.beginPath(); G.moveTo(0, 10); G.quadraticCurveTo(-w, -H * 0.5, 0, -H); G.quadraticCurveTo(w, -H * 0.5, 0, 10); G.closePath(); soft(P, 16); G.fillStyle = P.lite; G.fill(); G.shadowBlur = 0; G.beginPath(); G.moveTo(0, 6); G.quadraticCurveTo(-w * 0.35, -H * 0.5, 0, -H + 10); G.quadraticCurveTo(w * 0.35, -H * 0.5, 0, 6); G.fillStyle = '#fff'; G.fill(); } });
       add({ x: o.tx, y: o.ty, z: 38, T: 0.3, L: 1, d(p) { at(this); const r = 70 * (1 - ease(p)) + 14; G.globalAlpha = Math.min(1, p * 4, (1 - p) * 3); G.beginPath(); G.arc(0, 0, r, 0, TAU); G.lineWidth = 3.5; soft(P, 10); G.strokeStyle = P.lite; G.stroke(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + p * 2; G.beginPath(); G.moveTo(Math.cos(a) * (r + 4), Math.sin(a) * (r + 4)); G.lineTo(Math.cos(a) * (r + 16), Math.sin(a) * (r + 16)); G.stroke(); } } }); for (let i = 0; i < 6; i++) bit('star', o.tx + rnd(-16, 16), o.ty, rnd(20, 90), 0, 0, rnd(60, 140), 0.45, { pal: P, sz: rnd(5, 8) }); }
   });
-  C.play = (id, o) => R[id] ? R[id](o) : undefined;
+  C.play = (id, o) => { if (!R[id]) return; const pv = RN; useR(o && o.rune); try { return R[id](o); } finally { useR(pv); } };
+  C.setRune = r => { C.rune = r || null; useR(null); };
   C.ids = Object.keys(R);
 
   // ---------- step and draw ----------
   C.step = function (dt) {
     TT += dt; const st = C.st;
-    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.u && p.t >= 0) p.u(dt); if (p.t >= p.T) parts.splice(i, 1); }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.u && p.t >= 0) { useR(p.rn); p.u(dt); } if (p.t >= p.T) parts.splice(i, 1); } useR(null);
     for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; if (b.t < 0) continue; if (b.t >= b.T) { bits.splice(i, 1); continue; }
       b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= b.g * dt; b.rot += b.vr * dt; if (b.drag) { const k = Math.exp(-b.drag * dt); b.vx *= k; b.vy *= k; }
       if (b.bounce && b.z < 0) { b.z = 0; b.vz *= -0.35; b.vx *= 0.6; b.vr *= 0.5; } }
@@ -748,7 +769,7 @@
   C.draw = function (g, X, Y, s, layer, HP) {
     G = g; SX = X; SY = Y; S = s; if (HP) C.HP = HP; const st = C.st;
     for (const b of bits) if (b.t >= 0 && b.L === layer) drawBit(b);
-    for (const p of parts) { if (p.t < 0 || (p.L !== 2 && p.L !== layer)) continue; g.save(); p.d(p.t / p.T, layer); g.restore(); }
+    for (const p of parts) { if (p.t < 0 || (p.L !== 2 && p.L !== layer)) continue; g.save(); useR(p.rn); p.d(p.t / p.T, layer); g.restore(); } useR(null);
     if (!layer && (st.rage || st.blood > 0.15)) light(st.x, st.y, C.HP * 0.5, C.HP * (0.75 + 0.08 * Math.sin(TT * (st.blood > 0.5 ? 9 : 5))), PAL.rage.glow, st.rage ? 0.26 : 0.26 * st.blood);
     if (!layer && (st.venom || st.ready)) light(st.x + st.f * 20, st.y, C.HP * 0.5, 30, st.ready ? PAL.crimson.glow : PAL.venom.glow, 0.3);
     for (let i = 0; i < (st.chi || 0); i++) { const a = TT * 2.6 + i * TAU / 5; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; orbAt(st.x + Math.cos(a) * 36, st.y, C.HP * 0.6 + Math.sin(a) * 12 + Math.sin(TT * 4 + i) * 2, st.chiflow ? 6 : 5, PAL.chi); }
