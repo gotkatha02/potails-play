@@ -35,7 +35,7 @@
     holy: { ink: '#ffc23a', mid: '#fff0b0', lite: '#fffbe6', hi: '#ffffff', glow: '#ffe070' },
     song: { ink: '#ff6aa8', mid: '#ffc0d8', lite: '#fff0f6', hi: '#ffffff', glow: '#ff80b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); parts.push(o); return o; };
 
@@ -664,6 +664,32 @@
     // ยืมพลัง: one spirit (o.ref) flies into him; the page sets CFX.st.merged while its power is his
     merge(o) { const r = o.ref; r.absorb = 1; glint(o.x, o.y, C.HP * 0.9, { pal: PAL.fae, r: 16, T: 0.25 }); add({ T: 3, L: 1, d() {}, u() { if (!r.alive) { this.t = 9; if (o.onEnd) o.onEnd(); } } }); }
   });
+  // ---------- blade dancer (class 2, from the swordsman): turning steel with wind inside it, petals of blade light ----------
+  Object.assign(R, {
+    // ระบำใบมีด: one of the three turns (o.i = 0..2), each the other way round and a little higher; the last is the widest
+    dance(o) { const i = o.i || 0, rev = i % 2, last = i === 2, r = last ? 165 : 138, z = C.HP * (0.3 + i * 0.12), A = rev ? TAU + 0.5 : -0.6, B = rev ? -0.6 : TAU + 0.5;
+      slash({ x: o.x, y: o.y, f: o.f, a0: A, a1: B, sq: 0.44, r, w: last ? 46 : 36, T: 0.3, L: 2, z, t0: 0.07 }); slash({ x: o.x, y: o.y, f: o.f, a0: A, a1: B, sq: 0.44, r: r * 0.66, w: 16, T: 0.3, L: 2, z, delay: 0.03, pal: PAL.wind });
+      flash(o.x, o.y, 0, r * 1.2, PAL.steel, { T: 0.3, a: 0.3, L: 0, sq: 0.5 }); for (let k = 0; k < 5; k++) { const a = rnd(0, TAU), d = rev ? -1 : 1; bit('streak', o.x + Math.cos(a) * r * 0.8, o.y + Math.sin(a) * r * 0.4, z + rnd(-6, 6), -Math.sin(a) * 260 * d, Math.cos(a) * 130 * d, 0, 0.16, { pal: PAL.wind, sz: 4 }); }
+      dusts(o.x, o.y, last ? 8 : 4, r * 0.8); if (last) ring(o.x, o.y, r, { delay: 0.06, T: 0.36 }); },
+    // ก้าวระบำ: he is gone and a line of wind is left where he passed (o.len long, from o.x toward o.f)
+    dashCut(o) { const len = o.len || 300, P = PAL.wind, z = C.HP * 0.5; flash(o.x + o.f * len, o.y, z, 60, P, { a: 0.45, delay: 0.05 });
+      add({ T: 0.34, L: 2, d(p, layer) { const al = p > 0.4 ? (1 - p) / 0.6 : 1, w = 15 * (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8) + 1.5; if (!layer) { light(o.x + o.f * len * 0.5, o.y, 0, len * 0.55, P.glow, 0.22 * al, 0.14); return; }
+          G.translate(SX(o.x), SY(o.y) - z * S); G.scale(o.f * S, S); G.globalAlpha = al; G.beginPath(); G.moveTo(-20, 0); G.quadraticCurveTo(len * 0.5, -w, len + 30, 0); G.quadraticCurveTo(len * 0.5, w, -20, 0); G.closePath(); soft(P, 14); G.fillStyle = P.mid; G.fill(); G.shadowBlur = 0; G.beginPath(); G.moveTo(0, 0); G.quadraticCurveTo(len * 0.5, -w * 0.35, len + 20, 0); G.quadraticCurveTo(len * 0.5, w * 0.35, 0, 0); G.fillStyle = '#fff'; G.fill(); } });
+      for (let i = 0; i < 9; i++) bit('streak', o.x + o.f * rnd(0, len), o.y + rnd(-10, 10), rnd(14, 60), -o.f * rnd(60, 160), 0, 0, 0.22, { pal: P, sz: 4, t: -i * 0.01 }); dusts(o.x, o.y, 3, 30); dusts(o.x + o.f * len, o.y, 4, 36); },
+    // ปิดฉากระบำ: every point of combo becomes a petal of blade light thrown out round him (o.combo, o.r = how far)
+    finale(o) { const c = o.combo || 0, r = o.r || 120 + c * 10, pal = c >= 10 ? PAL.gold : PAL.steel, n = 8 + c, z = C.HP * 0.36, ph = rnd(0, 1);
+      add({ T: 0.42, L: 2, d(p, layer) { const q = ease(p / 0.6), rad = 34 + (r - 34) * q, al = p > 0.6 ? (1 - p) / 0.4 : 1; G.translate(SX(o.x), SY(o.y) - z * S); G.scale(S, S * 0.5); G.globalAlpha = al;
+          for (let i = 0; i < n; i++) { const a = ph + i / n * TAU + q * 0.5; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; G.save(); G.rotate(a); G.translate(rad - 30, 0); const k = 0.7 + 0.5 * q; G.scale(k, k * 1.6); cres3(30, -0.95, 0.95, 13, i % 2 ? PAL.wind : pal, 1); G.restore(); } } });
+      flash(o.x, o.y, 20, r * 0.7, pal, { T: 0.2, a: 0.3 }); flash(o.x, o.y, 0, r * 1.2, pal, { T: 0.45, a: 0.22, L: 0, sq: 0.5 }); ring(o.x, o.y, r, { T: 0.4, delay: 0.08, pal, lw: 10 }); ring(o.x, o.y, r * 0.6, { T: 0.3, pal: PAL.wind, lw: 6 }); glint(o.x, o.y, C.HP * 0.6, { pal, r: 30, T: 0.24 }); dusts(o.x, o.y, 10, r * 0.9); for (let i = 0; i < c; i++) { const a = rnd(0, TAU); bit('star', o.x + Math.cos(a) * r * 0.5, o.y + Math.sin(a) * r * 0.25, rnd(10, 60), Math.cos(a) * 120, Math.sin(a) * 60, rnd(40, 120), 0.45, { pal, sz: rnd(5, 8) }); } C.hs = Math.max(C.hs, 0.12); },
+    // พายุกลีบดาบ: wind blades start to circle him (they stay while CFX.st.petals)
+    storm(o) { flash(o.x, o.y, C.HP * 0.5, C.HP * 1.2, PAL.wind, { T: 0.4, a: 0.45 }); for (let i = 0; i < 4; i++) slash({ x: o.x, y: o.y, f: o.f, a0: i * 1.6, a1: i * 1.6 + TAU * 0.9, sq: 0.42, r: 86 - i * 8, w: 18, T: 0.36, delay: i * 0.05, pal: i % 2 ? PAL.steel : PAL.wind, L: 2, z: C.HP * (0.3 + i * 0.14) }); ring(o.x, o.y, 90, { T: 0.3, pal: PAL.wind, lw: 5 }); },
+    // จังหวะฝูงชน: one swing caught several enemies: a gold line runs through them and the extra combo flies up (o.to = [{x, y}], o.n = extra points)
+    crowd(o) { const P = PAL.gold, to = o.to || []; add({ T: 0.3, L: 1, d(p) { G.globalCompositeOperation = 'lighter'; G.globalAlpha = 1 - p; G.lineWidth = (4 - 2 * p) * S; G.lineCap = 'round'; soft(P, 10); G.strokeStyle = P.lite; G.beginPath(); to.forEach((t, i) => { const X0 = SX(t.x), Y0 = SY(t.y) - 40 * S; if (!i) G.moveTo(X0, Y0); else { const q = to[i - 1]; G.quadraticCurveTo((SX(q.x) + X0) / 2, Math.min(SY(q.y), SY(t.y)) - 90 * S, X0, Y0); } }); G.stroke(); } });
+      for (const t of to) glint(t.x, t.y, 44, { pal: P, r: 12, T: 0.2 }); const st = C.st, txt = 'คอมโบ +' + (o.n || 1);
+      add({ x: st.x + 84, y: st.y, z: C.HP * 1.2, T: 0.8, L: 1, d(p) { this.z = C.HP * 1.2 + 24 * ease(p); at(this); const k = 1 + 0.4 * Math.max(0, 1 - p / 0.15); G.scale(k, k); G.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; G.font = '900 16px system-ui,"Noto Sans Thai",sans-serif'; G.textAlign = 'center'; G.lineJoin = 'round'; G.lineWidth = 5; G.strokeStyle = '#4a2a14'; G.strokeText(txt, 0, 0); G.fillStyle = P.lite; G.fillText(txt, 0, 0); } }); },
+    // ไม่หยุดเต้น: a blow lands while he turns and the wind of the turn throws most of it aside
+    deflect(o) { const P = PAL.wind; add({ x: o.x, y: o.y, z: C.HP * 0.5, T: 0.24, L: 1, d(p) { at(this); G.scale(o.f, 1); const k = 0.8 + 0.5 * ease(p); G.scale(k, k); G.globalAlpha = 1 - p; cres3(44, -1.15, 1.15, 13, P, 1); } }); for (let i = 0; i < 6; i++) bit('streak', o.x + o.f * 40, o.y, C.HP * 0.5 + rnd(-20, 20), o.f * rnd(-40, 120), 0, rnd(-200, 200), 0.18, { pal: P, sz: 4 }); sparks(o.x + o.f * 40, o.y, C.HP * 0.5, 4, PAL.steel, 170); }
+  });
   C.play = (id, o) => R[id] ? R[id](o) : undefined;
   C.ids = Object.keys(R);
 
@@ -689,6 +715,7 @@
       if (st.frost && Math.random() < 0.4) bit('shard', st.x + rnd(-26, 26), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, -rnd(10, 40), 0.5, { pal: PAL.ice, sz: 3, vr: 2 });
       if (st.pact) { bit('streak', st.x + rnd(-18, 18), st.y + rnd(-4, 4), rnd(8, C.HP * 0.9), rnd(-14, 14), 0, rnd(90, 170), 0.3, { pal: PAL.crimson, sz: 4, bend: rnd(-3, 3) }); if (Math.random() < 0.3) bit('bubble', st.x + st.f * rnd(10, 24), st.y, C.HP * 0.5, 0, 0, -30, 0.4, { pal: PAL.crimson, sz: 3, g: 300 }); }
       if (st.merged) bit('flame', st.x + rnd(-18, 18), st.y, rnd(C.HP * 0.2, C.HP), 0, 0, rnd(50, 100), 0.4, { pal: PAL.fae, sz: rnd(4, 7) });
+      if (st.petals) { const a = rnd(0, TAU); bit('streak', st.x + Math.cos(a) * 66, st.y + Math.sin(a) * 30, C.HP * 0.45 + rnd(-8, 8), -Math.sin(a) * 220, Math.cos(a) * 110, 0, 0.16, { pal: PAL.wind, sz: 3.5 }); }
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
@@ -711,6 +738,7 @@
     if (!layer && st.song) light(st.x, st.y, C.HP * 0.5, C.HP * 0.8, PAL.song.glow, 0.1 + 0.05 * st.song);
     for (let i = 0; i < (st.gears || 0); i++) { const a = -TT * 1.2 + i * TAU / st.gears; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 30 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 9) * s); g.scale(s * (0.4 + 0.6 * Math.abs(Math.sin(a))), s); g.globalAlpha = 0.9; star(3, 11, 11 * 0.87, 0.52); soft(PAL.brass, 8); inkFill(PAL.brass.ink, PAL.brass.lite, 2.5); g.shadowBlur = 0; g.beginPath(); g.arc(0, 0, 2.2, 0, TAU); g.fillStyle = PAL.brass.ink; g.fill(); g.restore(); }
     if (st.merged) { if (!layer) light(st.x, st.y, C.HP * 0.5, C.HP * 0.9, PAL.fae.glow, 0.3); else for (const q of [-1, 1]) { g.save(); g.translate(X(st.x) + q * 11 * s, Y(st.y) - (C.HP * 1.02 + Math.sin(TT * 4) * 2) * s); g.scale(s * q, s); g.globalAlpha = 0.85; g.beginPath(); g.moveTo(-5, 4); g.lineTo(3, -16); g.lineTo(7, 4); g.closePath(); soft(PAL.fae, 10); inkFill(PAL.fae.ink, PAL.fae.lite, 2.5); g.restore(); } }
+    if (st.petals) for (let i = 0; i < 4; i++) { const a = TT * 5 + i * TAU / 4; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * (0.38 + (i % 2) * 0.16) * s); g.scale(s, s * 0.45); g.rotate(a); g.translate(40, 0); g.globalAlpha = 0.9; cres3(30, -0.9, 0.9, 11, i % 2 ? PAL.steel : PAL.wind, 1); g.restore(); }
     if (st.thorn) for (let i = 0; i < 8; i++) { const a = TT * 1.6 + i * TAU / 8; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 34 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 12) * s); g.scale(s, s); g.rotate(Math.cos(a) * 0.9); const hh = 15 + 3 * Math.sin(TT * 7 + i); g.beginPath(); g.moveTo(-5, 6); g.lineTo(0, -hh); g.lineTo(5, 6); g.closePath(); soft(PAL.thorn, 8); inkFill(PAL.thorn.ink, PAL.thorn.lite, 2.5); g.restore(); }
     if (!layer && st.regen) light(st.x, st.y, C.HP * 0.5, C.HP * 0.7, PAL.heal.glow, 0.16 + 0.06 * Math.sin(TT * 4));
     if (st.wind) { const n = (st.windN % 3) + 1; for (let i = 0; i < n; i++) { const a = TT * 5.2 + i * TAU / 3; if ((Math.sin(a - 0.5) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 0.52 * s); g.scale(s, s * 0.4); cres3(40, a - 1.15, a, 11, PAL.wind); g.restore(); } }
