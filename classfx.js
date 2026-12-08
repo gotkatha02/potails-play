@@ -35,7 +35,7 @@
     holy: { ink: '#ffc23a', mid: '#fff0b0', lite: '#fffbe6', hi: '#ffffff', glow: '#ffe070' },
     song: { ink: '#ff6aa8', mid: '#ffc0d8', lite: '#fff0f6', hi: '#ffffff', glow: '#ff80b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0, quake: 0, bers: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0, quake: 0, bers: 0, mom: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   // A support rune can ride on any skill: { el: 'fire' | 'ice' | 'bolt' } leaves bits of that element along cuts, shots and hits (the skill keeps its own colours),
   // { add: 'fire' | 'ice' | 'bolt' | 'poison' | 'bleed' } only leaves bits of it along cuts, shots and hits. Pass it as o.rune to
@@ -809,6 +809,27 @@
     // ไม่ยอมล้ม: a blow lands while he is nearly dead and most of it just stops on him
     unyield(o) { const P = PAL.crimson; add({ x: o.x, y: o.y, z: C.HP * 0.5, T: 0.3, L: 1, d(p) { at(this); G.globalAlpha = 1 - p; G.beginPath(); G.ellipse(0, 0, 26 + 10 * ease(p), C.HP * 0.6 + 8 * ease(p), 0, 0, TAU); G.lineWidth = 5 * (1 - p) + 1.5; soft(P, 12); G.strokeStyle = P.mid; G.stroke(); } }); for (let i = 0; i < 3; i++) { const a = -0.9 + i * 0.9; cut(o.x + o.f * 16, o.y, C.HP * (0.75 - i * 0.16), o.f > 0 ? a : Math.PI - a, 15, PAL.gray, { w: 5, delay: i * 0.03 }); } sparks(o.x + o.f * 16, o.y, C.HP * 0.6, 6, P, 240); }
   });
+  // ---------- axe storm (class 2, from the heavy warrior): he is the storm; one long spin, steel and wind ----------
+  const axeShape = (P, k) => { G.beginPath(); G.rect(-3, -20, 6, 40); inkFill(P.ink, '#8a5a34', 2.5); G.beginPath(); G.moveTo(2, -20); G.quadraticCurveTo(26, -22, 22, 2); G.quadraticCurveTo(12, -6, 2, -4); G.closePath(); inkFill(P.ink, P.mid, 2.5); G.beginPath(); G.moveTo(-2, -20); G.quadraticCurveTo(-26, -22, -22, 2); G.quadraticCurveTo(-12, -6, -2, -4); G.closePath(); inkFill(P.ink, P.lite || P.mid, 2.5); };
+  Object.assign(R, {
+    // พายุหมุน: one turn of the long spin (the page calls it every quarter second). o.k 0..1 = how sharp the blade has become, o.gold = Unfailing Momentum is on
+    cycTick(o) { const k = o.k || 0, P = o.gold ? PAL.gold : k > 0.6 ? PAL.rage : PAL.steel, r = 150 + 22 * k;
+      slash({ x: o.x, y: o.y, f: o.f, a0: -0.6, a1: TAU + 0.4, sq: 0.44, r, w: 30 + 18 * k, T: 0.26, L: 2, z: C.HP * 0.42, pal: P, t0: 0.05 }); slash({ x: o.x, y: o.y, f: -o.f, a0: 0.4, a1: TAU + 1.2, sq: 0.4, r: r * 0.66, w: 14, T: 0.26, L: 0, z: C.HP * 0.25, pal: PAL.wind, delay: 0.04 });
+      for (let i = 0; i < 5; i++) { const a = rnd(0, TAU), d = rnd(190, 240); bit('streak', o.x + Math.cos(a) * d, o.y + Math.sin(a) * d * 0.45, rnd(6, 50), -Math.cos(a) * 420, -Math.sin(a) * 190, 0, 0.22, { pal: PAL.wind, sz: 3.5 }); } if (Math.random() < 0.5) dusts(o.x + rnd(-60, 60), o.y + rnd(-20, 20), 1, 30); },
+    // ขว้างขวาน: the axe goes out spinning, turns and comes back to the hand (o.T for the whole trip); onHit(0) on the way out, onHit(1) on the way back
+    axeThrow(o) { const T = o.T || 1, P = PAL.steel, x0 = o.x + o.f * 30, D = o.dist || 300, pos = p => { const a = p * TAU; return [x0 + o.f * D * (1 - Math.cos(a)) / 2, o.y + Math.sin(a) * 34]; };
+      add({ T, L: 1, d(p) { for (let j = 3; j >= 0; j--) { const q = Math.max(0, p - j * 0.025), c = pos(q); G.save(); G.translate(SX(c[0]), SY(c[1]) - C.HP * 0.5 * S); G.scale(S * 1.25, S * 1.25); G.rotate(q * 34 * o.f); G.globalAlpha = j ? 0.16 : 1; axeShape(P); G.restore(); } },
+        u() { const p = this.t / T, c = pos(Math.min(1, p)); if (Math.random() < 0.7) bit('streak', c[0], c[1], C.HP * 0.5 + rnd(-12, 12), rnd(-60, 60), 0, rnd(-60, 60), 0.16, { pal: PAL.wind, sz: 3.5 }); runeBits(c[0], c[1], C.HP * 0.5, 1, 40, 0); } });
+      for (const h of [0, 1]) add({ T: 0.01, delay: T * (h ? 0.72 : 0.28), L: 1, d() {}, u() { if (this.k) return; this.k = 1; if (o.onHit) o.onHit(h); } });
+      add({ T: 0.01, delay: T, L: 1, d() {}, u() { if (this.k) return; this.k = 1; glint(o.x + o.f * 16, o.y, C.HP * 0.6, { pal: P, T: 0.2, r: 26 }); sparks(o.x + o.f * 16, o.y, C.HP * 0.6, 4, P, 160); } }); },
+    // ฟาดปิดท้าย: the spin stops into one wide blow; o.pow 0..1 = how long he had been spinning
+    finisher(o) { const w = o.pow || 0, P = w > 0.5 ? PAL.rage : PAL.steel, R0 = 170 + 70 * w, hx = o.x + o.f * 60;
+      slash({ x: o.x, y: o.y, f: o.f, a0: -2.9, a1: 1.3, sq: 0.5, r: R0, w: 50 + 26 * w, T: 0.3, L: 2, z: C.HP * 0.42, pal: P, t0: 0.08 }); ring(o.x, o.y, R0 * 0.9, { T: 0.4, pal: P, lw: 9 + 4 * w }); ring(o.x, o.y, R0 * 1.2, { T: 0.5, delay: 0.05, pal: PAL.dust, lw: 6 }); crater(hx, o.y, 70 + 50 * w, P, 5); flash(o.x, o.y, 0, R0, P, { T: 0.45, a: 0.22, L: 0, sq: 0.5 }); dusts(o.x, o.y, 6 + 6 * w, R0 * 0.6); rocks(hx, o.y, 3 + 6 * w, 240, 30); C.hs = Math.max(C.hs, 0.08 + 0.06 * w); },
+    // แรงเหวี่ยงไม่ตก: gold wind winds up round him (CFX.st.mom while it lasts: gold streaks circle his feet)
+    momentum(o) { const P = PAL.gold; ring(o.x, o.y, 110, { T: 0.4, pal: P, lw: 7 }); flash(o.x, o.y, C.HP * 0.5, C.HP, P, { T: 0.4, a: 0.3 }); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU * 2; bit('streak', o.x + Math.cos(a) * 34, o.y + Math.sin(a) * 14, i * 5, -Math.sin(a) * 200, Math.cos(a) * 90, 160, 0.3, { pal: P, sz: 4 }); } },
+    // ใบมีดคม: the same enemy is cut again and again, one more mark each time (o.n)
+    keenHit(o) { const n = Math.min(6, o.n || 1), P = n > 3 ? PAL.rage : PAL.steel; for (let i = 0; i < n; i++) cut(o.x + (i - (n - 1) / 2) * 9, o.y, 30 + (i % 2) * 14, 0.9 + (i % 2 ? -0.5 : 0.3), 26 + n * 7, P, { w: 4 + n * 0.6, delay: i * 0.015 }); if (n > 3) sparks(o.x, o.y, 36, n, P, 200); }
+  });
   C.play = (id, o) => { if (!R[id]) return; const pv = RN; useR(o && o.rune); try { if (RN && RN.echo && !(o && o._echo)) add({ T: 0.02, delay: 0.15, L: 1, d() {}, u() { if (this.k) return; this.k = 1; ECH = 1; try { R[id](Object.assign({}, o, { _echo: 1, onHit: null, onEnd: null, onLand: null })); } finally { ECH = 0; } } }); return R[id](o); } finally { useR(pv); } };
   C.setRune = r => { C.rune = r || null; useR(null); };
   C.ids = Object.keys(R);
@@ -838,6 +859,7 @@
       if (st.petals) { const a = rnd(0, TAU); bit('streak', st.x + Math.cos(a) * 66, st.y + Math.sin(a) * 30, C.HP * 0.45 + rnd(-8, 8), -Math.sin(a) * 220, Math.cos(a) * 110, 0, 0.16, { pal: PAL.wind, sz: 3.5 }); }
       if (st.sheath && Math.random() < 0.7) { const a = rnd(0, TAU); bit('streak', st.x - st.f * 10 + Math.cos(a) * 60, st.y, C.HP * 0.42 + Math.sin(a) * 44, -Math.cos(a) * 200, 0, -Math.sin(a) * 150, 0.26, { sz: 3 }); }
       if (st.quake) bit('shard', st.x + rnd(-40, 40), st.y + rnd(-14, 14), 1, rnd(-20, 20), 0, rnd(90, 170), 0.4, { pal: PAL.dust, sz: rnd(3, 5), g: 900 });
+      if (st.mom && Math.random() < 0.35) { const a = rnd(0, TAU); bit('streak', st.x + Math.cos(a) * 28, st.y + Math.sin(a) * 11, rnd(4, 44), -Math.sin(a) * 170, Math.cos(a) * 75, 50, 0.22, { pal: PAL.gold, sz: 3.5 }); }
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
