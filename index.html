@@ -100,7 +100,7 @@
   const IMG = {}, load = (k, src) => IMG[k] ? Promise.resolve(IMG[k]) : new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[k] = i; res(i); }; i.onerror = () => rej(src); i.src = src; });
   const loadScript = src => new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = () => rej(src); document.head.appendChild(e); });
   let rigMeta = null, atkHeld = false, kills = 0; let W = 0, H = 0, dpr = 1, light = true, zoomK = 1, rig = null, layer = 0, moodSel = 'day';
-  const VIEW_H = 12;   // the one camera distance in hero heights (owner 2026-12-06: farther than 8, then 11, then a bit more)
+  const VIEW_H = +(new URLSearchParams(location.search).get('vh')) || 8.5;   // the one camera distance in hero heights (owner: 8, then 11, then 12; 2026-12-08 back to about 8.5 so skill effects read; ?vh=N tries another)
   const LIST = window.MAPS5_LIST || [{ key: 'schoolyard', name: 'ลานหน้าโรงเรียน' }], NAME = {}; for (const m of LIST) NAME[m.key] = m.name;
   let L = null, DEF = {}, HP = 82, M = null, mask = null, blockers = [], flats = [], bgs = [], stands = [], fgs = [], flowersAt = [], flies = [], doors = [], busy = false, doorCool = 0;
   const hero = { x: 0, y: 0, face: 1, anim: 'idle', t: 0, moving: false, atk: null, at: 0, combo: 0 };
@@ -484,7 +484,7 @@
   const JOB_MAX = 30, jobNeed = l => Math.round(xpNeed(l) * 0.5), pc = x => Math.round(x * 100) + '%', TY = { a: 'กดใช้', p: 'ติดตัว', b: 'บัฟ' };
   const slv = id => (rp.sk || {})[id] || 0, lvK = id => 1 + 0.08 * (Math.max(1, slv(id)) - 1), L1 = id => Math.max(1, slv(id));
   const FL = [{ n: 'เลือด', hp: 0.4, mp: 0, c: '#e8483a', k: 'z' }, { n: 'มานา', hp: 0, mp: 0.5, c: '#3a8ae8', k: 'x' }, { n: 'ผสม', hp: 0.2, mp: 0.25, c: '#b05ae0', k: 'c' }];
-  CFX.J.thick = 1.7; let dimA = 0;
+  CFX.J.thick = 1.3; let dimA = 0;
   const cdS = {}, hots = [], waves = []; let uiT = 0, skill = null, combo = 0, comboT = 0, flowT = 0, windT = 0, windN = 0, shk = 0;
   const comboPer = () => slv('heart') ? 0.009 + 0.001 * slv('heart') : 0, comboMul = () => 1 + combo * comboPer();
   const critC2 = () => critC() + 0.005 * slv('focus'), critX = () => 1.5 + (combo >= 10 ? 0.03 * slv('focus') : 0);
