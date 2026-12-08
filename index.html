@@ -88,7 +88,7 @@
 <script src="wolfspr/data.js"></script>
 <script src="wolfspr/swords.js"></script>
 <script src="wolfspr/hero.js"></script>
-<script src="classfx.js?v=68"></script>
+<script src="classfx.js?v=69"></script>
 <script src="maps5/index.js"></script>
 <script>
 {
@@ -484,6 +484,7 @@
   const JOB_MAX = 30, jobNeed = l => Math.round(xpNeed(l) * 0.5), pc = x => Math.round(x * 100) + '%', TY = { a: 'กดใช้', p: 'ติดตัว', b: 'บัฟ' };
   const slv = id => (rp.sk || {})[id] || 0, lvK = id => 1 + 0.08 * (Math.max(1, slv(id)) - 1), L1 = id => Math.max(1, slv(id));
   const FL = [{ n: 'เลือด', hp: 0.4, mp: 0, c: '#e8483a', k: 'z' }, { n: 'มานา', hp: 0, mp: 0.5, c: '#3a8ae8', k: 'x' }, { n: 'ผสม', hp: 0.2, mp: 0.25, c: '#b05ae0', k: 'c' }];
+  CFX.J.thick = 1.7; let dimA = 0;
   const cdS = {}, hots = [], waves = []; let uiT = 0, skill = null, combo = 0, comboT = 0, flowT = 0, windT = 0, windN = 0, shk = 0;
   const comboPer = () => slv('heart') ? 0.009 + 0.001 * slv('heart') : 0, comboMul = () => 1 + combo * comboPer();
   const critC2 = () => critC() + 0.005 * slv('focus'), critX = () => 1.5 + (combo >= 10 ? 0.03 * slv('focus') : 0);
@@ -706,6 +707,7 @@
     if (m.sg0 && m.sg < m.sg0) { const bw = 40 * dpr; g.fillStyle = 'rgba(40,20,10,.75)'; g.fillRect(x - bw / 2 - 1, by + 7 * s + 2, bw + 2, 4 * dpr); g.fillStyle = '#ffd34a'; g.fillRect(x - bw / 2, by + 7 * s + 3, bw * m.sg / m.sg0, 4 * dpr - 2); }
     if (m.down > 0) stars(x, by - 16 * dpr, s * 1.3);
     g.font = `800 ${Math.round(12 * dpr)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 3 * dpr; g.strokeStyle = '#2a140a';
+    if (m !== tgt && (m.hit > 0 || dimA > 0.1)) return;   // no name tags in the middle of skill effects
     const t = 'Lv ' + m.lv + ' ' + m.d.name; g.strokeText(t, x, by - 5 * dpr); g.fillStyle = m.lv > rp.lv + 4 ? '#ff7a6a' : '#fff3d8'; g.fillText(t, x, by - 5 * dpr);
   }
   function drawMon(m, X, Y, s) {
@@ -873,6 +875,7 @@
     }
     g.globalAlpha = 1;
     g.globalAlpha = 0.3; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
+    { const want = CFX.busy() > 2 ? 0.34 : 0; dimA += (want - dimA) * Math.min(1, (dt || 0.016) * (want ? 12 : 4)); if (dimA > 0.01) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = dimA; g.fillStyle = '#0c1026'; g.fillRect(0, 0, cv.width, cv.height); g.restore(); } }   // the ground goes dim while skill effects play, so their light reads on bright maps
     tgtGround(X, Y, s); CFX.draw(g, X, Y, s, 0, HP);
     // sorted draw
     lightsOn.length = 0;
