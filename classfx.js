@@ -21,8 +21,11 @@
     guard: { ink: '#5a9cf0', mid: '#a8ccff', lite: '#e4f0ff', hi: '#ffffff', glow: '#4a8cff' },
     thorn: { ink: '#b06aff', mid: '#d4b0ff', lite: '#f0e2ff', hi: '#ffffff', glow: '#a050ff' },
     heal: { ink: '#4ccf7a', mid: '#9cf0b4', lite: '#e0ffe8', hi: '#ffffff', glow: '#3ad070' },
+    shade: { ink: '#9a6cff', mid: '#4a2a7a', lite: '#2a1840', hi: '#5a3a98', glow: '#7a4aff' },
+    venom: { ink: '#6ac82a', mid: '#b4ee62', lite: '#e8ffc0', hi: '#ffffff', glow: '#86e02a' },
+    crimson: { ink: '#ff3a5a', mid: '#ff8a9a', lite: '#ffe0e4', hi: '#ffffff', glow: '#ff2a4a' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); parts.push(o); return o; };
 
@@ -58,6 +61,7 @@
     else if (b.k === 'dust') { const r = b.sz * (0.55 + 0.75 * ease(p)); G.globalAlpha = 1 - p * p; G.beginPath(); G.arc(-r * 0.5, 0, r * 0.7, 0, TAU); G.arc(r * 0.45, r * 0.1, r * 0.6, 0, TAU); G.arc(0, -r * 0.45, r * 0.75, 0, TAU); inkFill(pal.ink, pal.lite, 3.5); G.beginPath(); G.arc(-r * 0.1, -r * 0.6, r * 0.3, 0, TAU); G.fillStyle = pal.hi; G.fill(); }
     else if (b.k === 'streak') { const a = Math.atan2(b.vy * 0.5 - b.vz, b.vx), l = b.sz * 5 * (1 - p * 0.6); G.rotate(a); G.globalAlpha = 1 - p; G.lineCap = 'round'; G.beginPath(); G.moveTo(-l, 0); G.quadraticCurveTo(-l * 0.4, -b.sz * (b.bend || 0), 0, 0); G.lineWidth = b.sz * 0.5 + 3; G.strokeStyle = pal.ink; G.stroke(); G.lineWidth = b.sz * 0.5; G.strokeStyle = pal.lite; G.stroke(); }
     else if (b.k === 'star') { const q = Math.sin(Math.PI * p); G.rotate(b.rot); star(4, b.sz * q, b.sz * 0.28 * q, 0); inkFill(pal.ink, pal.hi, 3); }
+    else if (b.k === 'bubble') { const r = b.sz * (0.6 + 0.4 * Math.min(1, p * 5)); G.globalAlpha = p > 0.8 ? (1 - p) / 0.2 : 1; G.beginPath(); G.arc(0, 0, r, 0, TAU); G.lineWidth = 2; G.strokeStyle = pal.ink; G.globalAlpha *= 0.85; G.fillStyle = pal.mid; G.fill(); G.stroke(); G.beginPath(); G.arc(-r * 0.3, -r * 0.3, r * 0.3, 0, TAU); G.fillStyle = pal.hi; G.fill(); }
     else if (b.k === 'chev') { G.globalAlpha = p > 0.6 ? (1 - p) / 0.4 : Math.min(1, p * 6); const w = b.sz; G.beginPath(); G.moveTo(-w, w * 0.5); G.lineTo(0, -w * 0.5); G.lineTo(w, w * 0.5); G.lineTo(w, w * 1.05); G.lineTo(0, w * 0.1); G.lineTo(-w, w * 1.05); G.closePath(); inkFill(pal.ink, pal.lite, 3.5); }
     G.restore();
   }
@@ -123,9 +127,10 @@
   }
   // a sign that stays on a target for T seconds: 'slow' = heavy arrows sinking at the feet, 'stun' = stars circling the head
   C.mark = function (ref, kind, T, o) {
-    const pal = (o && o.pal) || (kind === 'slow' ? PAL.ember : kind === 'taunt' ? PAL.rage : PAL.gold), h = (o && o.h) || 62;
+    const pal = (o && o.pal) || (kind === 'slow' ? PAL.ember : kind === 'taunt' ? PAL.rage : PAL.gold), h = (o && o.h) || (kind === 'poison' ? 78 : 62);
     add({ T, L: 2, d(p, layer) { G.globalAlpha = Math.min(1, (1 - p) * T / 0.25);
       if (kind === 'slow') { if (!layer) { light(ref.x, ref.y, 0, 34, pal.glow, 0.25, 0.5); return; } for (let i = 0; i < 2; i++) { const u = (TT * 1.3 + i * 0.5) % 1; G.save(); G.translate(SX(ref.x + (i ? 13 : -13)), SY(ref.y) - (26 - u * 22) * S); G.scale(S, -S); G.globalAlpha *= Math.sin(Math.PI * u); const w = 7; G.beginPath(); G.moveTo(-w, w * 0.5); G.lineTo(0, -w * 0.5); G.lineTo(w, w * 0.5); G.lineTo(w, w * 1.05); G.lineTo(0, w * 0.1); G.lineTo(-w, w * 1.05); G.closePath(); inkFill(pal.ink, pal.lite, 3); G.restore(); } }
+      else if (kind === 'poison') { const n = ref.poison || 0; if (!n) { this.t = 99; return; } if (!layer) return; for (let i = 0; i < n; i++) { G.save(); G.translate(SX(ref.x + (ref.ox || 0)) + (i - (n - 1) / 2) * 11 * S, SY(ref.y) - (h + 14 + Math.sin(TT * 5 + i) * 2) * S); G.scale(S, S); G.beginPath(); G.arc(0, 0, 4.5, 0, TAU); soft(PAL.venom, 6); G.fillStyle = PAL.venom.mid; G.fill(); G.shadowBlur = 0; G.lineWidth = 1.5; G.strokeStyle = PAL.venom.ink; G.stroke(); G.beginPath(); G.arc(-1.4, -1.4, 1.4, 0, TAU); G.fillStyle = '#fff'; G.fill(); G.restore(); } }
       else if (kind === 'taunt') { if (!layer) return; const b = 1 + 0.15 * Math.sin(TT * 12); G.translate(SX(ref.x + 14), SY(ref.y) - (h + 6) * S); G.scale(S * b, S * b); G.rotate(0.3); for (let i = 0; i < 4; i++) { G.rotate(Math.PI / 2); G.beginPath(); G.moveTo(3, 3); G.quadraticCurveTo(5, 9, 3, 12); G.lineTo(7, 12); G.quadraticCurveTo(9, 7, 12, 7); G.lineTo(12, 3); G.closePath(); inkFill(PAL.rage.ink, PAL.rage.lite, 3); } }
       else for (let i = 0; i < 3; i++) { const a = TT * 6 + i * TAU / 3; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; G.save(); G.translate(SX(ref.x) + Math.cos(a) * 17 * S, SY(ref.y) - (h + Math.sin(a) * 5) * S); G.scale(S, S); G.rotate(a); star(4, 7, 2.4, 0); soft(pal, 6); inkFill(pal.ink, pal.hi, 3); G.restore(); } } });
   };
@@ -137,7 +142,7 @@
 
   // impact on a target: a cut along the blade's direction (o.ang, as seen facing right; o.f mirrors it), sparks flying off along the cut
   C.hit = function (x, y, z, o) {
-    o = o || {}; const f = o.f || 1, pal = o.crit ? PAL.gold : o.pal || PAL.steel, big = o.big ? 1.5 : 1, a0 = o.ang == null ? rnd(-0.9, 0.9) : o.ang, ang = f > 0 ? a0 : Math.PI - a0, len = (o.light ? 30 : 40) * big;
+    o = o || {}; const f = o.f || 1, pal = o.crit ? o.cpal || PAL.gold : o.pal || PAL.steel, big = o.big ? 1.5 : 1, a0 = o.ang == null ? rnd(-0.9, 0.9) : o.ang, ang = f > 0 ? a0 : Math.PI - a0, len = (o.light ? 30 : 40) * big;
     if (o.kind === 'blunt') { blunt(x, y, z, pal, big * (o.strong ? 1.3 : 1)); if (o.strong) blunt(x, y, z, PAL.gold, big * 0.8, { delay: 0.05 }); flash(x, y, z, 46 * big, pal, { t0: 0.02, a: 0.3 }); sparks(x, y, z, o.big ? 7 : 4, pal, 220 * big); if (o.big) { rocks(x, y, 4, 150, 10); dusts(x, y, 4, 34); } C.hs = Math.max(C.hs, o.big ? 0.12 : o.light ? 0 : 0.06); return; }
     cut(x, y, z, ang, len, pal, { w: 7 * big }); if (o.crit || o.big) cut(x, y, z, ang + (o.big ? 0.5 : 1.3) * f, len * 0.8, pal, { w: 6 * big, delay: 0.04 });
     flash(x, y, z, 44 * big, pal, { t0: 0.02, a: 0.4 });
@@ -249,6 +254,41 @@
     // ใจนำทัพ: a blow that lands while he has a buff is dulled: a gold plate flashes on his body
     lead(o) { add({ x: o.x, y: o.y, z: C.HP * 0.55, T: 0.3, L: 1, d(p) { at(this); G.globalAlpha = p > 0.5 ? (1 - p) / 0.5 : 1; G.scale(0.55 + 0.1 * ease(p / 0.3), 0.6 + 0.1 * ease(p / 0.3)); drawShield(30, 34, PAL.gold, 1); } }); sparks(o.x, o.y, C.HP * 0.55, 4, PAL.gold, 180); }
   });
+  // ---------- assassin (class 1): thin fast steel, crimson for sure crits, violet shadow, green poison ----------
+  const smoke = (x, y, n, pal, r) => { for (let i = 0; i < n; i++) { const a = rnd(0, TAU); bit('dust', x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.2, rnd(4, C.HP * 0.8), Math.cos(a) * r, Math.sin(a) * r * 0.5, rnd(20, 70), rnd(0.35, 0.6), { pal, sz: rnd(9, 15), drag: 4 }); } };
+  function knife(o) {   // one thrown knife flying from (x, y) along angle a (ground plane) for `range`
+    const T = o.range / 950, vx = Math.cos(o.a), vy = Math.sin(o.a) * 0.5, pal = o.pal || PAL.steel; let em = 0;
+    add({ T, delay: o.delay, L: 1, d(p) { const x = o.x + vx * o.range * p, y = o.y + vy * o.range * p; G.translate(SX(x), SY(y) - C.HP * 0.5 * S); G.scale(S, S); G.rotate(Math.atan2(vy, vx)); G.globalAlpha = p > 0.85 ? (1 - p) / 0.15 : 1;
+        G.globalCompositeOperation = 'lighter'; G.beginPath(); G.moveTo(-46, 0); G.lineTo(0, -3); G.lineTo(0, 3); G.closePath(); G.fillStyle = pal.mid; G.globalAlpha *= 0.5; G.fill(); G.globalAlpha /= 0.5; G.globalCompositeOperation = 'source-over';
+        G.beginPath(); G.moveTo(16, 0); G.lineTo(2, -4.5); G.lineTo(-6, -2); G.lineTo(-6, 2); G.lineTo(2, 4.5); G.closePath(); soft(pal, 8); inkFill(pal.ink, pal.hi, 2.5); G.shadowBlur = 0; G.fillStyle = pal.ink; G.fillRect(-13, -1.6, 7, 3.2); },
+      u(dt) { if (o.onEnd && this.t + dt >= T && !this.fin) { this.fin = 1; o.onEnd(); } } });
+  }
+  Object.assign(R, {
+    // แทงจุดอ่อน: a mark closes on the weak point, then one thin thrust goes through it
+    weak(o) { add({ x: o.tx, y: o.ty, z: 36, T: 0.3, L: 1, d(p) { at(this); const r = 30 * (1 - ease(p / 0.6)) + 9; G.rotate(p * 2.4); G.globalAlpha = p > 0.8 ? (1 - p) / 0.2 : Math.min(1, p * 8); for (let i = 0; i < 4; i++) { G.rotate(Math.PI / 2); G.beginPath(); G.moveTo(r, -6); G.lineTo(r + 7, 0); G.lineTo(r, 6); G.lineTo(r + 2.5, 0); G.closePath(); soft(PAL.crimson, 8); inkFill(PAL.crimson.ink, PAL.crimson.lite, 2.5); } } }); },
+    stab(o) { const pal = o.pal || PAL.steel; cut(o.x + o.f * 78, o.y, C.HP * 0.5, o.f > 0 ? 0 : Math.PI, 78, pal, { w: 6, T: 0.18 }); light(o.x, o.y, 0, 1, pal.glow, 0); flash(o.x + o.f * 120, o.y, C.HP * 0.5, 40, pal, { a: 0.4 });
+      for (let i = 0; i < 4; i++) bit('streak', o.x + o.f * rnd(10, 50), o.y + rnd(-8, 8), C.HP * 0.5 + rnd(-12, 12), o.f * rnd(380, 560), 0, 0, 0.14, { pal, sz: 3.5 }); },
+    // สัญชาตญาณนักฆ่า: after a roll his blade hand burns crimson until the next hit (CFX.st.ready); the hit itself is a crimson cross cut
+    ready(o) { glint(o.x + o.f * 8, o.y, C.HP * 0.86, { pal: PAL.crimson, r: 15, T: 0.3 }); flash(o.x + o.f * 18, o.y, C.HP * 0.5, 40, PAL.crimson, { T: 0.3, a: 0.5 }); },
+    // ก้าวเงา: he sinks into shadow, a dark line runs to the far side of the target, and he comes up behind it
+    shadowOut(o) { smoke(o.x, o.y, 7, PAL.shade, 50); flash(o.x, o.y, C.HP * 0.5, 60, PAL.shade, { T: 0.25, a: 0.5 }); for (let i = 0; i < 5; i++) bit('streak', o.x + rnd(-16, 16), o.y, rnd(30, C.HP), 0, 0, -rnd(160, 260), 0.2, { pal: PAL.shade, sz: 4 }); },
+    shadowLine(o) { add({ T: 0.28, L: 0, d(p) { const a = ease(p / 0.35), b = ease((p - 0.3) / 0.7), x0 = o.x + (o.tx - o.x) * b, y0 = o.y + (o.ty - o.y) * b, x1 = o.x + (o.tx - o.x) * a, y1 = o.y + (o.ty - o.y) * a, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2; G.beginPath(); G.moveTo(SX(x0), SY(y0)); G.quadraticCurveTo(SX(xm), SY(ym) - 12 * S, SX(x1), SY(y1)); G.quadraticCurveTo(SX(xm), SY(ym) + 12 * S, SX(x0), SY(y0)); soft(PAL.shade, 12); G.fillStyle = PAL.shade.lite; G.fill(); G.shadowBlur = 0; G.lineWidth = 2 * S; G.strokeStyle = PAL.shade.ink; G.stroke(); } }); },
+    shadowIn(o) { smoke(o.x, o.y, 6, PAL.shade, 44); glint(o.x, o.y, C.HP * 0.9, { pal: PAL.shade, r: 16, T: 0.22 }); for (let i = 0; i < 5; i++) bit('streak', o.x + rnd(-16, 16), o.y, rnd(0, 20), 0, 0, rnd(180, 280), 0.2, { pal: PAL.shade, sz: 4 }); },
+    // พรางกาย: smoke swallows him and he turns faint (the page draws him see-through while CFX.st.cloak); cloakBreak = the double-strength first hit
+    cloak(o) { smoke(o.x, o.y, 9, PAL.shade, 60); ring(o.x, o.y, 70, { T: 0.3, pal: PAL.shade, lw: 5 }); },
+    cloakBreak(o) { const f = o.tx > o.x ? 1 : -1; smoke(o.x, o.y, 4, PAL.shade, 40); C.hit(o.tx, o.ty, 36, { crit: 1, cpal: PAL.crimson, big: 1, ang: 0.9, f }); add({ x: o.tx, y: o.ty, z: 80, T: 0.7, L: 1, d(p) { this.z = 80 + 26 * ease(p); at(this); const k = 1 + 0.5 * Math.max(0, 1 - p / 0.15); G.scale(k, k); G.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; G.font = '900 24px system-ui,sans-serif'; G.textAlign = 'center'; G.lineJoin = 'round'; G.lineWidth = 5; G.strokeStyle = '#7a1024'; G.strokeText('×2', 0, 0); G.fillStyle = PAL.crimson.lite; G.fillText('×2', 0, 0); } }); },
+    // มีดอาบพิษ: poison runs over the blade; while it lasts drops fall from his hand (CFX.st.venom) and hits leave poison beads over the target (CFX.mark 'poison')
+    venomBuff(o) { flash(o.x, o.y, C.HP * 0.5, C.HP, PAL.venom, { T: 0.4, a: 0.45 }); for (let i = 0; i < 8; i++) bit('bubble', o.x + o.f * 16 + rnd(-14, 14), o.y, rnd(10, C.HP * 0.7), rnd(-20, 20), 0, rnd(50, 120), rnd(0.35, 0.6), { pal: PAL.venom, sz: rnd(3, 6), t: -i * 0.03 }); },
+    // พิษกำเริบ: the beads burst in a green cloud and globs jump to the targets beside it
+    venomBurst(o) { const n = o.n || 1, z = 36; flash(o.x, o.y, z, 60 + n * 12, PAL.venom, { T: 0.25, a: 0.55 }); ring(o.x, o.y, 50 + n * 12, { T: 0.36, pal: PAL.venom, lw: 7 }); smoke(o.x, o.y, 3 + n, PAL.venom, 40 + n * 8);
+      for (let i = 0; i < 6 + n * 3; i++) { const a = rnd(0, TAU), v = rnd(60, 200 + n * 20); bit('bubble', o.x, o.y, z, Math.cos(a) * v, Math.sin(a) * v * 0.5, rnd(40, 220), rnd(0.35, 0.6), { pal: PAL.venom, sz: rnd(3, 7), g: 500, drag: 2 }); }
+      for (const t of o.spread || []) add({ T: 0.26, L: 1, delay: 0.05, d(p) { const x = o.x + (t.x - o.x) * p, y = o.y + (t.y - o.y) * p, zz = z + Math.sin(Math.PI * p) * 46; light(x, y, zz, 20, PAL.venom.glow, 0.5); G.translate(SX(x), SY(y) - zz * S); G.scale(S, S); G.beginPath(); G.arc(0, 0, 7, 0, TAU); soft(PAL.venom, 8); inkFill(PAL.venom.ink, PAL.venom.mid, 2.5); },
+        u(dt) { if (this.t + dt >= 0.26 && !this.fin) { this.fin = 1; flash(t.x, t.y, z, 44, PAL.venom, { a: 0.5 }); for (let i = 0; i < 6; i++) { const a = rnd(0, TAU); bit('bubble', t.x, t.y, z, Math.cos(a) * 110, Math.sin(a) * 55, rnd(30, 150), 0.4, { pal: PAL.venom, sz: rnd(3, 5), g: 500 }); } } } }); },
+    // ปามีดพัด: five knives leave his hand in a fan
+    knives(o) { const n = o.n || 5; for (let i = 0; i < n; i++) knife({ x: o.x + o.f * 20, y: o.y, a: (o.f > 0 ? 0 : Math.PI) + (i - (n - 1) / 2) * 0.3 * o.f, range: o.range || 300 }); flash(o.x + o.f * 24, o.y, C.HP * 0.5, 44, PAL.steel, { a: 0.45 }); slash({ x: o.x, y: o.y, f: o.f, a0: -1.2, a1: 1.2, sq: 0.4, r: 60, w: 16, T: 0.16, z: C.HP * 0.5 }); },
+    // มือไว: now and then a normal hit throws one extra knife at the target
+    knife1(o) { knife({ x: o.x + o.f * 20, y: o.y, a: Math.atan2((o.ty - o.y) * 2, o.tx - o.x), range: Math.hypot(o.tx - o.x, (o.ty - o.y) * 2) - 16, onEnd: () => C.hit(o.tx, o.ty, 36, { light: 1, ang: 0, f: o.tx > o.x ? 1 : -1 }) }); }
+  });
   C.play = (id, o) => { if (R[id]) R[id](o); };
   C.ids = Object.keys(R);
 
@@ -264,6 +304,9 @@
       if (st.rage) bit('streak', st.x + rnd(-18, 18), st.y + rnd(-4, 4), rnd(8, C.HP * 0.9), rnd(-14, 14), 0, rnd(90, 170), 0.3, { pal: PAL.rage, sz: 4, bend: rnd(-3, 3) });
       if (st.blood > 0.15 && Math.random() < st.blood) bit('streak', st.x + rnd(-20, 20), st.y + rnd(-4, 4), rnd(C.HP * 0.2, C.HP * 0.9), rnd(-10, 10), 0, rnd(70, 110 + st.blood * 90), 0.32, { pal: PAL.rage, sz: 2.5 + st.blood * 2.5, bend: rnd(-3, 3) });
       if (st.regen && Math.random() < 0.5) { const x = st.x + rnd(-20, 20), z = rnd(C.HP * 0.3, C.HP * 0.9); add({ x, y: st.y, z, T: 0.6, L: 1, d(p) { this.z = z + p * 26; at(this); G.globalAlpha = Math.sin(Math.PI * p); G.beginPath(); G.rect(-2, -6, 4, 12); G.rect(-6, -2, 12, 4); soft(PAL.heal, 8); inkFill(PAL.heal.ink, PAL.heal.hi, 2.5); } }); }
+      if (st.cloak && Math.random() < 0.5) bit('dust', st.x + rnd(-18, 18), st.y, rnd(2, 20), rnd(-10, 10), 0, rnd(20, 50), 0.5, { pal: PAL.shade, sz: rnd(5, 8) });
+      if (st.venom) bit('bubble', st.x + st.f * rnd(14, 26), st.y, C.HP * 0.5, rnd(-8, 8), 0, -rnd(20, 60), 0.4, { pal: PAL.venom, sz: rnd(2.5, 4.5), g: 300 });
+      if (st.ready) bit('streak', st.x + st.f * rnd(12, 24), st.y, C.HP * 0.5 + rnd(-8, 8), rnd(-12, 12), 0, rnd(80, 150), 0.22, { pal: PAL.crimson, sz: 3 });
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
@@ -272,6 +315,7 @@
     for (const b of bits) if (b.t >= 0 && b.L === layer) drawBit(b);
     for (const p of parts) { if (p.t < 0 || (p.L !== 2 && p.L !== layer)) continue; g.save(); p.d(p.t / p.T, layer); g.restore(); }
     if (!layer && (st.rage || st.blood > 0.15)) light(st.x, st.y, C.HP * 0.5, C.HP * (0.75 + 0.08 * Math.sin(TT * (st.blood > 0.5 ? 9 : 5))), PAL.rage.glow, st.rage ? 0.26 : 0.26 * st.blood);
+    if (!layer && (st.venom || st.ready)) light(st.x + st.f * 20, st.y, C.HP * 0.5, 30, st.ready ? PAL.crimson.glow : PAL.venom.glow, 0.3);
     if (st.thorn) for (let i = 0; i < 8; i++) { const a = TT * 1.6 + i * TAU / 8; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x) + Math.cos(a) * 34 * s, Y(st.y) - (C.HP * 0.45 - Math.sin(a) * 12) * s); g.scale(s, s); g.rotate(Math.cos(a) * 0.9); const hh = 15 + 3 * Math.sin(TT * 7 + i); g.beginPath(); g.moveTo(-5, 6); g.lineTo(0, -hh); g.lineTo(5, 6); g.closePath(); soft(PAL.thorn, 8); inkFill(PAL.thorn.ink, PAL.thorn.lite, 2.5); g.restore(); }
     if (!layer && st.regen) light(st.x, st.y, C.HP * 0.5, C.HP * 0.7, PAL.heal.glow, 0.16 + 0.06 * Math.sin(TT * 4));
     if (st.wind) { const n = (st.windN % 3) + 1; for (let i = 0; i < n; i++) { const a = TT * 5.2 + i * TAU / 3; if ((Math.sin(a - 0.5) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 0.52 * s); g.scale(s, s * 0.4); cres3(40, a - 1.15, a, 11, PAL.wind); g.restore(); } }
