@@ -16,8 +16,10 @@
     wind: { ink: '#3aa8ee', mid: '#8fd6ff', lite: '#dcf5ff', hi: '#ffffff', glow: '#48b8ff' },
     flow: { ink: '#2ccabc', mid: '#7fe8dc', lite: '#d2fff8', hi: '#ffffff', glow: '#3fe0d0' },
     dust: { ink: '#b89a72', mid: '#e3cfa8', lite: '#f6ead0', hi: '#fffaf0', glow: '#ffe9c0' },
+    ember: { ink: '#ff8a3c', mid: '#ffc08a', lite: '#fff0d8', hi: '#ffffff', glow: '#ff7a2a' },
+    rage: { ink: '#ff4a3a', mid: '#ff9a84', lite: '#ffe0d6', hi: '#ffffff', glow: '#ff3a2a' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   const add = o => { o.t = -(o.delay || 0) + (o.t0 || 0); parts.push(o); return o; };
 
@@ -84,7 +86,7 @@
   }
   function crack(x, y, f, len, o) {   // jagged crack running forward on the ground, with short side cracks
     const mk = (x0, y0, dx, dy, L, w) => { const n = Math.max(3, Math.round(L / 22)), P = []; for (let i = 0; i <= n; i++) { const t = i / n; P.push([x0 + dx * L * t + (i && i < n ? rnd(-5, 5) : 0), y0 + dy * L * t + (i && i < n ? rnd(-7, 7) : 0), w * (1 - t) + 0.6]); } return P; };
-    const main = mk(x, y, f, 0, len, 13), br = [main]; for (let i = 1; i < main.length - 1; i++) if (i % 2) { const s = i % 4 === 1 ? 1 : -1; br.push(mk(main[i][0], main[i][1], f * 0.55, s * 0.5, len * rnd(0.16, 0.3), 6)); }
+    const dr = (o && o.dir) || [f, 0], main = mk(x, y, dr[0], dr[1], len, (o && o.w) || 13), br = [main]; for (let i = 1; i < main.length - 1; i++) if (i % 2) { const s = i % 4 === 1 ? 1 : -1; br.push(mk(main[i][0], main[i][1], dr[0] * 0.55 - dr[1] * s * 0.5, dr[1] * 0.55 + dr[0] * s * 0.5, len * rnd(0.16, 0.3), 6)); }
     add({ T: (o && o.T) || 1.5, L: 0, d(p) { const show = cl(p / 0.06), al = p > 0.55 ? (1 - p) / 0.45 : 1; G.globalAlpha = al;
       for (const P of br) { const n = Math.max(2, Math.ceil(P.length * show)); for (let pass = 0; pass < 2; pass++) { G.beginPath(); for (let i = 0; i < n; i++) G.lineTo(SX(P[i][0]), SY(P[i][1]) - (P[i][2] + (pass ? 0 : 2)) * 0.5 * S); for (let i = n - 1; i >= 0; i--) G.lineTo(SX(P[i][0]), SY(P[i][1]) + (P[i][2] + (pass ? -1 : 1.5)) * 0.5 * S); G.closePath(); G.fillStyle = pass ? '#3a2416' : '#c9a876'; G.fill(); }
         if (o && o.pal && p < 0.4) { G.save(); G.globalCompositeOperation = 'lighter'; G.globalAlpha = (1 - p / 0.4) * 0.9; G.lineWidth = 3 * S; G.lineCap = 'round'; soft(o.pal, 10); G.strokeStyle = o.pal.lite; G.beginPath(); for (let i = 0; i < n; i++) G.lineTo(SX(P[i][0]), SY(P[i][1])); G.stroke(); G.restore(); } } } });
@@ -110,9 +112,29 @@
       G.beginPath(); G.moveTo(x0, 0); G.quadraticCurveTo(xm, -w, x1, 0); G.quadraticCurveTo(xm, w, x0, 0); G.closePath(); soft(pal, 12); G.fillStyle = pal.mid; G.fill(); G.shadowBlur = 0; G.lineWidth = 2; G.strokeStyle = pal.ink; G.stroke();
       G.beginPath(); G.moveTo(x0 + (x1 - x0) * 0.15, 0); G.quadraticCurveTo(xm, -w * 0.4, x1, 0); G.quadraticCurveTo(xm, w * 0.4, x0 + (x1 - x0) * 0.15, 0); G.fillStyle = pal.hi; G.fill(); } });
   }
+  function blunt(x, y, z, pal, big, o) {   // blunt impact: short thick lines thrown out from the point + one shock hoop (for hammers, fists, stomps)
+    const n = big > 1 ? 7 : 5, L = Array.from({ length: n }, (_, i) => [i / n * TAU + rnd(-0.25, 0.25), rnd(0.75, 1.15)]);
+    add({ x, y, z, T: 0.24, t0: 0.03, L: 1, delay: o && o.delay, d(p) { const q = ease(p), R = 30 * big; at(this); G.globalAlpha = p > 0.6 ? (1 - p) / 0.4 : 1;
+      G.beginPath(); G.ellipse(0, 0, R * (0.3 + 0.8 * q), R * (0.3 + 0.8 * q) * 0.8, 0, 0, TAU); G.lineWidth = 5 * (1 - p) + 1; soft(pal, 8); G.strokeStyle = pal.mid; G.stroke(); G.shadowBlur = 0;
+      for (const l of L) { const r0 = R * (0.35 + 0.75 * q) * l[1], r1 = r0 + R * 0.5 * (1 - p), w = 3.5 * big * (1 - p * 0.7); G.save(); G.rotate(l[0]); G.beginPath(); G.moveTo(r0, -w); G.lineTo(r1, 0); G.lineTo(r0, w); G.closePath(); inkFill(pal.ink, pal.lite, 2.5); G.restore(); } } });
+  }
+  // a sign that stays on a target for T seconds: 'slow' = heavy arrows sinking at the feet, 'stun' = stars circling the head
+  C.mark = function (ref, kind, T, o) {
+    const pal = (o && o.pal) || (kind === 'slow' ? PAL.ember : PAL.gold), h = (o && o.h) || 62;
+    add({ T, L: 2, d(p, layer) { G.globalAlpha = Math.min(1, (1 - p) * T / 0.25);
+      if (kind === 'slow') { if (!layer) { light(ref.x, ref.y, 0, 34, pal.glow, 0.25, 0.5); return; } for (let i = 0; i < 2; i++) { const u = (TT * 1.3 + i * 0.5) % 1; G.save(); G.translate(SX(ref.x + (i ? 13 : -13)), SY(ref.y) - (26 - u * 22) * S); G.scale(S, -S); G.globalAlpha *= Math.sin(Math.PI * u); const w = 7; G.beginPath(); G.moveTo(-w, w * 0.5); G.lineTo(0, -w * 0.5); G.lineTo(w, w * 0.5); G.lineTo(w, w * 1.05); G.lineTo(0, w * 0.1); G.lineTo(-w, w * 1.05); G.closePath(); inkFill(pal.ink, pal.lite, 3); G.restore(); } }
+      else for (let i = 0; i < 3; i++) { const a = TT * 6 + i * TAU / 3; if ((Math.sin(a) < 0 ? 0 : 1) !== layer) continue; G.save(); G.translate(SX(ref.x) + Math.cos(a) * 17 * S, SY(ref.y) - (h + Math.sin(a) * 5) * S); G.scale(S, S); G.rotate(a); star(4, 7, 2.4, 0); soft(pal, 6); inkFill(pal.ink, pal.hi, 3); G.restore(); } } });
+  };
+  function arcs(x, y, z, f, pal, o) {   // sound arcs rolling forward (a roar)
+    o = o || {}; add({ x, y, z, T: o.T || 0.55, L: 1, d(p) { at(this); G.scale(f, 1); for (let k = 0; k < 3; k++) { const q = p * 1.5 - k * 0.22; if (q <= 0 || q >= 1) continue; const r = (o.r || 150) * (0.25 + 0.75 * ease(q)); G.globalAlpha = 1 - q; cres(r, -0.75 + q * 0.15, 0.75 - q * 0.15, 13 * (1 - q * 0.5), 1); soft(pal, 10); G.fillStyle = pal.lite; G.fill(); G.shadowBlur = 0; G.lineWidth = 2; G.strokeStyle = pal.ink; G.stroke(); } } });
+  }
+  function crater(x, y, r, pal, n) { for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-0.25, 0.25); crack(x + Math.cos(a) * 14, y + Math.sin(a) * 7, 1, r * rnd(0.6, 1), { dir: [Math.cos(a), Math.sin(a) * 0.5], pal, w: 9, T: 1.3 }); } }
+  const rocks = (x, y, n, v, r) => { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), q = rnd(0.3, 1) * (r || 0); bit('shard', x + Math.cos(a) * q, y + Math.sin(a) * q * 0.5, 2, Math.cos(a) * rnd(20, 90), Math.sin(a) * rnd(10, 45), rnd(v * 0.7, v * 1.5), rnd(0.5, 0.8), { pal: PAL.dust, sz: rnd(5, 10), g: 1000, bounce: 1 }); } };
+
   // impact on a target: a cut along the blade's direction (o.ang, as seen facing right; o.f mirrors it), sparks flying off along the cut
   C.hit = function (x, y, z, o) {
     o = o || {}; const f = o.f || 1, pal = o.crit ? PAL.gold : o.pal || PAL.steel, big = o.big ? 1.5 : 1, a0 = o.ang == null ? rnd(-0.9, 0.9) : o.ang, ang = f > 0 ? a0 : Math.PI - a0, len = (o.light ? 30 : 40) * big;
+    if (o.kind === 'blunt') { blunt(x, y, z, pal, big * (o.strong ? 1.3 : 1)); if (o.strong) blunt(x, y, z, PAL.gold, big * 0.8, { delay: 0.05 }); flash(x, y, z, 46 * big, pal, { t0: 0.02, a: 0.3 }); sparks(x, y, z, o.big ? 7 : 4, pal, 220 * big); if (o.big) { rocks(x, y, 4, 150, 10); dusts(x, y, 4, 34); } C.hs = Math.max(C.hs, o.big ? 0.12 : o.light ? 0 : 0.06); return; }
     cut(x, y, z, ang, len, pal, { w: 7 * big }); if (o.crit || o.big) cut(x, y, z, ang + (o.big ? 0.5 : 1.3) * f, len * 0.8, pal, { w: 6 * big, delay: 0.04 });
     flash(x, y, z, 44 * big, pal, { t0: 0.02, a: 0.4 });
     for (let i = 0; i < (o.big ? 8 : o.light ? 3 : 5); i++) { const s = i % 2 ? 1 : -1, q = rnd(160, 320) * big * s, j = rnd(-0.35, 0.35); bit('spark', x, y, z, Math.cos(ang + j) * q, 0, -Math.sin(ang + j) * q, rnd(0.14, 0.24), { pal, sz: rnd(4, 6.5) }); }
@@ -160,6 +182,31 @@
     comboLost(o) { shards(o.x, o.y, C.HP * 1.38, Math.min(8, 2 + (o.n || 0)), PAL.gray, 90, 0); },
     jobUp(o) { ribbon({ x: o.x, y: o.y, pal: PAL.gold, rad: 34 }); for (let i = 0; i < 8; i++) bit('star', o.x + rnd(-36, 36), o.y, rnd(10, C.HP * 1.3), 0, 0, rnd(30, 80), rnd(0.4, 0.7), { pal: PAL.gold, sz: rnd(6, 11), t: -i * 0.05 }); }
   };
+  // ---------- heavy warrior (class 1): amber weight and broken ground, red when he rages ----------
+  Object.assign(R, {
+    // ทุบหนัก: a slow lift that gathers weight, then one blow that breaks the ground under the target
+    smashUp(o) { const x = o.x - o.f * 16, z = C.HP * 1.32; gather(x, o.y, z, { pal: PAL.ember, T: 0.45, r: 100, n: 9 }); flash(x, o.y, z, 80, PAL.ember, { T: 0.5, a: 0.45, delay: 0.1 }); glint(x, o.y, z, { pal: PAL.ember, delay: 0.3, T: 0.22, r: 30 });
+      slash({ x: o.x + o.f * 6, y: o.y, f: o.f, a0: -2.4, a1: 0.66, sq: 1, r: 140, w: 74, T: 0.3, pal: PAL.ember, z: C.HP * 0.55, delay: (o.lead || 0.5) - 0.11, t0: 0 }); },
+    smash(o) { const hx = o.x + o.f * 100; crater(hx, o.y, 110, PAL.ember, 6); ring(hx, o.y, 120, { T: 0.4, pal: PAL.ember, lw: 11 }); ring(hx, o.y, 175, { T: 0.5, delay: 0.06, lw: 6 });
+      flash(hx, o.y, 20, 160, PAL.ember, { T: 0.22, a: 0.55 }); flash(hx, o.y, 0, 200, PAL.ember, { T: 0.55, a: 0.4, L: 0, sq: 0.5 }); dusts(hx, o.y, 9, 80); rocks(hx, o.y, 9, 230, 40); C.hs = Math.max(C.hs, 0.12); },
+    // กล้ามเหล็ก: a blow lands while he is mid-move and he does not flinch: sparks glance off his body
+    iron(o) { flash(o.x, o.y, C.HP * 0.6, 60, PAL.steel, { T: 0.2, a: 0.5 }); for (let i = 0; i < 3; i++) { const a = -0.9 + i * 0.9; cut(o.x + o.f * 16, o.y, C.HP * (0.75 - i * 0.16), o.f > 0 ? a : Math.PI - a, 15, PAL.gray, { w: 5, delay: i * 0.03 }); } sparks(o.x + o.f * 16, o.y, C.HP * 0.6, 6, PAL.steel, 240); },
+    // กระทืบพื้น: the foot comes down and a ring of broken ground rolls out round him
+    stomp(o) { crater(o.x, o.y, 150, PAL.ember, 8); ring(o.x, o.y, 110, { T: 0.3, pal: PAL.ember, lw: 12 }); ring(o.x, o.y, 185, { T: 0.46, delay: 0.05, pal: PAL.ember, lw: 9 }); ring(o.x, o.y, 205, { T: 0.55, delay: 0.1, lw: 5 });
+      flash(o.x, o.y, 0, 240, PAL.ember, { T: 0.5, a: 0.45, L: 0, sq: 0.5 }); dusts(o.x, o.y, 12, 170); rocks(o.x, o.y, 12, 250, 150); for (let i = 0; i < 6; i++) bit('streak', o.x + rnd(-20, 20), o.y, 4, rnd(-40, 40), 0, rnd(160, 260), 0.25, { pal: PAL.ember, sz: 5 }); C.hs = Math.max(C.hs, 0.1); },
+    // คำรามศึก: a roar rolls out of him and his body starts to burn red (while it lasts red heat rises off him)
+    roar(o) { arcs(o.x + o.f * 14, o.y, C.HP * 0.82, o.f, PAL.rage, {}); arcs(o.x - o.f * 14, o.y, C.HP * 0.82, -o.f, PAL.rage, { r: 100, T: 0.45 }); flash(o.x, o.y, C.HP * 0.6, C.HP * 1.3, PAL.rage, { T: 0.5, a: 0.5 }); ring(o.x, o.y, 120, { T: 0.4, pal: PAL.rage, lw: 7 });
+      for (let i = 0; i < 10; i++) bit('streak', o.x + rnd(-26, 26), o.y + rnd(-6, 6), rnd(6, 40), rnd(-20, 20), 0, rnd(170, 300), rnd(0.25, 0.4), { pal: PAL.rage, sz: 5, bend: rnd(-3, 3), t: -i * 0.02 }); },
+    // เหวี่ยงรอบ: the weapon keeps turning round him for T seconds and he can walk while it does
+    whirl(o) { const T = o.T || 2; let em = 0; add({ T, L: 2, d(p, layer) { const st = C.st, al = Math.min(1, p * T / 0.15, (1 - p) * T / 0.2); if (!layer) light(st.x, st.y, 0, 190, PAL.ember.glow, 0.22 * al, 0.5);
+          G.translate(SX(st.x), SY(st.y) - C.HP * 0.42 * S); G.scale(S, S * 0.44); G.beginPath(); G.rect(-999, layer ? 0 : -999, 1998, 999); G.clip(); G.globalAlpha = al; const a = TT * 15 * (o.f || 1);
+          for (let k = 0; k < 2; k++) { cres3(160, a + k * Math.PI - 2.3, a + k * Math.PI, 44, PAL.ember); G.globalCompositeOperation = 'lighter'; G.globalAlpha = al * 0.35; cres(118, a + k * Math.PI - 2.9, a + k * Math.PI - 0.3, 16, 0); G.fillStyle = PAL.ember.mid; G.fill(); G.globalCompositeOperation = 'source-over'; G.globalAlpha = al; } },
+        u(dt) { if ((em += dt) > 0.06) { em = 0; const st = C.st, a = rnd(0, TAU); bit('dust', st.x + Math.cos(a) * 120, st.y + Math.sin(a) * 60, 3, Math.cos(a) * 90, Math.sin(a) * 45, 20, 0.4, { sz: rnd(7, 11), L: Math.sin(a) < 0 ? 0 : 1, drag: 3 }); bit('streak', st.x + Math.cos(a) * 150, st.y + Math.sin(a) * 66, C.HP * 0.42, -Math.sin(a) * 300, Math.cos(a) * 300, 0, 0.16, { pal: PAL.ember, sz: 4, L: Math.sin(a) < 0 ? 0 : 1 }); } } }); },
+    // แรงส่ง: a kill sends its force back into him and the cooldowns wind back one second
+    momentum(o) { for (let i = 0; i < 4; i++) { const sx = o.tx + rnd(-14, 14), sz = rnd(20, 50), bend = rnd(-50, 50); add({ T: 0.34, delay: i * 0.04, L: 1, d(p) { const st = C.st, q = p * p, x = sx + (st.x - sx) * q, y = o.ty + (st.y - o.ty) * q, z = sz + (C.HP * 0.6 - sz) * q + Math.sin(Math.PI * p) * bend; light(x, y, z, 22, PAL.ember.glow, 0.5); G.translate(SX(x), SY(y) - z * S); G.scale(S, S); star(4, 9 * (1 - p * 0.4), 3, p * 6); soft(PAL.ember, 8); inkFill(PAL.ember.ink, PAL.ember.hi, 3); } }); }
+      add({ T: 0.7, delay: 0.36, L: 1, d(p) { const st = C.st, k = p < 0.15 ? p / 0.15 : 1, a = -p * 7; G.translate(SX(st.x), SY(st.y) - C.HP * 1.42 * S); G.scale(S * k, S * k); G.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1; G.save(); G.rotate(a); G.beginPath(); G.arc(0, 0, 13, 0.6, TAU - 0.5); G.lineWidth = 7.5; G.lineCap = 'round'; G.strokeStyle = PAL.ember.ink; G.stroke(); G.lineWidth = 4; soft(PAL.ember, 8); G.strokeStyle = PAL.ember.hi; G.stroke(); G.shadowBlur = 0; G.beginPath(); G.moveTo(13 * Math.cos(0.6) - 7, 13 * Math.sin(0.6) + 1); G.lineTo(13 * Math.cos(0.6) + 6, 13 * Math.sin(0.6) - 5); G.lineTo(13 * Math.cos(0.6) + 4, 13 * Math.sin(0.6) + 8); G.closePath(); inkFill(PAL.ember.ink, PAL.ember.hi, 3); G.restore();
+          G.font = '900 19px system-ui,"Noto Sans Thai",sans-serif'; G.textAlign = 'left'; G.lineJoin = 'round'; G.lineWidth = 4; G.strokeStyle = '#7a3a10'; G.strokeText('-1 วิ', 21, 7); G.fillStyle = PAL.ember.lite; G.fillText('-1 วิ', 21, 7); } }); }
+  });
   C.play = (id, o) => { if (R[id]) R[id](o); };
   C.ids = Object.keys(R);
 
@@ -172,6 +219,8 @@
       if (b.bounce && b.z < 0) { b.z = 0; b.vz *= -0.35; b.vx *= 0.6; b.vr *= 0.5; } }
     if ((emT += dt) > 0.09) { emT = 0;
       if (st.flow) bit('streak', st.x - st.f * rnd(6, 20), st.y + rnd(-5, 5), rnd(6, C.HP * 0.85), -st.f * rnd(110, 190), 0, 0, 0.22, { pal: PAL.flow, sz: 3.5 });
+      if (st.rage) bit('streak', st.x + rnd(-18, 18), st.y + rnd(-4, 4), rnd(8, C.HP * 0.9), rnd(-14, 14), 0, rnd(90, 170), 0.3, { pal: PAL.rage, sz: 4, bend: rnd(-3, 3) });
+      if (st.blood > 0.15 && Math.random() < st.blood) bit('streak', st.x + rnd(-20, 20), st.y + rnd(-4, 4), rnd(C.HP * 0.2, C.HP * 0.9), rnd(-10, 10), 0, rnd(70, 110 + st.blood * 90), 0.32, { pal: PAL.rage, sz: 2.5 + st.blood * 2.5, bend: rnd(-3, 3) });
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
@@ -179,6 +228,7 @@
     G = g; SX = X; SY = Y; S = s; if (HP) C.HP = HP; const st = C.st;
     for (const b of bits) if (b.t >= 0 && b.L === layer) drawBit(b);
     for (const p of parts) { if (p.t < 0 || (p.L !== 2 && p.L !== layer)) continue; g.save(); p.d(p.t / p.T, layer); g.restore(); }
+    if (!layer && (st.rage || st.blood > 0.15)) light(st.x, st.y, C.HP * 0.5, C.HP * (0.75 + 0.08 * Math.sin(TT * (st.blood > 0.5 ? 9 : 5))), PAL.rage.glow, st.rage ? 0.26 : 0.26 * st.blood);
     if (st.wind) { const n = (st.windN % 3) + 1; for (let i = 0; i < n; i++) { const a = TT * 5.2 + i * TAU / 3; if ((Math.sin(a - 0.5) < 0 ? 0 : 1) !== layer) continue; g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 0.52 * s); g.scale(s, s * 0.4); cres3(40, a - 1.15, a, 11, PAL.wind); g.restore(); } }
     if (layer && st.combo > 0) {   // combo counter above the head: pops on every gain, gold when full
       const pal = st.full ? PAL.gold : PAL.steel, k = 1 + 0.45 * Math.max(0, 1 - cPop / 0.14); g.save(); g.translate(X(st.x), Y(st.y) - C.HP * 1.36 * s); g.scale(s, s); g.textAlign = 'center'; g.lineJoin = 'round';
