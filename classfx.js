@@ -35,7 +35,7 @@
     holy: { ink: '#ffc23a', mid: '#fff0b0', lite: '#fffbe6', hi: '#ffffff', glow: '#ffe070' },
     song: { ink: '#ff6aa8', mid: '#ffc0d8', lite: '#fff0f6', hi: '#ffffff', glow: '#ff80b8' },
     gray: { ink: '#8a857c', mid: '#a8a39a', lite: '#d8d4cc', hi: '#f2f0ea', glow: '#cfcac0' } };
-  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0, quake: 0, bers: 0, mom: 0, grudge: 0, night: 0, toxic: 0, endless: 0, tempo: 0, eagle: 0 } };
+  const parts = [], bits = [], C = { hs: 0, HP: 82, PAL, st: { x: 0, y: 0, f: 1, flow: 0, wind: 0, windN: 0, combo: 0, full: 0, rage: 0, blood: 0, thorn: 0, regen: 0, cloak: 0, venom: 0, ready: 0, chi: 0, chiflow: 0, plates: 0, fist: 0, calm: 0, split: 0, swift: 0, hawk: 0, charged: 0, frost: 0, pact: 0, souls: 0, song: 0, gears: 0, merged: 0, petals: 0, sheath: 0, third: 0, eye: 0, quake: 0, bers: 0, mom: 0, grudge: 0, night: 0, toxic: 0, endless: 0, tempo: 0, eagle: 0, rapid: 0 } };
   let G, SX, SY, S, TT = 0, emT = 0, cPrev = 0, cPop = 9;
   // painted pictures (the owner's sheets, cut by work/classfx/cut_pics.py): name -> [cols, rows, cell w, cell h, anchor x]. CFX.picBase = folder, CFX.pics = 0 turns them off
   const PICS = {"hawk": [4, 2, 147, 150, 0.534], "helper_bot": [4, 2, 183, 170, 0.423], "turret": [4, 2, 217, 170, 0.503], "summon_beast": [4, 2, 230, 170, 0.518], "summon_imp": [4, 2, 198, 150, 0.476], "summon_spirit": [4, 2, 201, 150, 0.504], "stone_spikes": [4, 1, 203, 260, 0.513], "stone_pillar": [4, 1, 169, 260, 0.514], "ground_crater": [4, 1, 235, 150, 0.491], "ground_crack": [4, 1, 232, 130, 0.508], "flag_blue": [4, 1, 166, 300, 0.053], "flag_red": [4, 1, 167, 300, 0.05]}, PIMG = {};
@@ -407,7 +407,7 @@
     calm(o) { add({ x: o.x, y: o.y, z: C.HP * 0.6, T: 0.4, L: 1, d(p) { at(this); G.globalAlpha = Math.min(1, p * 4) * (1 - p * 0.3); G.beginPath(); G.arc(0, 0, 60 * (1 - ease(p)) + 14, 0, TAU); G.lineWidth = 2.5; soft(PAL.sun, 8); G.strokeStyle = PAL.sun.lite; G.stroke(); } }); glint(o.x + o.f * 8, o.y, C.HP * 0.86, { pal: PAL.sun, r: 13, T: 0.3, delay: 0.3 }); },
     // ฝนลูกศร: arrows fall into the ring for o.T seconds (the dashed ring is the area); o.onTick() every 0.4 s for the hits
     rain(o) { const T = o.T || 2, r = o.r || 105; let em = 0, tk = 0.2; add({ T: T + 0.3, L: 0, d(p) { const al = Math.min(1, p * 8, (1 - p) * 6); light(o.tx, o.ty, 0, r * 1.2, PAL.sun.glow, 0.2 * al, 0.5); G.globalAlpha = 0.8 * al; G.setLineDash([9 * S, 8 * S]); G.lineDashOffset = TT * 16 * S; G.lineWidth = 2.5 * S; G.strokeStyle = PAL.sun.lite; G.beginPath(); G.ellipse(SX(o.tx), SY(o.ty), r * S, r * 0.5 * S, 0, 0, TAU); G.stroke(); G.setLineDash([]); },
-        u(dt) { if (this.t > T) return; if ((em += dt) > 0.055) { em = 0; const a = rnd(0, TAU), q = Math.sqrt(Math.random()) * r, x = o.tx + Math.cos(a) * q, y = o.ty + Math.sin(a) * q * 0.5;
+        u(dt) { if (this.t > T) return; if ((em += dt) > 0.055 * Math.min(1, 11000 / (r * r))) { em = 0; const a = rnd(0, TAU), q = Math.sqrt(Math.random()) * r, x = o.tx + Math.cos(a) * q, y = o.ty + Math.sin(a) * q * 0.5;
             arrow({ x: x - 70, y, tx: x, ty: y, z0: 330, z1: 0, v: 1500, k: 0.9, onEnd: () => { bit('dust', x, y, 2, 0, 0, 14, 0.25, { sz: 5, L: 0 }); sparks(x, y, 3, 2, PAL.sun, 120); add({ x, y, T: 0.35, L: 1, d(p) { G.translate(SX(x), SY(y)); G.scale(S, S); G.rotate(-1.15); G.globalAlpha = 1 - p * p; G.lineCap = 'round'; G.beginPath(); G.moveTo(0, 0); G.lineTo(-20, 0); G.lineWidth = 3.5; G.strokeStyle = PAL.sun.ink; G.stroke(); G.lineWidth = 1.5; G.strokeStyle = PAL.sun.hi; G.stroke(); } }); } }); }
           if ((tk -= dt) <= 0) { tk = 0.4; if (o.onTick) o.onTick(); } } }); },
     // ลูกศรแตก: three arrowheads flash apart over the bow; while it lasts three small heads ride at his bow hand (CFX.st.split) and every shot is three arrows
@@ -1063,6 +1063,22 @@
     // นัดแรก: the first arrow into something untouched: a gold star opens on it and one chip of its guard flies off
     firstHit(o) { const P = PAL.gold; star0(o.x, o.y, 40, P); ring(o.x, o.y, 60, { T: 0.3, pal: P, lw: 6 }); sparks(o.x, o.y, 40, 6, P, 240); bit('chev', o.x, o.y, 80, 0, 0, 90, 0.5, { pal: P, sz: 8 }); }
   });
+  // ---------- arrow rain (class 2, from the archer): never one arrow; the sky and the ground are full of them ----------
+  Object.assign(R, {
+    // ยิงกระจาย: seven arrows in a fan (o.range); onHit(i) is the page's business (it knows who stands where)
+    fanShot(o) { const n = o.n || 7, R0 = o.range || 340; bowFlash(o, PAL.sun, 1.5); for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.13, tx = o.x + o.f * Math.cos(a) * R0, ty = o.y + Math.sin(a) * R0 * 0.9; arrow({ x: o.x + o.f * 26, y: o.y, tx, ty, k: 0.9, delay: Math.abs(i - (n - 1) / 2) * 0.012, z1: C.HP * 0.5 }); } },
+    // ลูกศรระเบิด: the arrow goes into the ground at (o.tx, o.ty), its tail burns down for o.fuse seconds, then it goes off (o.r)
+    bombArrow(o) { const fuse = o.fuse || 1, r = o.r || 110, P = PAL.ember, x = o.tx, y = o.ty; bowFlash(o, P, 1.1); arrow({ x: o.x + o.f * 26, y: o.y, tx: x, ty: y, k: 1.2, pal: P, z1: 0, onEnd: () => { dusts(x, y, 2, 20);
+      add({ T: fuse, L: 1, d(p) { G.translate(SX(x), SY(y)); G.scale(S * o.f, S); G.rotate(-2.2); const bl = Math.floor(p * (4 + 10 * p)) % 2; G.lineCap = 'round'; G.beginPath(); G.moveTo(0, 0); G.lineTo(34, 0); G.lineWidth = 5; G.strokeStyle = P.ink; G.stroke(); G.lineWidth = 2.2; G.strokeStyle = bl ? '#fff' : P.lite; G.stroke(); G.beginPath(); G.arc(34, 0, 4 + 2 * bl + 3 * p, 0, TAU); soft(P, 10); inkFill(P.ink, bl ? P.hi : P.mid, 2); }, u(dt) { if (Math.random() < 0.4) bit('streak', x - o.f * 20, y, 30, rnd(-40, 40), 0, rnd(60, 140), 0.25, { pal: P, sz: 3 }); } });
+      add({ T: fuse, L: 0, d(p) { G.translate(SX(x), SY(y)); G.scale(S, S * 0.5); G.globalAlpha = 0.25 + 0.5 * p; G.setLineDash([8, 7]); G.beginPath(); G.arc(0, 0, r, 0, TAU); G.lineWidth = 2.5; G.strokeStyle = P.mid; G.stroke(); G.setLineDash([]); G.globalAlpha = 0.14 * p; G.beginPath(); G.arc(0, 0, r * p, 0, TAU); G.fillStyle = P.mid; G.fill(); } });
+      add({ T: 0.01, delay: fuse, L: 1, d() {}, u() { if (this.k) return; this.k = 1; ring(x, y, r, { T: 0.4, pal: P, lw: 10 }); ring(x, y, r * 0.6, { T: 0.3, pal: PAL.sun, lw: 6 }); flash(x, y, 20, r * 0.8, P, { T: 0.25, a: 0.35 }); smoke(x, y, 8, PAL.dust, r * 0.5); crater(x, y, r * 0.5, P, 4); for (let i = 0; i < 10; i++) bit('flame', x + rnd(-20, 20), y + rnd(-10, 10), rnd(6, 30), rnd(-160, 160), rnd(-60, 60), rnd(120, 300), 0.5, { pal: P, sz: rnd(6, 10) }); runeBits(x, y, 20, 5, r * 0.6, 0); C.hs = Math.max(C.hs, 0.1); if (o.onBoom) o.onBoom(); } }); } }); },
+    // ลูกศรไม่ขาดสาย: (CFX.st.rapid while it lasts: arrowheads keep lining up at his bow hand)
+    rapid(o) { const P = PAL.sun; ring(o.x, o.y, 80, { T: 0.34, pal: P, lw: 6 }); flash(o.x, o.y, C.HP * 0.58, C.HP * 0.9, P, { T: 0.35, a: 0.3 }); for (let i = 0; i < 6; i++) bit('streak', o.x + o.f * rnd(10, 40), o.y + rnd(-10, 10), C.HP * 0.58 + rnd(-16, 16), o.f * rnd(200, 360), 0, 0, 0.2, { pal: P, sz: 4, delay: i * 0.04 }); },
+    // แตกซ้ำ: the arrow that killed breaks in two and each half finds another one near (o.to)
+    resplit(o) { const P = PAL.sun; sparks(o.x, o.y, 38, 5, P, 200); for (const d of (o.to || []).slice(0, 2)) arrow({ x: o.x, y: o.y, tx: d.x, ty: d.y, k: 0.8, z0: 38, v: 900, spiral: 1, onEnd: () => { C.hit(d.x, d.y, 38, { pal: P, light: 1, ang: 0, f: d.x > o.x ? 1 : -1 }); if (o.onHit) o.onHit(d); } }); },
+    // กดหัว: an arrow from the rain lands right beside one of them and it ducks: a down-chevron and a little dust
+    pinDown(o) { bit('chev', o.x, o.y, 96, 0, 0, -70, 0.45, { pal: PAL.ember, sz: 8, flip: 1 }); dusts(o.x + rnd(-14, 14), o.y + 6, 1, 14); }
+  });
   C.play = (id, o) => { if (!R[id]) return; const pv = RN; useR(o && o.rune); try { if (RN && RN.echo && !(o && o._echo)) add({ T: 0.02, delay: 0.15, L: 1, d() {}, u() { if (this.k) return; this.k = 1; ECH = 1; try { R[id](Object.assign({}, o, { _echo: 1, onHit: null, onEnd: null, onLand: null })); } finally { ECH = 0; } } }); return R[id](o); } finally { useR(pv); } };
   C.setRune = r => { C.rune = r || null; useR(null); };
   C.ids = Object.keys(R);
@@ -1095,6 +1111,7 @@
       if (st.mom && Math.random() < 0.35) { const a = rnd(0, TAU); bit('streak', st.x + Math.cos(a) * 28, st.y + Math.sin(a) * 11, rnd(4, 44), -Math.sin(a) * 170, Math.cos(a) * 75, 50, 0.22, { pal: PAL.gold, sz: 3.5 }); }
       if (st.toxic && Math.random() < 0.3) bit('bubble', st.x + rnd(-16, 16), st.y, rnd(10, C.HP * 0.9), rnd(-10, 10), 0, rnd(30, 80), 0.5, { pal: PAL.venom, sz: rnd(3, 5) });
       if (st.tempo && Math.random() < 0.15 + 0.5 * st.tempo) bit('streak', st.x - st.f * rnd(4, 20), st.y + rnd(-8, 8), rnd(6, C.HP * 0.9), -st.f * rnd(160, 300), 0, 0, 0.18, { pal: PAL.chi, sz: 3.5 });
+      if (st.rapid && Math.random() < 0.3) bit('streak', st.x + st.f * 24, st.y + rnd(-4, 4), C.HP * 0.58 + rnd(-12, 12), st.f * rnd(160, 300), 0, 0, 0.16, { pal: PAL.sun, sz: 3.5 });
       if (st.full && Math.random() < 0.6) bit('star', st.x + rnd(-22, 22), st.y, rnd(C.HP * 0.3, C.HP), 0, 0, rnd(30, 60), 0.4, { pal: PAL.gold, sz: rnd(4, 7) }); }
     if (st.combo !== cPrev) { if (st.combo > cPrev) cPop = 0; cPrev = st.combo; } cPop += dt;
   };
