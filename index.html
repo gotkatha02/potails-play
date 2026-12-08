@@ -10,7 +10,24 @@
   #hud{position:fixed;left:10px;top:8px;color:#fff8e8;font-weight:800;font-size:15px;text-shadow:0 2px 0 #4a2f22,0 0 5px #4a2f22;pointer-events:none}
   #hud small{display:block;font-weight:600;font-size:12px}
   .btn{position:fixed;right:10px;border:3px solid #5a3a22;box-shadow:0 3px 0 #5a3a22;border-radius:12px;background:#f3e3c3;color:#4a2a14;font:800 13px system-ui,"Noto Sans Thai",sans-serif;padding:7px 10px;cursor:pointer}
-  #bMood{top:10px} #bLayer{top:54px} #bLight{top:98px} #bMaps{top:142px}
+  #bMood{top:10px} #bLayer{top:54px} #bLight{top:98px} #bMaps{top:142px} #bChar{top:10px;right:124px} #bBag{top:54px;right:124px}
+  #mpBar i{background:linear-gradient(#7ac8ff,#2a74d8)}
+  .sk,.fl{position:fixed;border-radius:50%;border:3px solid #5a3a22;box-shadow:0 3px 0 #5a3a22;background:#f3e3c3;color:#4a2a14;font:800 11px system-ui,"Noto Sans Thai",sans-serif;padding:0;touch-action:none;user-select:none;overflow:hidden;line-height:1.1}
+  .sk{width:60px;height:60px} .sk span,.fl span{position:relative;z-index:2;pointer-events:none}
+  .sk i,.fl i{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .sk b,.fl b{position:absolute;z-index:3;right:4px;bottom:2px;font-size:10px;color:#7a5030;pointer-events:none}
+  .sk.no{filter:grayscale(.7) brightness(.85)}
+  #s0{right:128px;bottom:22px} #s1{right:132px;bottom:92px} #s2{right:74px;bottom:140px} #s3{right:8px;bottom:136px}
+  .fl{width:50px;height:50px;bottom:14px} #f0{left:14px} #f1{left:72px} #f2{left:130px}
+  #win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:none;width:min(560px,94vw);max-height:92vh;max-height:92dvh;overflow-y:auto;box-sizing:border-box;background:#f6ead0;border:4px solid #5a3a22;border-radius:16px;box-shadow:0 6px 0 #5a3a22;color:#4a2a14;font:600 14px system-ui,"Noto Sans Thai",sans-serif;padding:12px 14px}
+  #win h3{margin:0 0 8px;font-size:18px} #win .x{float:right;border:2px solid #5a3a22;border-radius:9px;background:#e9b0a0;font:800 13px system-ui,"Noto Sans Thai",sans-serif;padding:3px 10px;cursor:pointer}
+  #win .row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed #c9ad86}
+  #win .row .n{width:70px;font-weight:800} #win .row .v{width:34px;font-size:18px;font-weight:900;text-align:right} #win .row .d{flex:1;font-size:12px;color:#7a5030}
+  #win .row button{border:2px solid #5a3a22;border-radius:9px;background:#ffd98a;font:900 15px system-ui;width:40px;height:34px;cursor:pointer} #win .row button:disabled{opacity:.35}
+  #win .grid{display:flex;flex-wrap:wrap;gap:8px} #win .cell{width:86px;border:2px solid #c9ad86;border-radius:10px;background:#fff7e6;text-align:center;padding:6px 2px;font-size:12px}
+  #win .cell .gem{width:22px;height:22px;margin:2px auto 4px;transform:rotate(45deg);border:2px solid #3a2414;border-radius:3px} #win .cell .c{font:900 16px system-ui}
+  #win .tabs{display:flex;gap:6px;margin:0 0 8px} #win .tabs button{flex:1;border:2px solid #5a3a22;border-radius:9px;background:#f3e3c3;font:800 13px system-ui,"Noto Sans Thai",sans-serif;padding:5px} #win .tabs button.on{background:#ffd98a}
+  #win p{margin:6px 0;font-size:13px;color:#7a5030}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}
   #list{position:fixed;left:8px;right:8px;top:8px;z-index:50;display:none;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);box-sizing:border-box;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:rgba(40,26,20,.86);border:3px solid #5a3a22;border-radius:12px;padding:8px}
   #list button{flex:1 1 130px;border:2px solid #5a3a22;border-radius:9px;background:#f3e3c3;color:#4a2a14;font:700 13px system-ui,"Noto Sans Thai",sans-serif;padding:6px 10px;text-align:left;cursor:pointer}
@@ -19,7 +36,7 @@
   #bAtk{position:fixed;right:22px;bottom:26px;width:92px;height:92px;border-radius:50%;border:4px solid #5a3a22;box-shadow:0 4px 0 #5a3a22;background:#f7c66a;color:#4a2a14;font:900 18px system-ui,"Noto Sans Thai",sans-serif;touch-action:none;user-select:none}
   #bAtk.on{background:#ffde8a;transform:translateY(2px)}
   #kills{position:fixed;left:10px;top:58px;color:#fff6dc;font:800 13px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 1px 2px #000}
-  #rpg{position:fixed;left:10px;top:78px;width:190px;color:#fff6dc;font:800 13px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 1px 2px #000;pointer-events:none}
+  #rpg{position:fixed;left:10px;top:78px;width:190px;white-space:nowrap;color:#fff6dc;font:800 13px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 1px 2px #000;pointer-events:none}
   #rpg .bar{height:11px;border:2px solid #4a2a14;border-radius:7px;background:rgba(40,20,10,.7);overflow:hidden;margin:3px 0}
   #rpg .bar i{display:block;height:100%;width:0;transition:width .15s}
   #hpBar i{background:linear-gradient(#ff7a5a,#d8382a)} #xpBar{height:7px!important} #xpBar i{background:linear-gradient(#ffe48a,#e8a92a)}
@@ -34,8 +51,13 @@
 <button class="btn" id="bLayer">ชั้นภาพ: ครบ</button>
 <button class="btn" id="bLight">แสง: เปิด</button>
 <button class="btn" id="bMaps">แผนผังแมพ</button>
+<button class="btn" id="bChar">ตัวละคร</button>
+<button class="btn" id="bBag">กระเป๋า</button>
 <button id="bAtk">โจมตี</button><div id="kills"></div>
-<div id="rpg"><span id="lvTxt"></span><div class="bar" id="hpBar"><i></i></div><div class="bar" id="xpBar"><i></i></div><small id="matTxt"></small></div>
+<div id="rpg"><span id="lvTxt"></span><div class="bar" id="hpBar"><i></i></div><div class="bar" id="mpBar"><i></i></div><div class="bar" id="xpBar"><i></i></div><small id="matTxt"></small></div>
+<button class="sk" id="s0"></button><button class="sk" id="s1"></button><button class="sk" id="s2"></button><button class="sk" id="s3"></button>
+<button class="fl" id="f0"></button><button class="fl" id="f1"></button><button class="fl" id="f2"></button>
+<div id="win"></div>
 <div id="dead">ล้มแล้ว... กลับจุดเริ่มต้น</div>
 <div id="list"></div>
 <div id="fade"></div>
@@ -44,6 +66,9 @@
 <script src="wolfspr/swords.js"></script>
 <script src="wolfspr/hero.js"></script>
 <script src="maps5/index.js"></script>
+<script>window.FX2_IMG_BASE = "wolffx/img/";</script>
+<script src="wolffx/fx2.js"></script>
+<script src="wolffx/recipes.js"></script>
 <script>
 {
   // Map v5: every part is its own layer, drawn in this order:
@@ -109,7 +134,9 @@
   const sizeK = p => { const d = DEF[p.k], i = im(p.k); return (d.w ? d.w * HERO / i.width : d.h * HERO / i.height) * p.s; };
 
   // input
-  addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; });
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys[k] = 1; if (e.repeat) return;
+    const si = SK.findIndex(S => S.k === k); if (si >= 0) cast(si); const fi = FL.findIndex(F => F.k === k); if (fi >= 0) drink(fi);
+    if (k === 'k') document.getElementById('bChar').click(); if (k === 'b') document.getElementById('bBag').click(); });
   { const b = document.getElementById('bAtk'), on = v => e => { e.preventDefault(); e.stopPropagation(); atkHeld = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointerleave', on(false)); b.addEventListener('pointercancel', on(false)); }
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
   cv.addEventListener('pointerdown', e => { joy.on = true; joy.x0 = joy.x = e.clientX; joy.y0 = joy.y = e.clientY; cv.setPointerCapture(e.pointerId); });
@@ -166,43 +193,54 @@
   const curve = (T_, lv, c) => { let i = 0; while (i < T_.length - 2 && lv > T_[i + 1][0]) i++; const a = T_[i], b = T_[i + 1], u = Math.max(0, Math.min(1.2, (lv - a[0]) / (b[0] - a[0]))); return a[c] * Math.pow(b[c] / a[c], u); };
   const ROLE = { 'ฝูง': { hp: 2, k: 1, dmg: 0.03, xp: 1, reach: 70 }, 'ประชิด': { hp: 3, k: 1, dmg: 0.06, xp: 3, reach: 85 }, 'ระยะไกล': { hp: 3, k: 0.7, dmg: 0.05, xp: 3, reach: 260, shoot: 1 },
     'พิเศษ': { hp: 4, k: 0.5, dmg: 0.12, xp: 10, reach: 100 }, 'บอส': { hp: 5, k: 1, dmg: 0.1, xp: 80, reach: 130 } };
+  const ATTR = [['str', 'พลัง', 'ดาเมจระยะใกล้ +3%'], ['agi', 'ว่องไว', 'ความเร็วโจมตี +1.5% · หลบ +2%'], ['vit', 'อึด', 'เลือด +4% · ดาเมจที่โดน -2%'], ['int', 'ปัญญา', 'มานา +4%'], ['dex', 'แม่น', 'ดาเมจยิง +3% (หมาป่ายังไม่ได้ใช้)'], ['luk', 'โชค', 'คริติคอล +1% · วัตถุดิบตก +1%']];
+  const A10 = k => Math.floor(((rp.at || {})[k] || 5) / 10), attrCost = v => v < 40 ? 1 : v < 70 ? 2 : 3;
+  const dmgMul = () => (1 + 0.03 * A10('str')) * (buffT > 0 ? 1.25 : 1), aspd = () => 1 + 0.015 * A10('agi'), evade = () => Math.min(0.5, 0.02 * A10('agi')), taken = () => Math.max(0.5, 1 - 0.02 * A10('vit'));
+  const critC = () => 0.05 + 0.01 * A10('luk'), dropMul = () => 1 + 0.01 * A10('luk');
+  const maxHp = () => Math.round(curve(STAB, rp.lv, 1) * (1 + 0.04 * A10('vit'))), maxMp = () => Math.round((40 + 3 * rp.lv) * (1 + 0.04 * A10('int')));
+  let buffT = 0;
   const heroMaxHp = lv => Math.round(curve(STAB, lv, 1)), weapon = lv => curve(WTAB, lv, 1), xpNeed = lv => Math.round(20 * Math.pow(lv, 1.7));
-  const SAVE = 'potails_rpg_v1', rp = Object.assign({ lv: 1, xp: 0, pts: 0, mats: {} }, (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })());
-  rp.hp = heroMaxHp(rp.lv); let hurtT = 0, calmT = 9, deadT = 0, saveT = 0;
+  const SAVE = 'potails_rpg_v1', rp = Object.assign({ lv: 1, xp: 0, pts: 0, mats: {}, at: { str: 15, agi: 15, vit: 5, int: 5, dex: 5, luk: 5 }, fl: [3, 3, 3], flk: 0 }, (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })());
+  rp.hp = maxHp(); rp.mp = maxMp(); let hurtT = 0, calmT = 9, deadT = 0, saveT = 0;
   const shots = [], drops = [];
-  const saveRp = () => { try { localStorage.setItem(SAVE, JSON.stringify({ lv: rp.lv, xp: rp.xp, pts: rp.pts, mats: rp.mats })); } catch (e) {} };
+  const saveRp = () => { try { localStorage.setItem(SAVE, JSON.stringify({ lv: rp.lv, xp: rp.xp, pts: rp.pts, mats: rp.mats, at: rp.at, fl: rp.fl, flk: rp.flk })); } catch (e) {} };
   function hud() {
-    const mx = heroMaxHp(rp.lv), z = MAT[ZONE(L ? L.key : '')];
+    const mx = maxHp(), z = MAT[ZONE(L ? L.key : '')];
     document.getElementById('lvTxt').textContent = 'Lv ' + rp.lv + ' · เลือด ' + Math.ceil(rp.hp) + '/' + mx + '';
     document.querySelector('#hpBar i').style.width = (100 * rp.hp / mx) + '%';
+    document.querySelector('#mpBar i').style.width = (100 * rp.mp / maxMp()) + '%';
     document.querySelector('#xpBar i').style.width = (100 * rp.xp / xpNeed(rp.lv)) + '%';
     document.getElementById('matTxt').textContent = (rp.pts ? 'แต้มค่าพลัง ' + rp.pts + ' · ' : '') + z[0] + ' ' + (rp.mats[z[0]] || 0) + ' · ' + z[1] + ' ' + (rp.mats[z[1]] || 0);
   }
   function gainXp(n) {
     rp.xp += n;
-    while (rp.xp >= xpNeed(rp.lv) && rp.lv < 99) { rp.xp -= xpNeed(rp.lv); rp.lv++; rp.pts += 3; rp.hp = heroMaxHp(rp.lv); pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.5, txt: 'เลเวลอัป! Lv ' + rp.lv, c: '#8affc0', big: 1 }); }
+    while (rp.xp >= xpNeed(rp.lv) && rp.lv < 99) { rp.xp -= xpNeed(rp.lv); rp.lv++; rp.pts += 3; rp.hp = maxHp(); rp.mp = maxMp(); pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.5, txt: 'เลเวลอัป! Lv ' + rp.lv, c: '#8affc0', big: 1 }); }
     saveRp();
   }
   function hurtHero(dmg) {
     if (deadT > 0 || busy) return;
-    rp.hp -= dmg; hurtT = 0.35; calmT = 0;
+    dmg *= taken(); rp.hp -= dmg; hurtT = 0.35; calmT = 0;
     pops.push({ x: hero.x, y: hero.y, z: HP * 1.05, t: 0, txt: '-' + Math.round(dmg), c: '#ff6a5a' });
     if (rp.hp <= 0) { rp.hp = 0; deadT = 2.2; hero.atk = null; document.getElementById('dead').style.display = 'flex'; }
     hud();
   }
   function dropLoot(m) {
     const z = MAT[ZONE(L.key)], r = m.d.role, give = (name, n, c) => { for (let i = 0; i < n; i++) drops.push({ x: m.x + rnd(-30, 30), y: m.y + rnd(-14, 14), z: 40, vz: rnd(120, 200), name, c, t: 0 }); };
-    if (Math.random() < 0.1) give(z[0], 1, z[2]);
-    if (r === 'พิเศษ' && Math.random() < 0.1) give(z[1], 1, '#c48aff');
+    if (Math.random() < 0.1 * dropMul()) give(z[0], 1, z[2]);
+    if (r === 'พิเศษ' && Math.random() < 0.1 * dropMul()) give(z[1], 1, '#c48aff');
     if (r === 'บอส') { give('ชิ้นส่วน' + m.d.name, 1, '#ff9a3a'); give(z[1], 5, '#c48aff'); give(z[0], 10, z[2]); }
   }
   function rpgStep(dt) {
-    if (deadT > 0) { if ((deadT -= dt) <= 0) { document.getElementById('dead').style.display = 'none'; rp.hp = heroMaxHp(rp.lv); hero.x = L.spawn[0]; hero.y = L.spawn[1]; for (const m of mons) m.aggro = 0; shots.length = 0; hud(); } return; }
+    if (deadT > 0) { if ((deadT -= dt) <= 0) { document.getElementById('dead').style.display = 'none'; rp.hp = maxHp(); rp.mp = maxMp(); hero.x = L.spawn[0]; hero.y = L.spawn[1]; for (const m of mons) m.aggro = 0; shots.length = 0; hud(); } return; }
     hurtT = Math.max(0, hurtT - dt); calmT += dt;
-    const mx = heroMaxHp(rp.lv); if (calmT > 5 && rp.hp < mx) { rp.hp = Math.min(mx, rp.hp + mx * 0.03 * dt); if ((saveT += dt) > 0.25) { saveT = 0; hud(); } }
+    const mm = maxMp(); if (rp.mp < mm) rp.mp = Math.min(mm, rp.mp + mm * 0.025 * dt);
+    for (let i = hots.length - 1; i >= 0; i--) { const h = hots[i], k = Math.min(dt, h.t); h.t -= dt; rp.hp = Math.min(maxHp(), rp.hp + h.hp * k); rp.mp = Math.min(mm, rp.mp + h.mp * k); if (h.t <= 0) hots.splice(i, 1); }
+    buffT = Math.max(0, buffT - dt); for (let i = 0; i < 4; i++) cdT[i] = Math.max(0, cdT[i] - dt);
+    if ((uiT += dt) > 0.1) { uiT = 0; hud(); skUi(); }
+    const mx = maxHp(); if (calmT > 5 && rp.hp < mx) { rp.hp = Math.min(mx, rp.hp + mx * 0.03 * dt); if ((saveT += dt) > 0.25) { saveT = 0; hud(); } }
     for (let i = shots.length - 1; i >= 0; i--) {
       const b = shots[i]; b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt;
-      if (Math.hypot(b.x - hero.x, b.y - hero.y) < 26) { hurtHero(b.dmg); shots.splice(i, 1); continue; }
+      if (Math.hypot(b.x - hero.x, b.y - hero.y) < 26) { if (Math.random() < evade()) pops.push({ x: hero.x, y: hero.y, z: HP * 1.05, t: 0, txt: 'หลบ', c: '#bfe8ff' }); else hurtHero(b.dmg); shots.splice(i, 1); continue; }
       if (b.t > 2.2 || !walk(b.x, b.y)) shots.splice(i, 1);
     }
     for (let i = drops.length - 1; i >= 0; i--) {
@@ -226,6 +264,104 @@
     if (hurtT <= 0) return; const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.72);
     gr.addColorStop(0, 'rgba(255,0,0,0)'); gr.addColorStop(1, 'rgba(220,20,10,' + (hurtT / 0.35 * 0.45).toFixed(3) + ')'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   }
+
+  // ---- wolf skills (2026-12-08): the hero lab's effects (wolffx/fx2.js + recipes.js) played by a hidden WolfFX2.Stage,
+  // drawn over the map at the hero; the lab's 3 dummies stand for "the monsters in front at that distance" ----
+  const SK = [{ id: 1, n: 'ใบมีดวายุ', cd: 4, mp: 10, k: '1' }, { id: 2, n: 'เขี้ยวรัตติกาล', cd: 7, mp: 15, k: '2' }, { id: 3, n: 'หอนจันทร์', cd: 18, mp: 20, k: '3', buff: 8 }, { id: 4, n: 'ฟันกางเขน', cd: 9, mp: 18, k: '4' }];
+  const FL = [{ n: 'เลือด', hp: 0.4, mp: 0, c: '#e8483a', k: 'z' }, { n: 'มานา', hp: 0, mp: 0.5, c: '#3a8ae8', k: 'x' }, { n: 'ผสม', hp: 0.2, mp: 0.25, c: '#b05ae0', k: 'c' }];
+  const cdT = [0, 0, 0, 0], hots = []; let uiT = 0, fxSt = null, skill = null, fxK = 0, fxBlank = null;
+  function fxInit() {
+    const FX = window.WolfFX2, R = window.WOLF_FX2_RECIPES; if (!FX || !R) return;
+    const st = new FX.Stage(document.createElement('canvas'), { G: { targets: false, nums: false, zoom: 0, cam: 1, distort: 0, smoke: 0.3, glow: 0.6, bloom: 0.5 } });
+    st.drawBg = function (gg) { gg.clearRect(0, 0, this.W, this.H); };
+    const hc = st.heroCell.bind(st); st.heroCell = function () { if (this._r && this._hide) { if (!fxBlank || fxBlank.width !== this.cell.width) { fxBlank = document.createElement('canvas'); fxBlank.width = this.cell.width; fxBlank.height = this.cell.height; } return fxBlank; } return hc(); };
+    st.hitTarget = function (T, e) { skillHit(T.i, e); };
+    st.load('wolfspr/').then(() => { fxSt = st; }).catch(() => {});
+    for (const k of SK) k.rec = R.find(r => r.id === k.id);
+  }
+  function skillHit(i, e) {   // a lab dummy was hit: hit the living monsters in front whose distance is nearest to that dummy
+    const u = HP / 188, tx = fxSt.tg.map(T => T.x * u);
+    for (const m of mons) {
+      if (m.dead || m.born > 0) continue;
+      const dx = (m.x - hero.x) * hero.face, dy = m.y - hero.y; if (dx < -40 || dx > tx[2] + 90 || Math.abs(dy) > 95) continue;
+      let best = 0; for (let j = 1; j < 3; j++) if (Math.abs(dx - tx[j]) < Math.abs(dx - tx[best])) best = j; if (best !== i) continue;
+      const crit = Math.random() < critC(), dmg = Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * (e.dmg || 0) / 100 * rnd(0.9, 1.1) * (crit ? 1.5 : 1)));
+      if (dmg <= 0) continue; hitMon(m, dmg, crit);
+    }
+  }
+  function cast(i) {
+    const S = SK[i]; if (!fxSt || !S.rec || (skill && skill.act) || deadT > 0 || busy || hero.atk) return;
+    if (cdT[i] > 0) return; if (rp.mp < S.mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
+    rp.mp -= S.mp; cdT[i] = S.cd; fxSt.play(S.rec); fxSt._hide = 0; skill = { S, act: 1 }; if (S.buff) { buffT = S.buff; pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.3, txt: 'ดาเมจ +25% · ' + S.buff + ' วิ', c: '#ffe08a', big: 1 }); }
+    hud(); skUi();
+  }
+  function skillStep(dt) {
+    if (!skill || !fxSt) return;
+    fxSt.update(dt);
+    if (skill.act && fxSt.T >= fxSt.endT) { skill.act = 0; fxSt._hide = 1; }
+    if (!skill.act && !fxSt.busy()) { skill = null; cv.style.transform = ''; return; }
+    let sx = 0, sy = 0; for (const q of fxSt.shk) { const f = 1 - q.age / q.dur, a = q.amp * 0.6 * f * f; sx += Math.sin(q.age * q.freq * 6.1 + 1.3) * a; sy += Math.cos(q.age * q.freq * 5.3) * a * 0.75; }
+    cv.style.transform = sx || sy ? 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)' : '';
+  }
+  function drawSkillDark() {   // the lab's 'darken' covers the whole screen here
+    if (!skill || !fxSt) return;
+    for (const d of fxSt.dark) { const e = d.e, f = fxSt.envelope(d.age, e.in, e.hold, e.out) * e.a; g.fillStyle = fxSt.rgba(d.rgb, f * 0.45); g.fillRect(0, 0, W, H); }
+  }
+  function drawSkill(X, Y, s) {   // the lab stage drawn at the hero: 1 lab unit = 1 sprite pixel = s * HP / 188 screen pixels
+    const k = s * HP / 188, M = 2.4; if (Math.abs(k - fxK) > 0.005) { fxK = k; fxSt.G.cam = 1 / M; fxSt.resize(720 * k * M, 370 * k * M, 1); }   // a big margin so smoke and glow are not cut off at the edge
+    const dk = fxSt.dark; fxSt.dark = []; fxSt._r = 1; fxSt.render(); fxSt._r = 0; fxSt.dark = dk;
+    g.save(); g.translate(X(hero.x), Y(hero.y)); g.scale(hero.face, 1); g.drawImage(fxSt.comp, -(fxSt.W / 2 - 180 * k), -(fxSt.H / 2 + 125 * k)); g.restore();
+  }
+  function hitMon(m, dmg, crit) {
+    m.hp -= dmg; m.hit = 0.22; m.kx = hero.face * 14; m.alert = 1; m.aggro = 1;
+    pops.push({ x: m.x + rnd(-18, 18), y: m.y, z: m.d.h * 51.2 * 1.2 + 22, t: 0, txt: crit ? dmg + '!' : '' + dmg, c: crit ? '#ffb02a' : null, big: crit });
+    if (m.hp <= 0) killMon(m);
+  }
+  function killMon(m) {
+    m.dead = 2.4; m.dt = 0; m.atk = 0; m.wind = 0; kills++; document.getElementById('kills').textContent = 'ฟาร์มแล้ว ' + kills + ' ตัว';
+    gainXp(Math.max(1, Math.round(m.R.xp * (2 + m.lv) * (rp.lv - m.lv > 6 ? 0.2 : 1)))); dropLoot(m);
+    if (++rp.flk >= 12) { rp.flk = 0; rp.fl = rp.fl.map(c => Math.min(3, c + 1)); } hud();
+    if (!m.d.anim) pops.push({ x: m.x, y: m.y, z: m.d.h * 30, t: 0, puff: 1 });
+  }
+  function drink(i) {
+    if (deadT > 0 || rp.fl[i] <= 0) return; const F = FL[i]; rp.fl[i]--;
+    hots.push({ t: 3, hp: maxHp() * F.hp / 3, mp: maxMp() * F.mp / 3 }); pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'ดื่มขวด' + F.n, c: F.c }); saveRp(); skUi();
+  }
+  const skEl = [0, 1, 2, 3].map(i => document.getElementById('s' + i)), flEl = [0, 1, 2].map(i => document.getElementById('f' + i));
+  skEl.forEach((b, i) => { b.innerHTML = '<i></i><span>' + SK[i].n + '</span><b>' + SK[i].k + '</b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); cast(i); }); });
+  flEl.forEach((b, i) => { b.innerHTML = '<i></i><span></span><b>' + FL[i].k.toUpperCase() + '</b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); drink(i); }); });
+  let skLast = '';
+  function skUi() {
+    const st = cdT.map(c => Math.ceil(c * 4)).join() + '|' + rp.fl.join() + '|' + Math.floor(rp.mp) + '|' + (skill && skill.act ? 1 : 0); if (st === skLast) return; skLast = st;
+    skEl.forEach((b, i) => { const S = SK[i], c = cdT[i] / S.cd; b.querySelector('i').style.background = c > 0 ? 'conic-gradient(rgba(40,20,10,.55) ' + (c * 360) + 'deg, transparent 0)' : ''; b.classList.toggle('no', rp.mp < S.mp || !fxSt); });
+    flEl.forEach((b, i) => { const F = FL[i], v = rp.fl[i] / 3; b.querySelector('i').style.background = 'linear-gradient(to top,' + F.c + ' ' + (v * 100) + '%, transparent 0)'; b.querySelector('span').textContent = rp.fl[i]; b.classList.toggle('no', !rp.fl[i]); });
+  }
+  // windows: character (attributes) and bag
+  const win = document.getElementById('win');
+  function winChar() {
+    let h = '<button class="x" data-x>✕ ปิด</button><h3>ตัวละคร · Lv ' + rp.lv + '</h3><p>แต้มเหลือ <b>' + rp.pts + '</b> · ค่า 1-39 ใช้ 1 แต้ม · 40-69 ใช้ 2 · 70-98 ใช้ 3 · สูงสุด 99</p>';
+    for (const [k, n, d] of ATTR) { const v = rp.at[k], c = attrCost(v); h += '<div class="row"><span class="n">' + n + '</span><span class="v">' + v + '</span><span class="d">ทุก 10: ' + d + '</span><button data-a="' + k + '" ' + (rp.pts < c || v >= 99 ? 'disabled' : '') + '>+' + (c > 1 ? '<small>' + c + '</small>' : '') + '</button></div>'; }
+    h += '<p>เลือด ' + maxHp() + ' · มานา ' + maxMp() + ' · ดาเมจอาวุธ ' + Math.round(weapon(rp.lv) * dmgMul()) + ' · ความเร็วโจมตี ' + Math.round(aspd() * 100) + '% · หลบ ' + Math.round(evade() * 100) + '% · คริติคอล ' + Math.round(critC() * 100) + '% · ดาเมจที่โดน ' + Math.round(taken() * 100) + '%</p>';
+    win.innerHTML = h; win.style.display = 'block';
+  }
+  function winBag(tab) {
+    tab = tab || 'mat'; const z = Object.keys(rp.mats).filter(k => rp.mats[k] > 0);
+    const col = n => { for (const k in MAT) { if (MAT[k][0] === n) return MAT[k][2]; if (MAT[k][1] === n) return '#c48aff'; } return '#ff9a3a'; };
+    let h = '<button class="x" data-x>✕ ปิด</button><h3>กระเป๋า</h3><div class="tabs"><button data-t="mat" class="' + (tab === 'mat' ? 'on' : '') + '">วัตถุดิบ</button><button data-t="item" class="' + (tab === 'item' ? 'on' : '') + '">ไอเทม</button><button data-t="fl" class="' + (tab === 'fl' ? 'on' : '') + '">ขวดยา</button></div>';
+    if (tab === 'mat') h += z.length ? '<div class="grid">' + z.map(n => '<div class="cell"><div class="gem" style="background:' + col(n) + '"></div>' + n + '<div class="c">' + rp.mats[n] + '</div></div>').join('') + '</div><p>วัตถุดิบเก็บแยก ไม่กินช่องกระเป๋า ใช้คราฟต์ของที่ช่างในเมือง (ยังไม่เปิด)</p>' : '<p>ยังไม่มีวัตถุดิบ ฆ่ามอนแล้ววัตถุดิบจะตก</p>';
+    if (tab === 'item') h += '<p>ยังไม่มีไอเทม ระบบไอเทมรอทำหลังแมพและมอนครบ</p>';
+    if (tab === 'fl') h += FL.map((F, i) => '<div class="row"><span class="n" style="color:' + F.c + '">ขวด' + F.n + '</span><span class="v">' + rp.fl[i] + '</span><span class="d">' + (F.hp ? 'ฟื้นเลือด ' + F.hp * 100 + '% ' : '') + (F.mp ? 'ฟื้นมานา ' + F.mp * 100 + '% ' : '') + 'ใน 3 วิ · ปุ่ม ' + F.k.toUpperCase() + '</span></div>').join('') + '<p>มีขวดละ 3 ครั้ง ฆ่ามอนครบ 12 ตัว ทุกขวดได้คืน 1 ครั้ง</p>';
+    win.innerHTML = h; win.style.display = 'block'; win.dataset.w = 'bag';
+  }
+  win.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.x != null) { win.style.display = 'none'; return; }
+    if (t.dataset.t) { winBag(t.dataset.t); return; }
+    const k = t.dataset.a; if (k) { const c = attrCost(rp.at[k]); if (rp.pts >= c && rp.at[k] < 99) { const hpF = rp.hp / maxHp(); rp.pts -= c; rp.at[k]++; rp.hp = hpF * maxHp(); saveRp(); hud(); } winChar(); }
+  });
+  win.addEventListener('pointerdown', e => e.stopPropagation());
+  document.getElementById('bChar').onclick = () => { win.dataset.w = 'char'; winChar(); };
+  document.getElementById('bBag').onclick = () => winBag();
 
   // ---- monsters (owner 2026-12-06): one standing picture each, moved by code; they wander in their zone and turn to look at the hero ----
   let mons = [];
@@ -264,22 +400,19 @@
       if (m.dead || m.born > 0) continue;
       const dx = (m.x - hero.x) * hero.face, dy = m.y - hero.y;
       if (dx < -25 || dx > 125 || Math.abs(dy) > 70) continue;
-      const crit = Math.random() < 0.05, dmg = Math.max(1, Math.round(weapon(rp.lv) * [1, 1, 1.5][hero.combo] * rnd(0.9, 1.1) * (crit ? 1.5 : 1)));
-      m.hp -= dmg; m.hit = 0.22; m.kx = hero.face * 14; m.alert = 1; m.aggro = 1;
-      pops.push({ x: m.x + rnd(-18, 18), y: m.y, z: m.d.h * 51.2 * 1.2 + 22, t: 0, txt: crit ? dmg + '!' : '' + dmg, c: crit ? '#ffb02a' : null, big: crit });
-      if (m.hp <= 0) { m.dead = 2.4; m.dt = 0; m.atk = 0; m.wind = 0; kills++; document.getElementById('kills').textContent = 'ฟาร์มแล้ว ' + kills + ' ตัว';
-        gainXp(Math.max(1, Math.round(m.R.xp * (2 + m.lv) * (rp.lv - m.lv > 6 ? 0.2 : 1)))); dropLoot(m); hud(); if (!m.d.anim) pops.push({ x: m.x, y: m.y, z: m.d.h * 30, t: 0, puff: 1 }); }
+      const crit = Math.random() < critC(), dmg = Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * [1, 1, 1.5][hero.combo] * rnd(0.9, 1.1) * (crit ? 1.5 : 1)));
+      hitMon(m, dmg, crit);
     }
   }
   function atkStep(dt) {
     if (!rigMeta) return;
     if (hero.atk) {
       const a = hero.atk, hitT = (rigMeta.hits[a] || rigMeta.durations[a] * 0.4) / 1.6, dur = rigMeta.durations[a] / 1.6;
-      const t0 = hero.at; hero.at += dt;
+      const t0 = hero.at; hero.at += dt * aspd();
       if (t0 < hitT && hero.at >= hitT) strike();
       if (hero.at >= dur) { hero.atk = null; hero.combo = (hero.combo + 1) % 3; }
     }
-    if (!hero.atk && deadT <= 0 && (atkHeld || keys[' '] || keys.j)) { hero.atk = 'attack' + (hero.combo + 1); hero.at = 0; }
+    if (!hero.atk && deadT <= 0 && !(skill && skill.act) && (atkHeld || keys[' '] || keys.j)) { hero.atk = 'attack' + (hero.combo + 1); hero.at = 0; }
   }
   function monStep(dt) {
     for (const m of mons) {
@@ -310,7 +443,7 @@
       // attack: a wind-up the player can read, then the hit lands if the hero is still in reach
       if (m.wind > 0) { m.wind -= dt; if (m.wind <= 0) { const dmg = curve(STAB, m.lv, 1) * m.R.dmg * rnd(0.85, 1.15);
           if (m.R.shoot) { const dd = Math.max(1, dh); shots.push({ x: m.x, y: m.y, vx: (hero.x - m.x) / dd * 380, vy: (hero.y - m.y) / dd * 380, t: 0, dmg }); }
-          else if (dh < m.R.reach + 25) hurtHero(dmg); } }
+          else if (dh < m.R.reach + 25) { if (Math.random() < evade()) pops.push({ x: hero.x, y: hero.y, z: HP * 1.05, t: 0, txt: 'หลบ', c: '#bfe8ff' }); else hurtHero(dmg); } } }
       else if (m.aggro && deadT <= 0 && m.acd <= 0 && dh < m.R.reach + (m.R.shoot ? 60 : 0) && !(m.atk > 0) && !(m.born > 0)) {
         m.wind = m.d.role === 'บอส' ? 0.8 : m.d.role === 'พิเศษ' ? 0.65 : 0.45; m.acd = m.wind + rnd(1.1, 2.2); m.face = hero.x > m.x ? 1 : -1;
         if (m.d.anim) m.atk = m.d.anim.attack[0] / m.d.anim.attack[1];
@@ -360,7 +493,7 @@
     if (joy.on) { const dx = joy.x - joy.x0, dy = joy.y - joy.y0, d = Math.hypot(dx, dy); if (d > 8) { vx = dx / Math.max(d, 50); vy = dy / Math.max(d, 50); } }
     const m = Math.hypot(vx, vy); if (m > 1) { vx /= m; vy /= m; }
     const sp = 230 * HP / 64;   // same strides per second as before the hero grew
-    hero.moving = m > 0.05 && !busy && deadT <= 0;
+    hero.moving = m > 0.05 && !busy && deadT <= 0 && !(skill && skill.act);
     if (hero.atk && hero.moving) { vx *= 0.35; vy *= 0.35; }
     if (hero.moving) {
       if (vx) hero.face = vx > 0 ? 1 : -1;
@@ -369,8 +502,8 @@
     }
     atkStep(dt);
     const a = hero.atk || (hero.moving ? 'run' : 'idle'); if (a !== hero.anim) { hero.anim = a; hero.t = 0; }
-    hero.t += dt * (hero.atk ? 1.6 : 1);
-    doorCool -= dt; monStep(dt); rpgStep(dt);
+    hero.t += dt * (hero.atk ? 1.6 * aspd() : 1);
+    doorCool -= dt; monStep(dt); rpgStep(dt); skillStep(dt);
     if (!busy && doorCool < 0) for (const d of doors) if (hero.x > d.x0 && hero.x < d.x1 && hero.y > d.y0 && hero.y < d.y1) { go(d.to, d.at); break; }
   }
 
@@ -483,12 +616,12 @@
       g.transform(1, 0, (v.p.f ? 0.5 : -0.5) * cap, -0.26 * cap, 0, 0); g.drawImage(sl, -w / 2, -h * (d.foot || 0.98), w, h); g.restore();
     }
     g.globalAlpha = 1;
-    g.globalAlpha = 0.3; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
+    if (!(skill && skill.act)) g.globalAlpha = 0.3; else g.globalAlpha = 0; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
     // sorted draw
     lightsOn.length = 0;
     if (layer !== 2) { for (const m of mons) { if (m.dead > 0 && !(m.d.anim && IMG['_mon/' + m.d.k + '_a'])) continue; const x = X(m.x), y = Y(m.y); if (x > -200 && x < W + 200 && y > -200 && y < H + 300) vis.push({ mon: m, sy: m.y }); } vis.sort((a, b) => a.sy - b.sy); }
     let hi = vis.findIndex(v => v.sy > hero.y); if (hi < 0) hi = vis.length;
-    const drawHero = () => { if (rig) { rig.pose(hero.anim, hero.t); const k = s * HP / 188 * 193 / 795; let lift = 0; for (const b of (L.bridges || [])) if (hero.x > b.x0 && hero.x < b.x1 && hero.y > b.y0 && hero.y < b.y1) lift = b.h * Math.sin(Math.PI * (hero.x - b.x0) / (b.x1 - b.x0)); rig.drawImages(g, [hero.face * k, 0, 0, -k, X(hero.x), Y(hero.y) - lift * s]); } };
+    const drawHero = () => { if (skill && fxSt) { drawSkill(X, Y, s); if (skill.act) return; } if (rig) { rig.pose(hero.anim, hero.t); const k = s * HP / 188 * 193 / 795; let lift = 0; for (const b of (L.bridges || [])) if (hero.x > b.x0 && hero.x < b.x1 && hero.y > b.y0 && hero.y < b.y1) lift = b.h * Math.sin(Math.PI * (hero.x - b.x0) / (b.x1 - b.x0)); rig.drawImages(g, [hero.face * k, 0, 0, -k, X(hero.x), Y(hero.y) - lift * s]); } };
     for (let n = 0; n <= vis.length; n++) {
       if (n === hi) drawHero();
       if (n === vis.length) break;
@@ -540,7 +673,7 @@
       }
     }
     if (light && layer === 0) { lightPass(); lampPass(); }
-    drawHurt();
+    drawSkillDark(); drawHurt();
   }
   function sparkle(sp, x, y, s, p) {
     g.globalCompositeOperation = 'lighter';
@@ -590,7 +723,7 @@
     g.globalCompositeOperation = 'source-over';
   }
 
-  window.__rp = () => rp; window.__mons = () => mons; window.__atk = v => { atkHeld = v; };
+  window.__cast = cast; window.__drink = drink; window.__fx = () => [fxSt, skill]; window.__rp = () => rp; window.__mons = () => mons; window.__atk = v => { atkHeld = v; };
   window.__tp = (x, y, mood, zoom, lay) => { hero.x = x; hero.y = y; if (mood) moodSel = mood; if (zoom) zoomK = zoom; if (lay != null) layer = lay; };   // for screenshot tests
   window.__go = (key, at) => go(key, at);
   window.__hp = () => [L && L.key, hero.x, hero.y];
@@ -598,7 +731,7 @@
   let last = performance.now();
   Promise.all([window.loadWolfHero('wolfspr/').then(h => { rig = h.rig; rigMeta = h.meta; }), loadMap(first)])
     .then(() => {
-      useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1];
+      useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1]; fxInit(); skUi();
       document.getElementById('load').remove(); resize();
       const tick = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt; update(dt); draw(dt); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
