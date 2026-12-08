@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ห้องทดลองสกิลแบบใหม่</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font:600 13px system-ui,"Noto Sans Thai",sans-serif;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#bar{position:fixed;left:8px;bottom:8px;display:flex;gap:6px;z-index:3}
+#bar button,#pn button{font:inherit;color:#fff;background:rgba(30,20,60,.85);border:1px solid #a68cff;border-radius:10px;padding:8px 12px}
+#go{font-size:15px!important;padding:12px 18px!important;background:#6a3cff!important}
+#pn{position:fixed;right:0;top:0;bottom:0;width:min(300px,46vw);background:rgba(16,12,30,.9);overflow:auto;padding:8px 10px;z-index:3;transform:translateX(100%);transition:transform .2s}
+#pn.on{transform:none}
+#pn h4{margin:10px 0 4px;color:#c8b6ff}
+.s{display:grid;grid-template-columns:1fr 44px;gap:0 6px;align-items:center;margin:4px 0}
+.s input{grid-column:1/3;width:100%}
+.s b{font-weight:600}.s i{font-style:normal;text-align:right;color:#ffd76a}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="bar"><button id="go">▶ ใช้สกิล</button><button id="slow">ช้า: ปิด</button><button id="ed">⚙ ปรับค่า</button></div>
+<div id="pn"></div>
+<script>
+// ห้องทดลองสกิลแบบใหม่: thin sharp lines, big but see-through shapes, screen tint while casting,
+// the world goes grey on release (effects stay in colour), many quick hits with damage numbers.
+const DEF = { tint: 0.45, grey: 0.85, vig: 0.55, circle: 1, lineW: 1.6, glow: 1, arrows: 14, speed: 1, hitDmg: 69,
+  numSize: 1, shake: 1, sparks: 1, motes: 1, rays: 1, hue: 265 };
+const SL = [['สีจอตอนร่าย', 'tint', 0, 1, 0.05], ['จอขาวดำตอนปล่อย', 'grey', 0, 1, 0.05], ['ขอบจอมืด', 'vig', 0, 1, 0.05],
+  ['ขนาดวงเวท', 'circle', 0.4, 2, 0.05], ['ความหนาเส้น', 'lineW', 0.6, 5, 0.1], ['แสงเรือง', 'glow', 0, 2.5, 0.05],
+  ['จำนวนศร', 'arrows', 3, 40, 1], ['ความเร็ว', 'speed', 0.4, 2, 0.05], ['ดาเมจต่อดอก', 'hitDmg', 1, 999, 1], ['ขนาดตัวเลข', 'numSize', 0.5, 2.5, 0.05],
+  ['จอสั่น', 'shake', 0, 3, 0.1], ['ประกายตอนโดน', 'sparks', 0, 3, 0.1], ['ฝุ่นแสงตอนร่าย', 'motes', 0, 3, 0.1], ['ลำแสงในฉาก', 'rays', 0, 2, 0.1], ['สีเวท (hue)', 'hue', 0, 360, 1]];
+let P = Object.assign({}, DEF); try { Object.assign(P, JSON.parse(localStorage.getItem('lab_fx_v1') || '{}')); } catch (e) {}
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, K = 1;
+function size() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; K = H / 600; }
+addEventListener('resize', size); size();
+const img = s => { const i = new Image(); i.src = s; return i; };
+const GROUND = img('maps5/forest1/g1_1.webp'), WOLF = img('wolfspr/wolf_sprite.webp');
+const MON = ['forest1_0', 'forest1_1', 'forest1_2', 'forest2_0', 'forest2_1', 'forest1_0'].map(k => img('maps5/_mon/' + k + '.webp'));
+let SPR = null; const sc = document.createElement('script'); sc.src = 'wolfspr/data.js'; sc.onload = () => SPR = window.WOLF_SPR; document.head.appendChild(sc);
+// world in "units": hero at (0,0); y is ground depth (already squashed). Screen = centre + unit*K
+const hero = { x: -230, y: 20 };
+const foes = [[120, -60], [210, 40], [300, -90], [150, 120], [330, 70], [60, 30]].map((p, i) => ({ x: p[0], y: p[1], img: MON[i], h: [62, 58, 56, 52, 60, 62][i], hit: 0, sx: 0 }));
+const SX = x => W / 2 + x * K, SY = y => H * 0.56 + y * K;
+const rnd = (a, b) => a + Math.random() * (b - a), TAU = Math.PI * 2;
+const col = (l, a) => 'hsla(' + P.hue + ',100%,' + l + '%,' + a + ')';
+// ---------- skill timeline ----------
+let sk = null, T = 0, slow = 1, shakeT = 0, shakeA = 0;
+const parts = [], nums = [], motes = [];
+function cast() { if (sk) return; sk = { t: 0, rel: 0.95, fired: 0, hits: 0, done: 0, tot: 0 }; }
+function hitFoe(f, i) {
+  f.hit = 0.14; f.sx = rnd(-1, 1) * 6; sk.tot += P.hitDmg; shakeT = 0.12; shakeA = 4 * P.shake;
+  nums.push({ x: f.x + rnd(-18, 18), y: f.y - f.h - 10 - (sk.hits % 4) * 14, v: P.hitDmg, t: 0, big: 0 });
+  for (let k = 0; k < 7 * P.sparks; k++) { const a = rnd(0, TAU), v = rnd(180, 420); parts.push({ k: 'spark', x: f.x, y: f.y - f.h * 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, t: 0, T: rnd(0.15, 0.3), L: rnd(10, 22) }); }
+  parts.push({ k: 'cross', x: f.x, y: f.y - f.h * 0.5, t: 0, T: 0.18, a: rnd(0, 1) });
+  sk.hits++;
+}
+function arrowsFire() {
+  const n = Math.round(P.arrows);
+  for (let i = 0; i < n; i++) { const f = foes[i % foes.length], sd = rnd(-1, 1);
+    parts.push({ k: 'arrow', f, t: -i * 0.045 / P.speed, T: 0.42 / P.speed,
+      p: [[hero.x + 18, hero.y - 70], [hero.x - 40 + sd * 50, hero.y - 190 - rnd(0, 80)], [f.x - 60 + sd * 60, f.y - 220 + rnd(-30, 30)], [f.x, f.y - f.h * 0.5]] }); }
+}
+function upd(dt) {
+  if (sk) { sk.t += dt * P.speed; const t = sk.t;
+    if (t > 0.05 && t < sk.rel && Math.random() < dt * 40 * P.motes) motes.push({ x: hero.x + rnd(-120, 120) * P.circle, y: hero.y + rnd(-40, 40) * P.circle, t: 0, T: rnd(0.5, 0.9), v: rnd(40, 90) });
+    if (!sk.fired && t >= sk.rel) { sk.fired = 1; arrowsFire(); shakeT = 0.18; shakeA = 7 * P.shake; parts.push({ k: 'flash', t: 0, T: 0.12 }); }
+    if (sk.fired && !sk.done && !parts.some(p => p.k === 'arrow')) { sk.done = t; nums.push({ x: 130, y: -190, v: sk.tot, t: 0, big: 1 }); shakeT = 0.2; shakeA = 9 * P.shake; }
+    if (sk.done && t > sk.done + 1.0) sk = null; }
+  for (const p of parts) { p.t += dt * (p.k === 'arrow' ? P.speed : 1); if (p.vx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; }
+    if (p.k === 'arrow' && p.t >= p.T && !p.hit) { p.hit = 1; hitFoe(p.f); } }
+  for (let i = parts.length; i--;) if (parts[i].t > parts[i].T) parts.splice(i, 1);
+  for (const n of nums) n.t += dt; for (let i = nums.length; i--;) if (nums[i].t > (nums[i].big ? 1.6 : 0.9)) nums.splice(i, 1);
+  for (const m of motes) { m.t += dt; m.y -= m.v * dt * 0.3; } for (let i = motes.length; i--;) if (motes[i].t > motes[i].T) motes.splice(i, 1);
+  for (const f of foes) { f.hit = Math.max(0, f.hit - dt); f.sx *= 0.8; }
+  shakeT = Math.max(0, shakeT - dt);
+}
+// how strong each screen layer is right now
+function env() { if (!sk) return { tint: 0, grey: 0, circ: 0 }; const t = sk.t, r = sk.rel;
+  const tint = t < r ? Math.min(1, t / 0.4) : Math.max(0, 1 - (t - r) / 0.12);
+  const grey = t < r ? 0 : sk.done ? Math.max(0, 1 - (t - sk.done) / 0.35) : Math.min(1, (t - r) / 0.06);
+  const circ = t < r ? Math.min(1, t / 0.3) : Math.max(0, 1 - (t - r) / 0.5);
+  return { tint, grey, circ }; }
+// ---------- drawing helpers: thin lines with a soft halo (no shadowBlur: too slow on phones) ----------
+function glowLine(path, w, a) { g.lineCap = 'round'; g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter';
+  if (P.glow > 0) { g.lineWidth = w * 7 * K; g.strokeStyle = col(55, 0.07 * a * P.glow); path(); g.stroke(); g.lineWidth = w * 3 * K; g.strokeStyle = col(65, 0.16 * a * P.glow); path(); g.stroke(); }
+  g.lineWidth = w * K; g.strokeStyle = col(80, 0.95 * a); path(); g.stroke(); g.globalCompositeOperation = 'source-over'; }
+function ell(cx, cy, r, a0, a1) { return () => { g.beginPath(); g.ellipse(SX(cx), SY(cy), r * K, r * 0.45 * K, 0, a0 || 0, a1 || TAU); }; }
+function bez(p, u) { const q = 1 - u; return [0, 1].map(k => q * q * q * p[0][k] + 3 * q * q * u * p[1][k] + 3 * q * u * u * p[2][k] + u * u * u * p[3][k]); }
+// the magic circle: two thin rings, a rotating ring of short ticks, an eight-point star of thin lines
+function circle(a, t) { if (a <= 0) return; const R = 170 * P.circle * (0.6 + 0.4 * Math.min(1, a * 1.4)), cx = hero.x, cy = hero.y, w = P.lineW;
+  glowLine(ell(cx, cy, R), w, a); glowLine(ell(cx, cy, R * 0.86), w * 0.7, a * 0.8); glowLine(ell(cx, cy, R * 0.42), w * 0.8, a);
+  const pts = []; for (let i = 0; i < 8; i++) { const an = i / 8 * TAU + t * 0.6; pts.push([cx + Math.cos(an) * R * 0.86, cy + Math.sin(an) * R * 0.86 * 0.45]); }
+  glowLine(() => { g.beginPath(); for (let i = 0; i < 8; i++) { const p = pts[(i * 3) % 8]; i ? g.lineTo(SX(p[0]), SY(p[1])) : g.moveTo(SX(p[0]), SY(p[1])); } g.closePath(); }, w * 0.8, a * 0.9);
+  glowLine(() => { g.beginPath(); for (let i = 0; i < 36; i++) { const an = i / 36 * TAU - t * 1.2, r1 = R * 0.9, r2 = R * (i % 3 ? 0.94 : 0.99);
+    g.moveTo(SX(cx + Math.cos(an) * r1), SY(cy + Math.sin(an) * r1 * 0.45)); g.lineTo(SX(cx + Math.cos(an) * r2), SY(cy + Math.sin(an) * r2 * 0.45)); } }, w * 0.6, a * 0.8);
+  // a column of light rising from the circle
+  g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(0, SY(cy), 0, SY(cy - 260)); gr.addColorStop(0, col(70, 0.22 * a * P.glow)); gr.addColorStop(1, col(70, 0));
+  g.fillStyle = gr; g.fillRect(SX(cx - R * 0.42), SY(cy - 260), R * 0.84 * K, 260 * K); g.globalCompositeOperation = 'source-over'; }
+// thin lock-on lines from the hero to every foe, then small diamonds round them
+function locks(t, a) { foes.forEach((f, i) => { const u = Math.max(0, Math.min(1, (t - 0.5 - i * 0.04) / 0.12)); if (u <= 0) return;
+    const x0 = hero.x, y0 = hero.y - 60, x1 = x0 + (f.x - x0) * u, y1 = y0 + (f.y - f.h * 0.5 - y0) * u;
+    glowLine(() => { g.beginPath(); g.moveTo(SX(x0), SY(y0)); g.lineTo(SX(x1), SY(y1)); }, P.lineW * 0.6, a * 0.7);
+    if (u >= 1) { const s = 18 + 6 * Math.sin(t * 12 + i), cx = f.x, cy = f.y - f.h * 0.5; glowLine(() => { g.beginPath(); g.moveTo(SX(cx), SY(cy - s)); g.lineTo(SX(cx + s), SY(cy)); g.lineTo(SX(cx), SY(cy + s)); g.lineTo(SX(cx - s), SY(cy)); g.closePath(); }, P.lineW * 0.8, a); } }); }
+function drawParts() { for (const p of parts) { const u = p.t / p.T; if (p.t < 0) continue;
+    if (p.k === 'arrow') { const e = Math.min(1, u), tail = []; for (let k = 0; k <= 12; k++) tail.push(bez(p.p, Math.max(0, e - 0.3 * k / 12)));
+      glowLine(() => { g.beginPath(); tail.forEach((q, k) => k ? g.lineTo(SX(q[0]), SY(q[1])) : g.moveTo(SX(q[0]), SY(q[1]))); }, P.lineW * 1.1, 1);
+      const h = tail[0], b = tail[1], an = Math.atan2(h[1] - b[1], h[0] - b[0]); g.save(); g.translate(SX(h[0]), SY(h[1])); g.rotate(an); g.scale(K, K);
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = col(88, 1); g.beginPath(); g.moveTo(14, 0); g.lineTo(-5, -4); g.lineTo(-2, 0); g.lineTo(-5, 4); g.closePath(); g.fill(); g.restore(); }
+    else if (p.k === 'spark') { const a = 1 - u, dx = p.vx / 400 * p.L, dy = p.vy / 400 * p.L; glowLine(() => { g.beginPath(); g.moveTo(SX(p.x), SY(p.y)); g.lineTo(SX(p.x - dx), SY(p.y - dy)); }, P.lineW * 0.7, a); }
+    else if (p.k === 'cross') { const a = 1 - u, s = 30 + 50 * u; glowLine(() => { g.beginPath(); for (let i = 0; i < 4; i++) { const an = p.a + i * Math.PI / 4 + (i % 2) * 0.0; const r = i % 2 ? s * 0.5 : s; g.moveTo(SX(p.x - Math.cos(an) * r), SY(p.y - Math.sin(an) * r)); g.lineTo(SX(p.x + Math.cos(an) * r), SY(p.y + Math.sin(an) * r)); } }, P.lineW, a);
+      g.globalCompositeOperation = 'lighter'; const rg = g.createRadialGradient(SX(p.x), SY(p.y), 0, SX(p.x), SY(p.y), 40 * K); rg.addColorStop(0, col(90, 0.6 * a)); rg.addColorStop(1, col(60, 0)); g.fillStyle = rg; g.fillRect(SX(p.x) - 40 * K, SY(p.y) - 40 * K, 80 * K, 80 * K); g.globalCompositeOperation = 'source-over'; } }
+  g.globalCompositeOperation = 'lighter'; for (const m of motes) { const a = Math.sin(m.t / m.T * Math.PI); g.fillStyle = col(80, 0.8 * a); g.fillRect(SX(m.x) - 1.5 * K, SY(m.y) - 4 * K, 3 * K, 8 * K); } g.globalCompositeOperation = 'source-over'; }
+function drawNums() { g.textAlign = 'center'; g.lineJoin = 'round';
+  for (const n of nums) { const big = n.big, life = big ? 1.6 : 0.9, u = n.t / life, pop = Math.min(1, n.t / 0.08), s = (big ? 44 : 22) * P.numSize * K * (big ? 1 + 0.4 * (1 - pop) : 0.6 + 0.4 * pop);
+    const y = SY(n.y) - (big ? 20 : 40) * u * K; g.globalAlpha = u > 0.75 ? (1 - u) / 0.25 : 1; g.font = '900 ' + s + 'px system-ui,sans-serif';
+    g.lineWidth = s * 0.18; g.strokeStyle = big ? '#4a1a00' : '#201040'; g.strokeText(n.v, SX(n.x), y); g.fillStyle = big ? '#ffcf3a' : '#ffffff'; g.fillText(n.v, SX(n.x), y); }
+  g.globalAlpha = 1; }
+// ---------- world ----------
+let rt = 0;
+function drawWorld(t) {
+  if (GROUND.complete && GROUND.naturalWidth) { const s = Math.max(W / GROUND.width, H / GROUND.height) * 1.15, w = GROUND.width * s, h = GROUND.height * s; g.drawImage(GROUND, W / 2 - w / 2, H / 2 - h / 2, w, h); } else { g.fillStyle = '#5d8a45'; g.fillRect(0, 0, W, H); }
+  const list = foes.map(f => ({ y: f.y, d: () => drawFoe(f) })); list.push({ y: hero.y, d: drawHero }); list.sort((a, b) => a.y - b.y).forEach(o => o.d());
+  if (P.rays > 0) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const x = W * (0.1 + i * 0.27) + Math.sin(t * 0.2 + i) * 30; const gr = g.createLinearGradient(x, 0, x + 260 * K, H); gr.addColorStop(0, 'rgba(255,240,200,' + 0.10 * P.rays + ')'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 60 * K, 0); g.lineTo(x + 320 * K, H); g.lineTo(x + 200 * K, H); g.closePath(); g.fill(); } g.globalCompositeOperation = 'source-over'; } }
+function shadow(x, y, r) { g.fillStyle = 'rgba(30,40,20,.28)'; g.beginPath(); g.ellipse(SX(x), SY(y), r * K, r * 0.35 * K, 0, 0, TAU); g.fill(); }
+function drawFoe(f) { const i = f.img; if (!i.complete || !i.naturalWidth) return; const h = f.h * K, w = h * i.width / i.height; shadow(f.x, f.y, f.h * 0.45);
+  g.drawImage(i, SX(f.x + f.sx) - w / 2, SY(f.y) - h, w, h);
+  if (f.hit > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = f.hit / 0.14 * 0.7; g.drawImage(i, SX(f.x + f.sx) - w / 2, SY(f.y) - h, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
+function drawHero() { if (!SPR || !WOLF.complete) return; let an = SPR.anims.walk, fi;
+  if (sk && sk.t < sk.rel + 0.5) { an = SPR.anims.buff; const n = an.frames.length, hit = 19; fi = sk.t < sk.rel ? Math.min(hit, Math.floor(sk.t / sk.rel * hit)) : Math.min(n - 1, hit + Math.floor((sk.t - sk.rel) * 24)); }
+  else fi = Math.floor(rt * 24) % an.frames.length;
+  const f = an.frames[fi], [cw, ch] = SPR.cell, i = f.i, sx = (i % SPR.cols) * cw, sy = Math.floor(i / SPR.cols) * ch, s = 0.52 * K;
+  shadow(hero.x, hero.y, 30); g.drawImage(WOLF, sx, sy, cw, ch, SX(hero.x) - SPR.pivot[0] * s, SY(hero.y) - SPR.pivot[1] * s, cw * s, ch * s); }
+// ---------- frame ----------
+let last = performance.now();
+function frame(now) { const dt0 = Math.min(0.05, (now - last) / 1000); last = now; const dt = dt0 * slow; rt += dt; upd(dt);
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+  if (shakeT > 0) g.translate(rnd(-1, 1) * shakeA * K, rnd(-1, 1) * shakeA * K);
+  const E = env(); drawWorld(rt);
+  // screen layers over the world only (effects are drawn after, so they keep their colour)
+  if (E.grey > 0 && P.grey > 0) { g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,128,128,' + E.grey * P.grey + ')'; g.fillRect(-20, -20, W + 40, H + 40); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(15,12,20,' + 0.35 * E.grey * P.grey + ')'; g.fillRect(-20, -20, W + 40, H + 40); }
+  if (E.tint > 0 && P.tint > 0) { g.fillStyle = col(30, 0.45 * E.tint * P.tint); g.fillRect(-20, -20, W + 40, H + 40);
+    const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6); vg.addColorStop(0, col(30, 0)); vg.addColorStop(1, col(25, 0.85 * E.tint * P.vig)); g.fillStyle = vg; g.fillRect(-20, -20, W + 40, H + 40); }
+  if (sk) { circle(E.circ, sk.t); if (sk.t < sk.rel + 0.3) locks(sk.t, sk.t < sk.rel ? 1 : Math.max(0, 1 - (sk.t - sk.rel) / 0.3)); }
+  drawParts(); drawNums();
+  const fl = parts.find(p => p.k === 'flash'); if (fl) { g.fillStyle = col(95, 0.35 * (1 - fl.t / fl.T)); g.fillRect(-20, -20, W + 40, H + 40); }
+  requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+// ---------- controls + editor ----------
+document.getElementById('go').onclick = cast; cv.onclick = cast;
+const sb = document.getElementById('slow'); sb.onclick = () => { slow = slow === 1 ? 0.25 : 1; sb.textContent = 'ช้า: ' + (slow === 1 ? 'ปิด' : '¼'); };
+const pn = document.getElementById('pn'); document.getElementById('ed').onclick = () => pn.classList.toggle('on');
+function buildPanel() { pn.innerHTML = '<h4>ปรับค่าสกิล (บันทึกในเครื่องนี้)</h4>' + SL.map(s => '<label class="s"><b>' + s[0] + '</b><i id="v_' + s[1] + '">' + P[s[1]] + '</i><input type="range" min="' + s[2] + '" max="' + s[3] + '" step="' + s[4] + '" value="' + P[s[1]] + '" data-k="' + s[1] + '"></label>').join('') +
+  '<p><button id="rs">คืนค่าเริ่มต้น</button> <button id="cp">คัดลอกค่า</button></p>';
+  pn.querySelectorAll('input').forEach(i => i.oninput = () => { P[i.dataset.k] = +i.value; document.getElementById('v_' + i.dataset.k).textContent = i.value; localStorage.setItem('lab_fx_v1', JSON.stringify(P)); });
+  document.getElementById('rs').onclick = () => { P = Object.assign({}, DEF); localStorage.removeItem('lab_fx_v1'); buildPanel(); };
+  document.getElementById('cp').onclick = () => { const s = JSON.stringify(P); navigator.clipboard && navigator.clipboard.writeText(s); alert(s); }; }
+buildPanel();
+if (/[?&]auto/.test(location.search)) setTimeout(cast, 600);
+</script></body></html>
