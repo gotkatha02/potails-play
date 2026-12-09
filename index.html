@@ -328,9 +328,18 @@
       ['grit', 'ฮึดสู้', 'เลือดต่ำกว่าครึ่ง ดาเมจ +25%', { grit: 25 }], ['star', 'กัปตันตัวจริง', 'ค่าพลังทุกอย่าง +10', { str: 10, agi: 10, vit: 10, int: 10, dex: 10, luk: 10 }]] }];
   const posPts = () => [30, 45, 60, 80].filter(l => rp.lv >= l).length * 2;
   let PS = {};
+  // club crystals at Lv 10, position crystals when a position is picked (old position's ones are taken back)
+  const CLUBG = ['dbl', 'dash'], POSG = { slayer: ['lacer', 'reave'], gladiator: ['shcrush', 'ripo'], champion: ['banner', 'cry'] };
+  function clubGrant() { if (!rp.gems) return;
+    if (rp.lv >= 10 && !rp.cg) { rp.cg = 1; for (const id of CLUBG) gemGive(id, 'ได้คริสตัลชมรม'); }
+    const want = POSG[rp.pos] || [], all = [].concat(...Object.values(POSG)); let ch = 0;
+    for (const g of rp.gems.slice()) if (all.includes(g.id) && !want.includes(g.id)) { rp.gems.splice(rp.gems.indexOf(g), 1); for (const L of rp.ln) for (let j = 0; j < L.length; j++) if (L[j] === g.u) L[j] = -1; ch = 1; }
+    for (const id of want) if (!rp.gems.some(g => g.id === id)) { gemGive(id, 'ได้คริสตัลตำแหน่ง'); ch = 1; }
+    if (ch) saveRp(); }
   const posLoad = () => { PS = {}; const P = POS.find(x => x.id === rp.pos); if (!P) return; for (const id of rp.pn || []) { const n = P.p.find(x => x[0] === id); if (n) for (const k in n[3]) PS[k] = (PS[k] || 0) + n[3][k]; } };
-  let rushT = 0;
-  const pt = k => (PT[k] || 0) + (PS[k] || 0) + (k === 'aspd' && rushT > 0 ? PS.killRush || 0 : 0) + (k === 'dmg' && PS.grit && rp.hp < maxHp() / 2 ? PS.grit : 0);
+  let rushT = 0, bannerT = 0, bannerX = 0, bannerY = 0, cryT = 0, ripoT = 0, reaveN = 0, reaveT = 0;
+  const inBanner = () => bannerT > 0 && Math.hypot(hero.x - bannerX, hero.y - bannerY) < 300;
+  const pt = k => (PT[k] || 0) + (PS[k] || 0) + (k === 'aspd' && rushT > 0 ? PS.killRush || 0 : 0) + (k === 'aspd' && inBanner() ? 10 : 0) + (k === 'dmg' && inBanner() ? 20 + 2 * L1('banner') : 0) + (k === 'arm' && cryT > 0 ? 100 : 0) + (k === 'dmg' && PS.grit && rp.hp < maxHp() / 2 ? PS.grit : 0);
   const A10 = k => Math.floor((((rp.at || {})[k] || 5) + pt(k)) / 10), attrCost = v => v < 40 ? 1 : v < 70 ? 2 : 3;
   const dmgMul = () => (1 + 0.03 * A10('str')) * (1 + pt('dmg') / 100) * comboMul(), aspd = () => (1 + 0.015 * A10('agi')) * (1 + pt('aspd') / 100) * (flowT > 0 ? 1.1 + 0.01 * slv('flow') : 1), evade = () => Math.min(0.6, 0.02 * A10('agi') * (1 + pt('eva') / 100)), taken = () => Math.max(0.5, 1 - 0.02 * A10('vit')) / (1 + pt('arm') / 400);
   const critC = () => (0.05 + 0.01 * A10('luk')) * (1 + pt('crit') / 100), dropMul = () => 1 + 0.01 * A10('luk');
@@ -351,7 +360,7 @@
   }
   function gainXp(n) {
     rp.xp += n;
-    while (rp.xp >= xpNeed(rp.lv) && rp.lv < 99) { rp.xp -= xpNeed(rp.lv); rp.lv++; rp.pts += 3; rp.hp = maxHp(); rp.mp = maxMp(); pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.5, txt: 'เลเวลอัป! Lv ' + rp.lv, c: '#8affc0', big: 1 }); }
+    while (rp.xp >= xpNeed(rp.lv) && rp.lv < 99) { rp.xp -= xpNeed(rp.lv); rp.lv++; rp.pts += 3; rp.hp = maxHp(); rp.mp = maxMp(); setTimeout(clubGrant); pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.5, txt: 'เลเวลอัป! Lv ' + rp.lv, c: '#8affc0', big: 1 }); }
     if (rp.jl < JOB_MAX) { rp.jx += n; while (rp.jl < JOB_MAX && rp.jx >= jobNeed(rp.jl)) { rp.jx -= jobNeed(rp.jl); rp.jl++; pops.push({ x: hero.x, y: hero.y, z: HP * 1.6, t: -0.9, txt: 'เลเวลคลาส ' + rp.jl + ' · ได้แต้มสกิล', c: '#8fe0ff', big: 1 }); CFX.play('jobUp', { x: hero.x, y: hero.y, f: 1 }); } }
     saveRp();
   }
@@ -362,8 +371,8 @@
     if (st) addStatus(st);
     if (pt('block') && Math.random() * 100 < pt('block')) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.25, t: -0.15, txt: 'กัน!', c: '#ffe08a', big: 1 });
       if (pt('riposte')) { let b = null, bd = 260; for (const m of mons) { const d = alive(m) ? Math.hypot(m.x - hero.x, m.y - hero.y) : 1e9; if (d < bd) { bd = d; b = m; } } if (b) { const [d, c] = skDmg(2); hitMon(b, d, c, 1); CFX.hit(b.x, b.y, b.d.h * 15, { crit: c, f: hero.face }); } }
-      return; }
-    dmg *= taken(); rp.hp -= dmg; hurtT = 0.35; calmT = 0;
+      ripoT = 3; return; }
+    ripoT = 3; dmg *= taken(); rp.hp -= dmg; hurtT = 0.35; calmT = 0;
     pops.push({ x: hero.x, y: hero.y, z: HP * 1.05, t: 0, txt: '-' + Math.round(dmg), c: '#ff6a5a' });
     if (rp.hp <= 0) { rp.hp = 0; deadT = 2.2; hero.atk = null; document.getElementById('dead').style.display = 'flex'; }
     hud();
@@ -377,7 +386,7 @@
   function rpgStep(dt) {
     if (deadT > 0) { if ((deadT -= dt) <= 0) { document.getElementById('dead').style.display = 'none'; rp.hp = maxHp(); rp.mp = maxMp(); hero.x = L.spawn[0]; hero.y = L.spawn[1]; for (const m of mons) m.aggro = 0; shots.length = 0; hud(); } return; }
     hurtT = Math.max(0, hurtT - dt); calmT += dt;
-    if (rushT > 0) rushT -= dt; const mm = maxMp(); if (rp.mp < mm) rp.mp = Math.min(mm, rp.mp + mm * 0.025 * (1 + pt('mpreg') / 100) * dt);
+    if (rushT > 0) rushT -= dt; if (bannerT > 0) bannerT -= dt; if (cryT > 0) cryT -= dt; if (ripoT > 0) ripoT -= dt; if (reaveT > 0 && (reaveT -= dt) <= 0) reaveN = 0; const mm = maxMp(); if (rp.mp < mm) rp.mp = Math.min(mm, rp.mp + mm * 0.025 * (1 + pt('mpreg') / 100) * dt);
     if (pt('regen') || pt('regenf')) { const hx = maxHp(); rp.hp = Math.min(hx, rp.hp + (hx * pt('regen') / 100 + pt('regenf')) * dt); }
     for (let i = hots.length - 1; i >= 0; i--) { const h = hots[i], k = Math.min(dt, h.t); h.t -= dt; rp.hp = Math.min(maxHp(), rp.hp + h.hp * k); rp.mp = Math.min(mm, rp.mp + h.mp * k); if (h.t <= 0) hots.splice(i, 1); }
     
@@ -620,6 +629,25 @@
     { id: 'focus', n: 'สมาธิดาบ', t: 'p', d: () => 'โอกาสคริติคอล +' + (0.5 * L1('focus')).toFixed(1) + '% และตอนคอมโบเต็ม 10 คริติคอลแรงขึ้น +' + 3 * L1('focus') + '%' },
     { id: 'wave', n: 'คลื่นดาบ', t: 'a', cd: 4, mp: 10, d: () => 'ปล่อยคลื่นดาบไกล 6 เมตร ทะลุศัตรู ' + pc(1.2 * lvK('wave')),
       go() { const v = lvK('wave'); act([[0, 'attack1']], 1.6, 0.4, [[0.14, () => { fx('waveCast'); mkWave(1.2 * v, 0.5, 1); }]]); } },
+    // sword club crystals (design doc: club 2 at Lv 10, each position 2 at the position choice; only usable in that club / position)
+    { id: 'dbl', n: 'ฟันคู่', t: 'a', cd: 2, mp: 6, d: () => 'ฟันเร็ว 2 ครั้งติดกัน ครั้งละ ' + pc(0.85 * lvK('dbl')) + ' ของดาเมจอาวุธ',
+      go() { const v = lvK('dbl'); act([[0, 'attack1'], [0.2, 'attack2']], 2.6, 0.5, [[0.08, () => { fx('tri1'); hitIn(front(140), 0.85 * v, 0.4, 0, { light: 1, ang: 1 }); }], [0.28, () => { fx('tri2'); hitIn(front(140), 0.85 * v, 0.4, 0, { light: 1, ang: -1 }); }]]); } },
+    { id: 'dash', n: 'พุ่งฟัน', t: 'a', cd: 5, mp: 10, d: () => 'พุ่งไปข้างหน้า 5 เมตร ฟันทุกตัวที่ผ่าน ' + pc(1.0 * lvK('dash')),
+      go() { const v = lvK('dash'); act([[0, 'attack1']], 2, 0.4, [[0.06, () => { const f = hero.face, x0 = hero.x; let len = 0; while (len < 260 && walk(hero.x + f * (len + 10), hero.y)) len += 10;
+          fx('dashCut', { len }); hitIn((dx, dy) => dx > -20 && dx < len + 40 && Math.abs(dy) < 70, 1.0 * v, 0.6, 1, { light: 1, ang: 0.1 }); hero.x = x0 + f * len; }]]); } },
+    { id: 'lacer', n: 'ฟันเลือดไหล', t: 'a', cd: 4, mp: 10, pos: 'slayer', d: () => 'ฟันไขว้ 2 ครั้ง ครั้งละ ' + pc(0.8 * lvK('lacer')) + ' ทำให้เลือดไหล 4 วินาที เสียวินาทีละ ' + pc(0.2 * lvK('lacer')),
+      go() { const v = lvK('lacer'); act([[0, 'attack2'], [0.22, 'attack3']], 2.2, 0.55, [[0.1, () => { fx('tri2'); hitIn(front(150), 0.8 * v, 0.4, 0, { ang: -1, pal: CFX.PAL.crimson }); }],
+          [0.32, () => { fx('bloodCut'); for (const m of mons) if (alive(m) && front(150)((m.x - hero.x) * hero.face / CFX.J.area, (m.y - hero.y) / CFX.J.area)) { m.bleed = 4; m.bleedD = 0.2 * v; m.bleedT = 1; } hitIn(front(150), 0.8 * v, 0.4, 0, { ang: 1, pal: CFX.PAL.crimson }); }]]); } },
+    { id: 'reave', n: 'ฟันกวาด', t: 'a', cd: 1.5, mp: 7, pos: 'slayer', d: () => 'ฟันวงหน้า ' + pc(0.9 * lvK('reave')) + ' ตีโดนแล้ววงกว้างขึ้นครั้งละ 10% ซ้อนได้ 8 ชั้น (หายถ้าไม่ใช้ 3 วิ)',
+      go() { const v = lvK('reave'); act([[0, 'attack2']], 2.2, 0.4, [[0.12, () => { const r = 150 * (1 + 0.1 * reaveN); fx('spin', { r }); const n = hitIn((dx, dy) => dx > -40 && Math.hypot(dx, dy / 0.7) < r, 0.9 * v, 0.4, 0, { ang: 0.1 }); if (n) { reaveN = Math.min(8, reaveN + 1); reaveT = 3; } }]]); } },
+    { id: 'shcrush', n: 'ทุบโล่', t: 'a', cd: 6, mp: 12, pos: 'gladiator', d: () => 'กระแทกหนักข้างหน้า ' + pc(1.6 * lvK('shcrush')) + ' ลดหลอดสตั้นเยอะมาก',
+      go() { const v = lvK('shcrush'); act([[0, 'attack3']], 1.4, 0.6, [[0.3, () => { fx('bash'); hitIn(front(150), 1.6 * v, 3, 0, { kind: 'blunt', big: 1 }); shk = 0.2; }]]); } },
+    { id: 'ripo', n: 'สวนกลับ', t: 'a', cd: 2, mp: 8, pos: 'gladiator', can: () => ripoT > 0, cant: 'ใช้ได้หลังกันหรือโดนตี 3 วินาที', d: () => 'ใช้ได้ 3 วินาทีหลังกันได้หรือโดนตี ฟันสวน ' + pc(2.2 * lvK('ripo')) + ' และได้เลือดคืน 5%',
+      go() { const v = lvK('ripo'); ripoT = 0; act([[0, 'attack1']], 2.2, 0.45, [[0.1, () => { fx('riposte', { pow: 1 }); hitIn(front(150), 2.2 * v, 1, 0, { big: 1, ang: 0.4 }); rp.hp = Math.min(maxHp(), rp.hp + maxHp() * 0.05); }]]); } },
+    { id: 'banner', n: 'ธงรบ', t: 'b', cd: 25, mp: 15, pos: 'champion', d: () => 'ปักธง 10 วินาที ยืนในวง 6 เมตร: ดาเมจ +' + (20 + 2 * L1('banner')) + '% ตีเร็ว +10%',
+      go() { bannerT = 10; bannerX = hero.x; bannerY = hero.y; fx('banner', { T: 10, r: 300 }); act([[0, 'buff']], 1.4, 0.35, []); } },
+    { id: 'cry', n: 'ตะโกนยั่ว', t: 'b', cd: 12, mp: 10, pos: 'champion', d: () => 'มอนรอบตัว 7 เมตรหันมาหาเรา 4 วินาที: ดาเมจที่โดน -20% และได้เลือดคืน ' + (6 + L1('cry')) + '%',
+      go() { cryT = 4; fx('taunt'); for (const m of mons) if (alive(m) && Math.hypot(m.x - hero.x, m.y - hero.y) < 360) { m.aggro = 1; m.alert = 1; } rp.hp = Math.min(maxHp(), rp.hp + maxHp() * (6 + L1('cry')) / 100); act([[0, 'buff']], 1.4, 0.35, []); } },
     { id: 'puppet', n: 'ยึดร่าง', t: 'a', cd: 10, mp: 18, d: () => 'ชักใยใส่มอนข้างหน้า มอนที่เลือดเหลือไม่ถึง 40% (ไม่ใช่บอส) กลายเป็นหุ่นสู้ให้เรา ' + (10 + L1('puppet')) + ' วินาที (ได้ 3 ตัว) ตัวอื่นติดใย รับดาเมจเพิ่ม 20% นาน 5 วิ และโดน ' + pc(0.8 * lvK('puppet')),
       go() { const v = lvK('puppet'); let best = alive(tgt) ? tgt : null, bd = 460; if (!best) for (const m of mons) { const d = alive(m) ? Math.hypot(m.x - hero.x, m.y - hero.y) : 1e9; if (d < bd) { bd = d; best = m; } }
         if (best) hero.face = best.x > hero.x ? 1 : -1;
@@ -662,7 +690,7 @@
     boom:  { n: 'ฆ่าแล้วระเบิด', need: 'atk', mana: 1.2, c: '#ff8a3a', d: 'มอนที่ตายจากสกิลนี้ระเบิดใส่ตัวรอบข้าง แรง 50%', rune: { boom: 1 }, from: 'kill explosion' },
     fast:  { n: 'ตีเร็ว', need: 'atk', mana: 1.1, c: '#8fe08a', d: 'ท่าทั้งท่าเร็วขึ้น 30%', from: 'Faster Attacks' },
     cull:  { n: 'ปลิดชีพ', need: 'atk', mana: 1.1, c: '#9a2a3a', d: 'มอนที่เลือดเหลือไม่ถึง 10% ตายทันที (บอส 5%)', from: 'Culling Strike' } };
-  const STAG = { puppet: ['atk'], tri: ['atk'], spin: ['atk'], cleave: ['atk'], wave: ['atk', 'proj'], flow: ['buff'], wind: ['buff'] };   // skill crystal tags
+  const STAG = { dbl: ['atk'], dash: ['atk'], lacer: ['atk'], reave: ['atk'], shcrush: ['atk'], ripo: ['atk'], banner: ['buff'], cry: ['buff'], puppet: ['atk'], tri: ['atk'], spin: ['atk'], cleave: ['atk'], wave: ['atk', 'proj'], flow: ['buff'], wind: ['buff'] };   // skill crystal tags
   const GSTART = ['tri', 'spin', 'wave', 'flow', 'big', 'fast'], GDROP = ['cleave', 'wind', 'puppet', 'big', 'echo', 'multi', 'leech', 'third', 'boom', 'fast', 'cull'];
   const gName = g => (SUPS[g.id] || CS.find(S => S.id === g.id) || { n: g.id }).n, isSup = g => !!SUPS[g.id];
   const gNeed = lv => Math.round(30 * Math.pow(lv, 1.6));
@@ -705,7 +733,7 @@
   function gemGive(id, why) { rp.gems.push({ u: ++rp.gseq, id, lv: 1, xp: 0 }); pops.push({ x: hero.x, y: hero.y, z: HP * 1.5, t: -0.6, txt: (why || 'ได้คริสตัล') + ': ' + gName({ id }), c: SUPS[id] ? SUPS[id].c : '#ffb08a', big: 1 }); saveRp(); }
   function gemDrop(m) { const r = m.d.role, p = (r === 'บอส' ? 1 : r === 'พิเศษ' ? 0.15 : 0.02) * dropMul(); if (Math.random() < p) gemGive(GDROP[Math.floor(Math.random() * GDROP.length)]);
     if (Math.random() < (r === 'บอส' ? 0.3 : r === 'พิเศษ' ? 0.02 : 0.001) * dropMul()) { rp.staple++; pops.push({ x: hero.x, y: hero.y, z: HP * 1.6, t: -0.8, txt: 'ได้ลวดเย็บกระดาษทอง', c: '#ffd36a', big: 1 }); saveRp(); } }
-  gemInit();
+  gemInit(); clubGrant();
   if (new URLSearchParams(location.search).get('gems') === 'all') rp.staple = Math.max(rp.staple, 8);
   if (new URLSearchParams(location.search).get('gems') === 'all') for (const id of Object.keys(SUPS).concat(['cleave', 'wind', 'puppet'])) if (!rp.gems.some(g => g.id === id)) rp.gems.push({ u: ++rp.gseq, id, lv: 1, xp: 0 });
   const barSk = i => TRYS ? TRYS[i] : lineSk(i);
@@ -713,7 +741,7 @@
   function cast(i) {
     const S = barSk(i); if (!S || skill || deadT > 0 || busy || hero.roll || stunned()) return;
     const mp = TRYS ? S.mp : Math.round(S.mp * manaK(i));
-    if (cdS[S.id] > 0) return; if (rp.mp < mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
+    if (cdS[S.id] > 0) return; if (S.can && !S.can()) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: S.cant, c: '#ffd3a0' }); return; } if (rp.mp < mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
     if (S.t === 'a') { if (!tgt) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1; }
     rp.mp -= mp; cdS[S.id] = S.cd; withGX(TRYS ? null : lineMod(i), () => S.go()); hud(); skUi();
   }
@@ -813,7 +841,7 @@
     if (t.dataset.pos != null) { rp.pos = t.dataset.pos || null; rp.pn = []; }
     else if (t.dataset.pn) { const i = (rp.pn = rp.pn || []).indexOf(t.dataset.pn); if (i >= 0) rp.pn.splice(i, 1); else if (posPts() - rp.pn.length * 2 >= 2) rp.pn.push(t.dataset.pn); }
     else return;
-    posLoad(); rp.hp = a * maxHp(); saveRp(); hud(); winClub(); });
+    posLoad(); clubGrant(); rp.hp = a * maxHp(); saveRp(); hud(); winClub(); });
   { const b = document.createElement('button'); b.className = 'btn'; b.id = 'bClub'; b.textContent = 'ชมรม'; b.onclick = () => winClub(); document.getElementById('menu').appendChild(b); }
   // ---- crystal notebook window (owner 2026-12-09): a school notebook page; each ruled line = one skill button: 1 skill crystal + 2 support crystals tied by an ink line.
   // Tap a crystal in the box (or in a line) to pick it, the sockets it fits glow, tap one to set it. Taking crystals out is free. ----
@@ -948,6 +976,7 @@
           const [d, c] = skDmg(0.6); m.ally += 0; const keep = tgt; hitMon(e, d, c, 0.5); tgt = keep; CFX.hit(e.x, e.y, e.d.h * 15, { crit: c, light: 1, f: m.face }); }
         continue; }
       if (m.web > 0) m.web -= dt;
+      if (m.bleed > 0) { m.bleed -= dt; if ((m.bleedT -= dt) <= 0) { m.bleedT = 1; const [d] = skDmg(m.bleedD); hitMon(m, d, false, 0); } }
       if (m.born > 0) m.born -= dt; if (m.hit > 0) { m.hit -= dt; m.x += m.kx * dt * 4; if (!walk(m.x, m.y)) m.x -= m.kx * dt * 4; }
       if (m.sg0 && m.sg < m.sg0 && (m.sgT = (m.sgT || 0) + dt) > 3) m.sg = Math.min(m.sg0, m.sg + m.sg0 * 0.1 * dt);
       if (m.down > 0) { m.down -= dt; m.mv = 0; continue; }
