@@ -1,23 +1,55 @@
 <!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>POtails · ต้นไม้ passive</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#0d0f17;color:#e9dfc8;font-family:system-ui,"Noto Sans Thai",sans-serif;overflow:hidden}
-#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#top{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:8px;flex-wrap:wrap;pointer-events:none}
-#top>*{pointer-events:auto}
-.pill{background:#1a1d2bdd;border:1px solid #8a6d3b;border-radius:18px;padding:5px 11px;font-size:13px;white-space:nowrap}
-select,input,button{background:#1a1d2bdd;color:#e9dfc8;border:1px solid #8a6d3b;border-radius:18px;padding:6px 11px;font-size:13px;font-family:inherit}
-input{width:110px}
-#inf{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#141724f2;border:1px solid #c9a45c;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;display:none}
-#inf b{color:#ffd98a;font-weight:600}#inf .ty{font-size:12px;color:#9fb0c8;margin-left:6px}#inf ul{margin:6px 0 8px;padding-left:18px}
-#inf .row{display:flex;gap:8px}#inf button{flex:1;padding:8px}#ok{background:#6b4a17}
-.w{color:#ff9a8a;font-size:13px}
-#sum{position:fixed;left:8px;right:8px;top:56px;bottom:8px;max-width:520px;margin:auto;background:#141724f7;border:1px solid #c9a45c;border-radius:12px;padding:12px;font-size:14px;line-height:1.6;display:none;flex-direction:column}#sum b{color:#ffd98a}#sl{flex:1;overflow:auto;margin:8px 0}#sl div{border-bottom:1px solid #2a2e42;padding:3px 0}#sl i{color:#ffd98a;font-style:normal;float:right}
+:root{--ink:#3a1c10;--pink:#f6a7b9;--pinkD:#e2849a;--cream:#fff7ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font:600 14px Mali,"Noto Sans Thai",system-ui,sans-serif;color:var(--ink)}
+body{background:#9ccf7a conic-gradient(#93c872 25%,#9ccf7a 0 50%,#93c872 0 75%,#9ccf7a 0) 0 0/90px 90px}
+button,input,select{font:inherit;color:inherit}
+#book{position:fixed;inset:6px 6px 6px 22px;background:var(--pink);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 rgba(40,20,10,.3)}
+#book:before{content:"";position:absolute;inset:6px;border:2px dashed #fff8;border-radius:15px;pointer-events:none}
+#rings{position:fixed;left:6px;top:40px;bottom:40px;width:34px;display:flex;flex-direction:column;justify-content:space-evenly;z-index:3;pointer-events:none}
+#rings i{display:block;height:16px;border:3px solid var(--ink);border-radius:10px;background:linear-gradient(#ffe38a,#e8a92a 60%,#c98418)}
+#page{position:absolute;left:22px;right:10px;top:54px;bottom:10px;background:var(--cream);border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:absolute;left:24px;right:10px;top:8px;height:40px;display:flex;gap:6px;align-items:center}
+.pill{display:flex;align-items:center;gap:4px;background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:2px 12px 2px 4px;height:36px;white-space:nowrap}
+.pill .st{width:30px;height:30px;margin-left:-14px;filter:drop-shadow(0 2px 0 rgba(40,20,10,.35))}
+.rb{width:36px;height:36px;flex:none;border-radius:50%;background:var(--cream);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 0 rgba(40,20,10,.35)}
+.rb:active{transform:translateY(2px);box-shadow:none}.rb svg{width:22px;height:22px}
+#xx{background:#f3b0a8}
+#q{flex:1;min-width:0;max-width:220px;height:36px;border:3px solid var(--ink);border-radius:20px;background:var(--cream);padding:0 12px;display:none}
+body.qs #q{display:block}
+#club{height:36px;border:3px solid var(--ink);border-radius:20px;background:var(--cream);padding:0 8px}
+.sp{flex:1}
+#rib{position:absolute;right:16px;top:50px;width:30px;height:46px;background:var(--pinkD);border:3px solid var(--ink);border-top:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);z-index:2;pointer-events:none}
+.card{position:absolute;background:var(--cream);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 5px 0 rgba(40,20,10,.25);padding:12px 12px 10px;line-height:1.5}
+.card:before{content:"";position:absolute;right:22px;top:-16px;width:14px;height:34px;border:3px solid #8a8f9c;border-radius:8px;background:transparent;transform:rotate(8deg)}
+#inf{right:10px;bottom:10px;width:min(330px,calc(100% - 20px));display:none;background:repeating-linear-gradient(var(--cream) 0 25px,#cfe0f2 25px 26px)}
+#inf b{font-size:16px;font-weight:700}#inf .ty{display:block;font-size:12px;color:#8a5a48}#inf ul{margin:4px 0 8px;padding-left:18px;font-weight:500}
+.row{display:flex;gap:8px}.row button{flex:1;padding:7px;border:3px solid var(--ink);border-radius:20px;background:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(40,20,10,.3)}
+#ok{background:#ffd36a}
+.w{color:#c0392b;font-size:13px}
+#sum{left:10px;right:10px;top:10px;bottom:10px;max-width:460px;margin:auto;display:none;flex-direction:column}
+#sl{flex:1;overflow:auto;margin:8px 0;font-weight:500}#sl div{border-bottom:2px dashed #e8c9c0;padding:3px 0}#sl i{font-style:normal;float:right;font-weight:700;color:#b5532f}
+@media (max-height:420px){#page{top:50px}#inf{width:min(300px,55%)}}
 </style></head><body>
-<canvas id="cv"></canvas>
-<div id="top"><select id="club"></select><span class="pill">แต้ม <b id="pt"></b> · เลือกแล้ว <b id="cnt"></b>/<b id="tot"></b></span><input id="q" placeholder="ค้นหา เช่น คริ"><button id="home">กลับจุดเริ่ม</button><button id="sm">สรุปค่าที่ได้</button><button id="rs">คืนแต้ม</button><button id="xx" style="display:none;background:#5a2020">✕ ปิด</button></div>
-<div id="sum"><b>สรุปค่าที่ได้จากจุดที่เลือก</b><div id="sl"></div><div class="row"><button id="sc">ปิด</button></div></div>
-<div id="inf"><div id="it"></div><div class="row"><button id="ok">เลือกจุดนี้</button><button id="cl">ปิด</button></div></div>
+<div id="book"><div id="top">
+ <span class="pill"><svg class="st" viewBox="-12 -12 24 24"><path d="M0-11L3.2-3.6L11-3.4L4.9 1.6L7 9.5L0 5L-7 9.5L-4.9 1.6L-11-3.4L-3.2-3.6Z" fill="#ffd34a" stroke="#3a1c10" stroke-width="2" stroke-linejoin="round"/></svg><b id="pt"></b>&nbsp;แต้ม</span>
+ <select id="club"></select><input id="q" placeholder="ค้นหา เช่น คริ"><span class="sp"></span>
+ <button class="rb" id="qb" aria-label="ค้นหา"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="#bfe6ff" stroke="#3a1c10" stroke-width="2.5"/><path d="M15 15l6 6" stroke="#c98418" stroke-width="4" stroke-linecap="round"/></svg></button>
+ <button class="rb" id="home" aria-label="กลับจุดเริ่ม"><svg viewBox="0 0 24 24"><path d="M3 12L12 4L21 12" fill="none" stroke="#3a1c10" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 11V20H18V11" fill="#fff" stroke="#3a1c10" stroke-width="2.5"/><path d="M4 12L12 5L20 12V9L12 2L4 9Z" fill="#e2513f" stroke="#3a1c10" stroke-width="1.5"/><rect x="10" y="14" width="4" height="6" fill="#c98418"/></svg></button>
+ <button class="rb" id="sm" aria-label="สรุปค่าที่ได้"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#fff" stroke="#3a1c10" stroke-width="2.5"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#3a1c10" stroke-width="2"/></svg></button>
+ <button class="rb" id="rs" aria-label="ลอกสติกเกอร์ออกทั้งหมด"><svg viewBox="0 0 24 24"><path d="M4 15L13 6L19 12L10 21H6Z" fill="#8fd0ff" stroke="#3a1c10" stroke-width="2.3" stroke-linejoin="round"/><path d="M4 15L8 11L14 17L10 21H6Z" fill="#fff" stroke="#3a1c10" stroke-width="2.3" stroke-linejoin="round"/></svg></button>
+ <button class="rb" id="xx" aria-label="ปิด" style="display:none"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18" stroke="#3a1c10" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+</div>
+<div id="page"><canvas id="cv"></canvas>
+<div id="inf" class="card"><div id="it"></div><div class="row"><button id="ok">แปะสติกเกอร์</button><button id="cl">ปิด</button></div></div>
+<div id="sum" class="card"><b>สรุปค่าที่ได้จากสติกเกอร์ที่แปะ</b><div id="sl"></div><div class="row"><button id="sc">ปิด</button></div></div>
+</div><div id="rib"></div></div>
+<div id="rings"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<span id="cnt" hidden></span><span id="tot" hidden></span>
 <script src="passive/data.js?v=1"></script>
 <script>
 // Prototype of the passive tree. Effects follow PoE's public tree data (renamed, our own layout); numbers are not rebalanced for POtails yet.
@@ -31,43 +63,58 @@ const save=()=>{S.on=[...on.keys()].filter(i=>on[i]&&i!==T.start[S.club]);try{lo
 function load(){on.fill(0);on[T.start[S.club]]=1;S.on.forEach(i=>{if(i<NN)on[i]=1})}
 const cnt=()=>on.reduce((a,b)=>a+b,0)-1,adj=i=>AD[i].some(j=>on[j]);
 T.clubs.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c;$('club').append(o)});$('club').value=S.club;$('tot').textContent=NN-6;
-function home(){const s=N[T.start[S.club]];z=.55;ox=W/2-s[0]*z;oy=H/2-s[1]*z}
-function size(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;draw()}
+function home(){const s=N[T.start[S.club]];z=.8;ox=W/2-s[0]*z;oy=H/2-s[1]*z}
+let R0={left:0,top:0};function size(){dpr=devicePixelRatio||1;R0=cv.getBoundingClientRect();W=R0.width;H=R0.height;cv.width=W*dpr;cv.height=H*dpr;draw()}
 const RAD=[11,21,30,30];
 // one small symbol per kind of effect, drawn in a 24x24 box (placeholders until the owner's generated icons arrive)
 const GL=[[/เลือดไหล|แผล/,'#ff6b6b','M12 3C8 9 6 12 6 15a6 6 0 0 0 12 0c0-3-2-6-6-12z'],[/พิษ/,'#9be36a','M12 3C8 9 6 12 6 15a6 6 0 0 0 12 0c0-3-2-6-6-12zM9 15h6'],[/ดูดเลือด|เลือด/,'#ff8f8f','M12 20C5 15 3 11 3 8a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3-2 7-9 12z'],[/มานา/,'#7fc4ff','M12 3l7 9-7 9-7-9z'],[/คริ/,'#ffd36a','M12 2v6M12 16v6M2 12h6M16 12h6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],[/ความเร็ว|ไว/,'#a6f0c6','M5 5l7 7-7 7M12 5l7 7-7 7'],[/เกราะ|ต้าน|หลบ|มึนของเรา|ไม่ติด|ไม่มึน/,'#c9d3e6','M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'],[/ไฟ/,'#ff9a4a','M12 2c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-3 1-6 1-10z'],[/น้ำแข็ง|หนาว|แช่แข็ง/,'#9fe3ff','M12 2v20M3.5 7l17 10M20.5 7l-17 10'],[/สายฟ้า|ช็อต/,'#fff27a','M14 2L5 13h6l-1 9 9-12h-6z'],[/ลูกยิง|ธนู|ยิง|ความแม่น/,'#d8e68a','M4 20L20 4M12 4h8v8M4 14v6h6'],[/วง|ระยะ/,'#e6c9ff','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],[/ปัญญา|เวท|ร่าย/,'#b9a6ff','M12 2l2.5 7H22l-6 4.5 2.3 7.5L12 16.5 5.7 21 8 13.5 2 9h7.5z'],[/แรง/,'#ffb38a','M5 9h3V6h8v3h3v6h-3v3H8v-3H5z']],GDEF=['#e8e2d0','M5 19L17 7M14 4l6 0 0 6M5 19l-1 1M8 16l-3-3'];
 const GI=N.map(n=>{const s=n[2]?n[5]:n[4];for(let j=0;j<GL.length;j++)if(GL[j][0].test(s))return j;return -1}),GP=GL.map(g=>new Path2D(g[2])),GD=new Path2D(GDEF[1]);
-function glyph(i,r,a){const j=GI[i],s=r*1.25/24;ctx.save();ctx.scale(s,s);ctx.translate(-12,-12);ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=a?'#1b1305':(j<0?GDEF[0]:GL[j][1]);ctx.globalAlpha=a?1:.8;ctx.stroke(j<0?GD:GP[j]);ctx.restore()}
+function glyph(i,r,a){const j=GI[i],s=r*1.25/24;ctx.save();ctx.scale(s,s);ctx.translate(-12,-12);ctx.lineWidth=a?2.4:2;ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=a?'#3a1c10':'#c9aa9c';ctx.globalAlpha=1;ctx.stroke(j<0?GD:GP[j]);ctx.restore()}
 function poly(n,r,rot){ctx.beginPath();for(let j=0;j<n;j++){const t=rot+2*Math.PI/n*j;ctx.lineTo(r*Math.cos(t),r*Math.sin(t))}ctx.closePath()}
-function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0d0f17';ctx.fillRect(0,0,W,H);
+// sticker shapes in a unit box (radius about 1); notables pick one by the kind of effect
+const SH={star:new Path2D('M0-1.05L.31-.35L1.05-.33L.47.15L.66.9L0 .47L-.66.9L-.47.15L-1.05-.33L-.31-.35Z'),heart:new Path2D('M0 .95C-.9 .3-1.05-.1-1.05-.4A.55 .55 0 0 1 0-.62A.55 .55 0 0 1 1.05-.4C1.05-.1 .9 .3 0 .95Z'),
+ leaf:new Path2D('M-.9 .9C-1-.2-.3-.95 1-.95C.95 .3 .2 1 -.9 .9Z'),paw:(()=>{const p=new Path2D('M0 .2C.55 .2 .75 .55 .7 .75C.62 1 .3 .92 0 .92C-.3 .92-.62 1-.7 .75C-.75 .55-.55 .2 0 .2Z');[[-.62,-.12,.22],[-.24,-.55,.24],[.24,-.55,.24],[.62,-.12,.22]].forEach(([x,y,r])=>{p.moveTo(x+r,y);p.arc(x,y,r,0,7)});return p})(),
+ scal:(()=>{const p=new Path2D();for(let j=0;j<=32;j++){const t=Math.PI/16*j,r=j%2?.86:1;j?p.lineTo(r*Math.cos(t),r*Math.sin(t)):p.moveTo(1,0)}return p})(),
+ hex:(()=>{const p=new Path2D();for(let j=0;j<6;j++){const t=Math.PI/3*j+Math.PI/6;j?p.lineTo(Math.cos(t),Math.sin(t)):p.moveTo(Math.cos(t),Math.sin(t))}p.closePath();return p})()};
+const SC=['#ef5a5a','#7cc44e','#ff7f97','#58a8f0','#ffc83d','#4fcf9a','#9aa7c2','#ff8a3d','#6cd0f0','#ffd23a','#b6c94a','#b98af0','#9a7cf0','#ff9a6a'],SCD='#f4b0c0';
+const NSH=j=>j===0||j===2?'heart':j===5||j===10?'paw':j===3||j===6||j===8||j===1||j===12?'leaf':'star';
+const CEM={0:'M-8 4L8-4M-3-4l2 3M0-6l2 3M3-7l2 3',1:'M-3-10Q8 0-3 10M-3-10L-3 10M-9 0L9 0M9 0l-3-3M9 0l-3 3',2:'M0-5Q-5-8-10-6L-10 6Q-5 4 0 7Q5 4 10 6L10-6Q5-8 0-5L0 7',3:'M-8-8L6 6M8-8L-6 6M3 7l5-5M-3 7l-5-5',4:'M1 6L1-9Q6-6 8-2',5:'M-9-7Q0-10 9-7Q9 8 0 9Q-9 8-9-7M-6-2q2.5-2 5 0M1-2q2.5-2 5 0M-4 3q4 4 8 0'},EP={};for(const k in CEM)EP[k]=new Path2D(CEM[k]);
+const INK='#3a1c10';
+function shp(name,s,fill,stroke,lw){ctx.save();ctx.scale(s,s);ctx.lineJoin='round';if(fill){ctx.fillStyle=fill;ctx.fill(SH[name])}if(stroke){ctx.lineWidth=lw/s;ctx.strokeStyle=stroke;ctx.stroke(SH[name])}ctx.restore()}
+function sticker(name,s,col){ctx.save();ctx.translate(2,4);shp(name,s+5,'rgba(58,28,16,.18)');ctx.restore();shp(name,s+5,'#fff',INK,2.5);shp(name,s,col,INK,2);
+ ctx.save();ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(-s*.3,-s*.38,s*.28,s*.13,-.5,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.restore()}
+function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff7ea';ctx.fillRect(0,0,W,H);
+ const g=26*z;if(g>7){ctx.fillStyle='#f0d8cc';for(let x=((ox%g)+g)%g;x<W;x+=g)for(let y=((oy%g)+g)%g;y<H;y+=g)ctx.fillRect(x-1,y-1,2,2)}
  ctx.setTransform(dpr*z,0,0,dpr*z,dpr*ox,dpr*oy);
- const m=60,x0=-ox/z-m,y0=-oy/z-m,x1=(W-ox)/z+m,y1=(H-oy)/z+m,vis=i=>N[i][0]>x0&&N[i][0]<x1&&N[i][1]>y0&&N[i][1]<y1;
- for(let c=0;c<6;c++){const a=-Math.PI/2+[0,2,4,1,5,3][c]*Math.PI/3;ctx.fillStyle=CC[c]+'10';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,3250,a-Math.PI/6,a+Math.PI/6);ctx.fill()}
+ const m=70,x0=-ox/z-m,y0=-oy/z-m,x1=(W-ox)/z+m,y1=(H-oy)/z+m,vis=i=>N[i][0]>x0&&N[i][0]<x1&&N[i][1]>y0&&N[i][1]<y1;
+ for(let c=0;c<6;c++){const a=-Math.PI/2+[0,2,4,1,5,3][c]*Math.PI/3;ctx.fillStyle=CC[c]+'14';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,3250,a-Math.PI/6,a+Math.PI/6);ctx.fill()}
  ctx.lineCap='round';
- const ln=(lit)=>{ctx.strokeStyle=lit?'#ffd36a':'#4a4f66';ctx.lineWidth=lit?6:3};
- for(const [a,b] of T.e){if(!vis(a)&&!vis(b))continue;ln(on[a]&&on[b]);ctx.beginPath();ctx.moveTo(N[a][0],N[a][1]);ctx.lineTo(N[b][0],N[b][1]);ctx.stroke()}
- for(const [a,b,cx,cy,r] of T.a){if(!vis(a)&&!vis(b))continue;ln(on[a]&&on[b]);let t0=Math.atan2(N[a][1]-cy,N[a][0]-cx),t1=Math.atan2(N[b][1]-cy,N[b][0]-cx),d=t1-t0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;ctx.beginPath();ctx.arc(cx,cy,r,t0,t0+d,d<0);ctx.stroke()}
- for(let i=0;i<NN;i++){if(!vis(i))continue;const n=N[i],k=n[2],r=RAD[k],a=on[i],ad=!a&&adj(i),c=CC[n[3]];
+ const path=(a,b,arc)=>{ctx.beginPath();if(!arc){ctx.moveTo(N[a][0],N[a][1]);ctx.lineTo(N[b][0],N[b][1]);return}const [,,cx,cy,r]=arc;let t0=Math.atan2(N[a][1]-cy,N[a][0]-cx),t1=Math.atan2(N[b][1]-cy,N[b][0]-cx),d=t1-t0;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;ctx.arc(cx,cy,r,t0,t0+d,d<0)};
+ const L=[];for(const e of T.e)if(vis(e[0])||vis(e[1]))L.push([e[0],e[1],null]);for(const e of T.a)if(vis(e[0])||vis(e[1]))L.push([e[0],e[1],e]);
+ ctx.setLineDash([7,8]);ctx.strokeStyle='#c4a294';ctx.lineWidth=2.5;for(const [a,b,c] of L)if(!(on[a]&&on[b])){path(a,b,c);ctx.stroke()}
+ ctx.setLineDash([]);for(const pass of [[INK,10],['#f6c445',6]]){ctx.strokeStyle=pass[0];ctx.lineWidth=pass[1];for(const [a,b,c] of L)if(on[a]&&on[b]){path(a,b,c);ctx.stroke()}}
+ for(let i=0;i<NN;i++){if(!vis(i))continue;const n=N[i],k=n[2],r=RAD[k],a=on[i],ad=!a&&adj(i),j=GI[i];
   ctx.save();ctx.translate(n[0],n[1]);
-  if(hit[i]){ctx.beginPath();ctx.arc(0,0,r+12,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()}
-  if(k===0)ctx.beginPath(),ctx.arc(0,0,r,0,7);else if(k===1)ctx.beginPath(),ctx.arc(0,0,r,0,7);else if(k===2)poly(4,r*1.25,0);else poly(6,r*1.2,Math.PI/6);
-  ctx.fillStyle=a?(k?'#ffd98a':c):(k===3?c+'88':'#1b1e2c');ctx.fill();
-  ctx.lineWidth=k===0?3:5;ctx.strokeStyle=i===sel?'#fff':a?'#ffe29a':ad?'#c9a45c':(k?'#8a6d3b':'#5a5f78');ctx.stroke();
-  if(a){ctx.save();ctx.globalAlpha=.35;ctx.lineWidth=k?12:8;ctx.strokeStyle='#ffd36a';ctx.stroke();ctx.restore()}
-  if(k===1||k===2){if(k===1)ctx.beginPath(),ctx.arc(0,0,r-7,0,7);else poly(4,r*.8,0);ctx.fillStyle=a?'#fff6':c+'44';ctx.fill()}
-  if(k<3&&z>.3)glyph(i,r,a);
+  if(hit[i]){ctx.beginPath();ctx.arc(0,0,r+16,0,7);ctx.fillStyle='#ffe36a88';ctx.fill()}
+  if(i===sel){ctx.beginPath();ctx.arc(0,0,r+14,0,7);ctx.strokeStyle='#e2513f';ctx.lineWidth=4;ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([])}
+  if(k===3){const c=CC[n[3]];sticker('hex',r*1.25,a?c:c+'aa');ctx.strokeStyle=a?'#fff':'#fffc';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.save();ctx.scale(1.4,1.4);ctx.stroke(EP[n[3]]);if(n[3]===4){ctx.beginPath();ctx.ellipse(-3,6,4.5,3.5,0,0,7);ctx.fillStyle='#fff';ctx.fill()}if(n[3]===0){ctx.beginPath();ctx.ellipse(0,0,9,5.5,-.52,0,7);ctx.stroke()}ctx.restore()}
+  else if(a){if(k===0)sticker('scal',r,j<0?'#e8d6b0':SC[j]);else if(k===1)sticker(NSH(j),r*1.15,j<0?'#ffc83d':SC[j]);else sticker('scal',r*1.3,'#ffcf3a');
+   if(k===2){ctx.beginPath();ctx.arc(0,0,r*.85,0,7);ctx.fillStyle='#fff3c0';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.stroke()}
+   if(z>.3&&(k!==1))glyph(i,k?r*.85:r,1)}
+  else{ctx.beginPath();if(k===2)poly(4,r*1.3,Math.PI/4);else ctx.arc(0,0,r,0,7);ctx.fillStyle='#fffdf7';ctx.fill();ctx.setLineDash(k?[6,5]:[4,4]);ctx.lineWidth=k?3:2.5;ctx.strokeStyle=ad?'#e09a2a':'#b88d7e';ctx.stroke();ctx.setLineDash([]);
+   if(z>.3)glyph(i,k?r*.8:r*.85,0)}
   ctx.restore()}
- if(z>.42){ctx.textAlign='center';ctx.font='600 15px system-ui,"Noto Sans Thai",sans-serif';for(let i=0;i<NN;i++){const k=N[i][2];if(k&&vis(i)){ctx.fillStyle=on[i]?'#ffe29a':'#b9b3a2';ctx.fillText(N[i][4],N[i][0],N[i][1]-RAD[k]*1.25-9)}}}
- if(z>1.05){ctx.font='12px system-ui,"Noto Sans Thai",sans-serif';ctx.fillStyle='#8d92a8';for(let i=0;i<NN;i++)if(!N[i][2]&&vis(i))ctx.fillText(N[i][4],N[i][0],N[i][1]+26)}
+ if(z>.42){ctx.textAlign='center';ctx.font='700 15px Mali,"Noto Sans Thai",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#fff7ea';ctx.lineJoin='round';for(let i=0;i<NN;i++){const k=N[i][2];if(k&&vis(i)){const ty=N[i][1]-RAD[k]*1.35-12;ctx.strokeText(N[i][4],N[i][0],ty);ctx.fillStyle=on[i]?'#3a1c10':'#9a7a6c';ctx.fillText(N[i][4],N[i][0],ty)}}}
+ if(z>1.45){ctx.font='600 12px Mali,"Noto Sans Thai",sans-serif';ctx.fillStyle='#9a7a6c';for(let i=0;i<NN;i++)if(!N[i][2]&&vis(i))ctx.fillText(N[i][4],N[i][0],N[i][1]+26)}
  $('pt').textContent=PTS-cnt();$('cnt').textContent=cnt()}
-const TY=['จุดเล็ก','จุดเด่น','จุดหลัก','จุดเริ่มชมรม'];
-function show(w){if(sel<0){$('inf').style.display='none';return}const n=N[sel],st=on[sel]?'เลือกแล้ว':adj(sel)?'เลือกได้':'ยังเดินไม่ถึง';
+const TY=['สติกเกอร์เล็ก','สติกเกอร์พิเศษ','สติกเกอร์หายาก','ตราชมรม'];
+function show(w){if(sel<0){$('inf').style.display='none';return}const n=N[sel],st=on[sel]?'แปะแล้ว':adj(sel)?'แปะได้':'ยังแปะไม่ได้ ต้องแปะต่อจากดวงที่แปะแล้ว';
  const ul=document.createElement('ul');n[5].split(' · ').forEach(s=>{const li=document.createElement('li');li.textContent=s;ul.append(li)});
  $('it').innerHTML='<b></b><span class="ty"></span>';$('it').firstChild.textContent=n[4];$('it').lastChild.textContent=TY[n[2]]+' · '+T.clubs[n[3]]+' · '+st;$('it').append(ul);
  if(w){const d=document.createElement('div');d.className='w';d.textContent=w;$('it').append(d)}
- $('ok').textContent=on[sel]?'เอาออก':'เลือกจุดนี้';$('inf').style.display='block'}
+ $('ok').textContent=on[sel]?'ลอกออก':'แปะสติกเกอร์';$('inf').style.display='block'}
 function canRemove(i){if(i===T.start[S.club])return false;on[i]=0;const s=T.start[S.club],seen=new Uint8Array(NN),st=[s];seen[s]=1;while(st.length)for(const j of AD[st.pop()])if(on[j]&&!seen[j]){seen[j]=1;st.push(j)}let ok=true;for(let j=0;j<NN;j++)if(on[j]&&!seen[j])ok=false;on[i]=1;return ok}
-$('ok').onclick=()=>{if(sel<0)return;if(on[sel]){if(!canRemove(sel))return show('เอาออกไม่ได้ เพราะมีจุดอื่นต่ออยู่ข้างหลัง');on[sel]=0}else{if(N[sel][2]===3)return show('จุดเริ่มของชมรมอื่น เดินผ่านไม่ได้');if(!adj(sel))return show('ต้องเลือกจุดที่ติดกับเส้นทางที่เลือกแล้วก่อน');if(cnt()>=PTS)return show('แต้มหมดแล้ว');on[sel]=1}save();show();draw()};
+$('ok').onclick=()=>{if(sel<0)return;if(on[sel]){if(!canRemove(sel))return show('ลอกออกไม่ได้ เพราะมีสติกเกอร์อื่นต่ออยู่ข้างหลัง');on[sel]=0}else{if(N[sel][2]===3)return show('จุดเริ่มของชมรมอื่น เดินผ่านไม่ได้');if(!adj(sel))return show('ต้องแปะต่อจากดวงที่แปะแล้ว');if(cnt()>=PTS)return show('สติกเกอร์หมดแล้ว เลเวลอัปเพื่อได้เพิ่ม');on[sel]=1}save();show();draw()};
 $('cl').onclick=()=>{sel=-1;show();draw()};
 $('rs').onclick=()=>{S.on=[];load();save();sel=-1;show();draw()};
 $('club').onchange=e=>{S.club=+e.target.value;S.on=[];load();save();home();sel=-1;show();draw()};
@@ -75,19 +122,19 @@ $('home').onclick=()=>{home();draw()};
 $('q').oninput=e=>{const q=e.target.value.trim();hit.fill(0);if(q)for(let i=0;i<NN;i++)if((N[i][4]+N[i][5]).includes(q))hit[i]=1;draw()};
 const zm=(f,cx,cy)=>{const nz=Math.max(.12,Math.min(2.2,z*f));ox=cx-(cx-ox)*nz/z;oy=cy-(cy-oy)*nz/z;z=nz;draw()};
 const pt=new Map();let moved=false,last=null,pd=0;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);moved=false;last=[e.clientX,e.clientY];if(pt.size===2){const v=[...pt.values()];pd=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}});
-cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;pt.set(e.pointerId,[e.clientX,e.clientY]);
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX-R0.left,e.clientY-R0.top]);moved=false;last=[e.clientX-R0.left,e.clientY-R0.top];if(pt.size===2){const v=[...pt.values()];pd=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}});
+cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;pt.set(e.pointerId,[e.clientX-R0.left,e.clientY-R0.top]);
  if(pt.size===2){const v=[...pt.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd)zm(d/pd,(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2);pd=d;moved=true;return}
- const dx=e.clientX-last[0],dy=e.clientY-last[1];if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){ox+=dx;oy+=dy;last=[e.clientX,e.clientY];draw()}});
-const up=e=>{const had=pt.delete(e.pointerId);pd=0;if(!had||moved||pt.size||e.type==='pointercancel')return;const wx=(e.clientX-ox)/z,wy=(e.clientY-oy)/z;let b=-1,bd=(26/z+30)**2;
+ const cx=e.clientX-R0.left,cy=e.clientY-R0.top,dx=cx-last[0],dy=cy-last[1];if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){ox+=dx;oy+=dy;last=[cx,cy];draw()}});
+const up=e=>{const had=pt.delete(e.pointerId);pd=0;if(!had||moved||pt.size||e.type==='pointercancel')return;const wx=(e.clientX-R0.left-ox)/z,wy=(e.clientY-R0.top-oy)/z;let b=-1,bd=(26/z+30)**2;
  for(let i=0;i<NN;i++){const d=(N[i][0]-wx)**2+(N[i][1]-wy)**2;if(d<bd){bd=d;b=i}}sel=b;show();draw()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();zm(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();zm(e.deltaY<0?1.15:1/1.15,e.clientX-R0.left,e.clientY-R0.top)},{passive:false});
 function summary(){const sum=new Map(),oth=[];for(let i=0;i<NN;i++){if(!on[i]||N[i][2]===3)continue;for(const s of N[i][5].split(' · ')){const m=s.match(/^(.*?) ([+-])(\d+(?:\.\d+)?)(%?)( \(.*\))?$/);if(m){const k=m[1]+(m[5]||'')+'|'+m[4];sum.set(k,(sum.get(k)||0)+(m[2]==='-'?-1:1)*+m[3])}else oth.push((N[i][2]?N[i][4]+': ':'')+s)}}
- const el=$('sl');el.textContent='';if(!sum.size&&!oth.length)el.textContent='ยังไม่ได้เลือกจุดไหน';
+ const el=$('sl');el.textContent='';if(!sum.size&&!oth.length)el.textContent='ยังไม่ได้แปะสติกเกอร์';
  [...sum].sort((a,b)=>a[0].localeCompare(b[0],'th')).forEach(([k,v])=>{const [n,u]=k.split('|'),d=document.createElement('div'),i=document.createElement('i');d.textContent=n;i.textContent=(v>0?'+':'')+Math.round(v*10)/10+u;d.append(i);el.append(d)});
  oth.forEach(s=>{const d=document.createElement('div');d.textContent=s;el.append(d)});$('sum').style.display='flex'}
-$('sm').onclick=summary;$('sc').onclick=()=>$('sum').style.display='none';
-if(EMB){$('club').style.display='none';$('xx').style.display='';$('xx').onclick=()=>parent.postMessage('ptree-close','*')}
-addEventListener('resize',size);load();size();home();draw();
+$('sm').onclick=summary;$('qb').onclick=()=>{document.body.classList.toggle('qs');if(document.body.classList.contains('qs'))$('q').focus();else{$('q').value='';hit.fill(0);draw()}};$('sc').onclick=()=>$('sum').style.display='none';
+if(EMB){$('club').style.display='none';$('xx').style.display='flex';$('xx').onclick=()=>parent.postMessage('ptree-close','*')}
+addEventListener('resize',size);load();size();home();draw();document.fonts&&document.fonts.ready.then(draw);
 </script></body></html>
