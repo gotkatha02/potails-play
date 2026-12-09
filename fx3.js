@@ -61,7 +61,7 @@
 
   // ---- painted effects (owner 2026-12-09: 'version with generated pictures'): 4-frame strips in fxpic3/, black ones drawn additive
   const PIC = (() => { try { return new URLSearchParams(location.search).get('fxpic') !== '0'; } catch (e) { return true; } })();
-  const SH = { hr_swing: [392, 256, 1], hr_impact: [257, 256, 1], hr_trail: [371, 160, 1], hr_ring: [459, 200, 1], hr_crash: [280, 256, 0], bb_ball: [193, 128, 0], bb_throw: [322, 200, 1] }, IM = {};
+  const SH = { hr_swing: [393, 256, 1], hr_impact: [257, 256, 1], hr_trail: [488, 160, 1], hr_ring: [460, 200, 1], hr_crash: [280, 256, 0], bb_ball: [193, 128, 0], bb_throw: [323, 200, 1], bb_spin: [432, 200, 1], bb_liner: [386, 160, 1], bb_curve: [358, 200, 1], bb_boom: [280, 256, 1], bb_fireball: [292, 160, 1], bb_mitt: [201, 200, 0], bb_shout: [297, 220, 1] }, IM = {};
   const img = n => { let i = IM[n]; if (!i) { i = IM[n] = new Image(); i.src = 'fxpic3/' + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
   if (typeof Image !== 'undefined') for (const n in SH) img(n);
   // frame by progress p (0..1), centred at world (x, y, height h), wh = world height, ww = world width (default keeps aspect), rot, flip, alpha
@@ -76,7 +76,16 @@
     // ขว้างลูกเร็ว: flash at the hand, then the ball (o.ref = the game's ball {x, y, f, gone}) spins along until it is gone
     pitch: o => { add(0.28, 1, p => pic('bb_throw', p, o.x + o.f * 30, o.y, 52, 110, { ax: 0.12, flip: o.f < 0 })); },
     ball: o => { const b = o.ref; let t = 0; add(9, 1, (p, L) => { if (b.gone) return; t += 1 / 60; pic('hr_trail', 0.4, b.x - b.f * 8, b.y, 44, 34, { ww: 130, ax: 1, flip: b.f < 0, a: 0.8 }); pic('bb_ball', (t * 14) % 1, b.x, b.y, 44, 42, { ax: 0.66, flip: b.f < 0 }); light(b.x, b.y, 44, 26, '#ffb341', 0.35); }); },
+    // baseball positions
+    swing: o => { add(0.36, 1, p => pic('bb_spin', p, o.x, o.y, 30, 150, { ww: 2 * (o.r || 170) })); },
+    liner: o => { const L = o.L || 600; add(0.34, 1, p => pic('bb_liner', p, o.x + o.f * 20, o.y, 44, 120, { ww: L, ax: 0, flip: o.f < 0 })); },
+    curve: o => { add(0.3, 1, p => pic('bb_curve', p, o.x, o.y, 44, 110, { flip: o.f < 0 })); },
+    fireball: o => { const b = o.ref; let t = 0; add(9, 1, () => { if (b.gone) return; t += 1 / 60; pic('bb_fireball', (t * 10) % 1, b.x, b.y, 44, 70, { ax: 0.84, flip: b.f < 0 }); }); },
+    boom: o => { add(0.55, 1, p => pic('bb_boom', p, o.tx, o.ty, 50, 2.2 * (o.r || 120))); },
+    mitt: o => { const T = o.T || 1.5; add(T, 1, p => { const tt = p * T, c = o.st(); pic('bb_mitt', c ? Math.min(0.99, 0.25 + (tt - c) * 2.5) : 0, hero().x + hero().f * 46, hero().y, 50, 54, { a: Math.min(1, tt * 8, (T - tt) * 6) }); }); },
+    shout: o => { add(0.5, 1, p => pic('bb_shout', p, o.x, o.y, 64, 150)); add(0.5, 0, p => ring(o.x, o.y, 60 + 300 * eo(p), 2.4, 1 - p, P.hot)); },
   };
+  let hero = () => ({ x: 0, y: 0, f: 1 });
   const E = {
     // ตีโฮมรัน: wind-up glint on the bat, wide flat swing of light, impact handled by 'homerunHit', flight trail by 'fly'
     homerun: o => { const c = P.bat;
@@ -102,5 +111,6 @@
     step(dt) { for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i]; e.t += dt; if (e.t >= e.T) FX.splice(i, 1); } stepParts(dt); },
     draw(g, X, Y, s, layer) { V = { g, X, Y, s }; g.save(); for (const e of FX) if (e.t >= 0 && (e.L === layer || e.L === 2)) e.d(Math.min(1, e.t / e.T), layer); if (layer) drawParts(); g.restore(); },
     busy: () => FX.length,
+    setHero(fn) { hero = fn; },
   };
 })();
