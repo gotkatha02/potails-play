@@ -54,7 +54,8 @@ const T=PTREE,N=T.n,NN=N.length,AD=N.map(()=>[]),CC=['#e2725b','#8fce6a','#6fb3e
 T.e.forEach(([a,b])=>{AD[a].push(b);AD[b].push(a)});T.a.forEach(([a,b])=>{AD[a].push(b);AD[b].push(a)});
 const $=i=>document.getElementById(i),cv=$('cv'),ctx=cv.getContext('2d');
 let S={club:3,on:[]};try{S=JSON.parse(localStorage.getItem('potails_ptree_v1'))||S}catch(e){}
-if(EMB){if(S.club!==3){S.club=3;S.on=[]}}
+S.keep=S.keep||{};const swc=c=>{if(c===S.club)return;S.keep[S.club]=S.on;S.club=c;S.on=S.keep[c]||[]};   // each club keeps its own stickers
+if(EMB)swc(QP.has('club')?+QP.get('club'):3);
 let on=new Uint8Array(NN),sel=-1,hit=new Uint8Array(NN),W=0,H=0,dpr=1,z=.5,ox=0,oy=0;
 const save=()=>{S.on=[...on.keys()].filter(i=>on[i]&&i!==T.start[S.club]);try{localStorage.setItem('potails_ptree_v1',JSON.stringify(S))}catch(e){}};
 function load(){on.fill(0);on[T.start[S.club]]=1;S.on.forEach(i=>{if(i<NN)on[i]=1})}
@@ -134,7 +135,7 @@ function canRemove(i){if(i===T.start[S.club])return false;on[i]=0;const s=T.star
 $('ok').onclick=()=>{if(sel<0)return;if(on[sel]){if(!canRemove(sel))return show('ลอกออกไม่ได้ เพราะมีสติกเกอร์อื่นต่ออยู่ข้างหลัง');on[sel]=0;FX.push({i:sel,k:'fx_peel',t:performance.now()})}else{if(N[sel][2]===3)return show('จุดเริ่มของชมรมอื่น เดินผ่านไม่ได้');if(!adj(sel))return show('ต้องแปะต่อจากดวงที่แปะแล้ว');if(cnt()>=PTS)return show('สติกเกอร์หมดแล้ว เลเวลอัปเพื่อได้เพิ่ม');on[sel]=1;FX.push({i:sel,k:'fx_sparkle',t:performance.now()})}save();show();fxLoop()};
 $('cl').onclick=()=>{sel=-1;show();draw()};
 $('rs').onclick=()=>{S.on=[];load();save();sel=-1;show();draw()};
-$('club').onchange=e=>{S.club=+e.target.value;S.on=[];load();save();home();sel=-1;show();draw()};
+$('club').onchange=e=>{swc(+e.target.value);load();save();home();sel=-1;show();draw()};
 $('home').onclick=()=>{home();draw()};
 $('q').oninput=e=>{const q=e.target.value.trim();hit.fill(0);if(q)for(let i=0;i<NN;i++)if((N[i][4]+N[i][5]).includes(q))hit[i]=1;draw()};
 const zm=(f,cx,cy)=>{const nz=Math.max(.12,Math.min(2.2,z*f));ox=cx-(cx-ox)*nz/z;oy=cy-(cy-oy)*nz/z;z=nz;draw()};

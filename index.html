@@ -212,6 +212,7 @@
     try { history.replaceState(null, '', '?map=' + key); } catch (e) {}
   }
   async function loadMap(key) {
+    for (const r of (typeof MIN !== 'undefined' ? MIN : [])) r.ref.gone = 1;
     if (!window.MAPS5 || !window.MAPS5[key]) await loadScript('maps5/' + key + '/layout.js');
     const Lk = window.MAPS5[key];
     if (!window.MONS5) await loadScript('maps5/mons.js').catch(() => { window.MONS5 = {}; });
@@ -310,10 +311,10 @@
   const ATTR = [['str', 'พลัง', 'ดาเมจระยะใกล้ +3%'], ['agi', 'ว่องไว', 'ความเร็วโจมตี +1.5% · หลบ +2%'], ['vit', 'อึด', 'เลือด +4% · ดาเมจที่โดน -2%'], ['int', 'ปัญญา', 'มานา +4%'], ['dex', 'แม่น', 'ดาเมจยิง +3% (หมาป่ายังไม่ได้ใช้)'], ['luk', 'โชค', 'คริติคอล +1% · วัตถุดิบตก +1%']];
   // passive tree (sticker book) effects: totals by game stat from passive/fx.js; only the sword club's book counts
   let PT = {};
-  const ptLoad = () => { try { const S = JSON.parse(localStorage.getItem('potails_ptree_v1')) || {}; PT = S.club === 3 && window.PTFX ? PTFX((S.on || []).slice(0, Math.max(0, rp.lv - 1))).t : {}; } catch (e) { PT = {}; } };
+  const ptLoad = () => { try { const S = JSON.parse(localStorage.getItem('potails_ptree_v1')) || {}; PT = S.club === CLUB_TREE[(rp.club && CLUB_TREE[rp.club] != null) ? rp.club : 'sword'] && window.PTFX ? PTFX((S.on || []).slice(0, Math.max(0, rp.lv - 1))).t : {}; } catch (e) { PT = {}; } };
   // sword club positions (owner 2026-12-09, design doc "ชมรมและตำแหน่ง"): pick 1 of 3 at Lv 30; 6 points a position, each costs 2 of the
   // 8 position points (2 at Lv 30 / 45 / 60 / 80; the trial map is not built, so points come with the level). Numbers are a first guess.
-  const POS = [
+  const POS_SWORD = [
     { id: 'slayer', n: 'นักดาบดวล', d: 'ปลิดชีพ ดูดเลือด ฆ่าแล้วยิ่งแรง', p: [
       ['cull', 'ปลิดชีพ', 'มอนเลือดเหลือไม่ถึง 10% ตายทันที (บอส 5%)', { cull: 1 }], ['drink', 'ดื่มเลือด', 'ดูดเลือด 2% ของดาเมจ', { leech: 2 }],
       ['edge', 'ตีจุดตาย', 'ดาเมจคริ +40%', { critx: 40 }], ['feast', 'งานเลี้ยงเลือด', 'ฆ่ามอนแล้วได้เลือดคืน 5%', { killHeal: 5 }],
@@ -326,17 +327,33 @@
       ['flag', 'ธงประจำทีม', 'ดาเมจ +15% · ตีเร็ว +10%', { dmg: 15, aspd: 10 }], ['taunt', 'ตะโกนยั่ว', 'มอนที่โดนเราตีรับดาเมจเพิ่ม 10%', { vuln: 10 }],
       ['lead', 'นำทีม', 'วิ่งเร็ว +10%', { spd: 10 }], ['stand', 'ไม่ถอย', 'เลือดสูงสุด +10% · เกราะ +40%', { 'hp%': 10, arm: 40 }],
       ['grit', 'ฮึดสู้', 'เลือดต่ำกว่าครึ่ง ดาเมจ +25%', { grit: 25 }], ['star', 'กัปตันตัวจริง', 'ค่าพลังทุกอย่าง +10', { str: 10, agi: 10, vit: 10, int: 10, dex: 10, luk: 10 }]] }];
+  // puppetry club (owner's club, 2026-12-09): minions are CFX summons that the game aims (minStep)
+  const POS_PUP = [
+    { id: 'colossus', n: 'นักเชิดหุ่นยักษ์', d: 'หุ่นใหญ่ตัวเดียวสู้เคียงข้าง', p: [
+      ['wood', 'เนื้อไม้แข็ง', 'หุ่นทุกตัวตีแรง +30%', { mdmg: 30 }], ['beat', 'สั่งตามจังหวะ', 'หุ่นทุกตัวตีแรง +20%', { mdmg: 20 }],
+      ['side', 'ยืนเคียงกัน', 'เกราะ +60%', { arm: 60 }], ['bigact', 'ท่าใหญ่', 'ดาเมจของเรา +15%', { dmg: 15 }],
+      ['mend', 'ซ่อมหุ่น', 'ฟื้นเลือด 1% ต่อวินาที', { regen: 1 }], ['plate2', 'หุ่นชุดเกราะ', 'เลือดสูงสุด +15%', { 'hp%': 15 }]] },
+    { id: 'troupe', n: 'คณะหุ่นกระบอก', d: 'หุ่นเล็กหลายตัว ตายแล้วระเบิด', p: [
+      ['crowd', 'คณะใหญ่', 'หุ่นไม้เพิ่ม 2 ตัว', { mcount: 2 }], ['drill', 'ซ้อมทุกวัน', 'หุ่นทุกตัวตีแรง +25%', { mdmg: 25 }],
+      ['sharp', 'ไม้คม', 'หุ่นทุกตัวตีแรง +20%', { mdmg: 20 }], ['splint', 'เศษไม้ระเบิด', 'หุ่นหมดเวลาแล้วระเบิดใส่มอนรอบตัว', { mboom: 1 }],
+      ['director', 'ผู้กำกับ', 'วิ่งเร็ว +10%', { spd: 10 }], ['curtain2', 'ม่านหนา', 'หลบ +30%', { eva: 30 }]] },
+    { id: 'weaver', n: 'นักชักใยเงา', d: 'ใยมัดมอน ยึดร่างมาเป็นหุ่น', p: [
+      ['sticky', 'ใยเหนียว', 'มอนติดใยรับดาเมจเพิ่มอีก 10%', { webK: 10 }], ['obey', 'หุ่นเชื่อฟัง', 'หุ่นจากยึดร่างอยู่นานขึ้น 5 วินาที', { pupT: 5 }],
+      ['three', 'สามสาย', 'ยึดร่างได้เพิ่มอีก 2 ตัว', { pupN: 2 }], ['drain', 'ใยดูดพลัง', 'ดูดเลือด 2% ของดาเมจ', { leech: 2 }],
+      ['quick', 'มือเชิดว่องไว', 'ตีเร็ว +15%', { aspd: 15 }], ['coil', 'สายใยรอบตัว', 'เกราะ +50%', { arm: 50 }]] }];
+  const POS_ALL = { sword: POS_SWORD, puppet: POS_PUP }, CLUB_TREE = { sword: 3, puppet: 15 }, CLUB_N = { sword: 'ชมรมดาบ', puppet: 'ชมรมเชิดหุ่น' };
+  const myClub = () => POS_ALL[rp.club] ? rp.club : 'sword';
+  let POS = POS_SWORD;
   const posPts = () => [30, 45, 60, 80].filter(l => rp.lv >= l).length * 2;
   let PS = {};
   // club crystals at Lv 10, position crystals when a position is picked (old position's ones are taken back)
-  const CLUBG = ['dbl', 'dash'], POSG = { slayer: ['lacer', 'reave'], gladiator: ['shcrush', 'ripo'], champion: ['banner', 'cry'] };
+  const CLUBG = { sword: ['dbl', 'dash'], puppet: ['psum', 'pstring'] }, POSG = { slayer: ['lacer', 'reave'], gladiator: ['shcrush', 'ripo'], champion: ['banner', 'cry'], colossus: ['pgiant', 'pduo'], troupe: ['ptroupe', 'pcurtain'], weaver: ['pweb', 'puppet'] };
   function clubGrant() { if (!rp.gems) return;
-    if (rp.lv >= 10 && !rp.cg) { rp.cg = 1; for (const id of CLUBG) gemGive(id, 'ได้คริสตัลชมรม'); }
-    const want = POSG[rp.pos] || [], all = [].concat(...Object.values(POSG)); let ch = 0;
+    const want = (rp.lv >= 10 ? CLUBG[myClub()] : []).concat(POSG[rp.pos] || []), all = [].concat(...Object.values(POSG), ...Object.values(CLUBG)); let ch = 0;
     for (const g of rp.gems.slice()) if (all.includes(g.id) && !want.includes(g.id)) { rp.gems.splice(rp.gems.indexOf(g), 1); for (const L of rp.ln) for (let j = 0; j < L.length; j++) if (L[j] === g.u) L[j] = -1; ch = 1; }
-    for (const id of want) if (!rp.gems.some(g => g.id === id)) { gemGive(id, 'ได้คริสตัลตำแหน่ง'); ch = 1; }
+    for (const id of want) if (!rp.gems.some(g => g.id === id)) { gemGive(id, (POSG[rp.pos] || []).includes(id) ? 'ได้คริสตัลตำแหน่ง' : 'ได้คริสตัลชมรม'); ch = 1; }
     if (ch) saveRp(); }
-  const posLoad = () => { PS = {}; const P = POS.find(x => x.id === rp.pos); if (!P) return; for (const id of rp.pn || []) { const n = P.p.find(x => x[0] === id); if (n) for (const k in n[3]) PS[k] = (PS[k] || 0) + n[3][k]; } };
+  const posLoad = () => { POS = POS_ALL[myClub()]; PS = {}; const P = POS.find(x => x.id === rp.pos); if (!P) return; for (const id of rp.pn || []) { const n = P.p.find(x => x[0] === id); if (n) for (const k in n[3]) PS[k] = (PS[k] || 0) + n[3][k]; } };
   let rushT = 0, bannerT = 0, bannerX = 0, bannerY = 0, cryT = 0, ripoT = 0, reaveN = 0, reaveT = 0;
   const inBanner = () => bannerT > 0 && Math.hypot(hero.x - bannerX, hero.y - bannerY) < 300;
   const pt = k => (PT[k] || 0) + (PS[k] || 0) + (k === 'aspd' && rushT > 0 ? PS.killRush || 0 : 0) + (k === 'aspd' && inBanner() ? 10 : 0) + (k === 'dmg' && inBanner() ? 20 + 2 * L1('banner') : 0) + (k === 'arm' && cryT > 0 ? 100 : 0) + (k === 'dmg' && PS.grit && rp.hp < maxHp() / 2 ? PS.grit : 0);
@@ -648,12 +665,29 @@
       go() { bannerT = 10; bannerX = hero.x; bannerY = hero.y; fx('banner', { T: 10, r: 300 }); act([[0, 'buff']], 1.4, 0.35, []); } },
     { id: 'cry', n: 'ตะโกนยั่ว', t: 'b', cd: 12, mp: 10, pos: 'champion', d: () => 'มอนรอบตัว 7 เมตรหันมาหาเรา 4 วินาที: ดาเมจที่โดน -20% และได้เลือดคืน ' + (6 + L1('cry')) + '%',
       go() { cryT = 4; fx('taunt'); for (const m of mons) if (alive(m) && Math.hypot(m.x - hero.x, m.y - hero.y) < 360) { m.aggro = 1; m.alert = 1; } rp.hp = Math.min(maxHp(), rp.hp + maxHp() * (6 + L1('cry')) / 100); act([[0, 'buff']], 1.4, 0.35, []); } },
+    // puppetry club crystals
+    { id: 'psum', n: 'เรียกหุ่นไม้', t: 'b', cd: 4, mp: 20, d: () => 'เรียกหุ่นไม้ ' + (2 + pt('mcount')) + ' ตัวสู้ข้างเรา อยู่จนเรียกใหม่หรือเปลี่ยนแมพ หุ่นตีครั้งละ ' + pc(0.45 * lvK('psum')),
+      go() { minGone('psum'); summon('spirit', 2 + pt('mcount'), 1e9, 'psum', 0.45 * lvK('psum')); act([[0, 'buff']], 1.4, 0.35, []); } },
+    { id: 'pstring', n: 'ชักใย', t: 'a', cd: 5, mp: 10, d: () => 'สะบัดใยไปข้างหน้า 6 เมตร ดึงมอนเข้าหา ' + pc(0.7 * lvK('pstring')) + ' ติดใย 4 วินาที (รับดาเมจเพิ่ม เดินช้า)',
+      go() { const v = lvK('pstring'); act([[0, 'attack1']], 2, 0.4, [[0.12, () => { fx('netThrow', { tx: hero.x + hero.face * 200, ty: hero.y, r: 90, T: 0.6 }); for (const m of mons) { if (!alive(m)) continue; const dx = (m.x - hero.x) * hero.face, dy = m.y - hero.y; if (dx < -20 || dx > 320 || Math.abs(dy) > 80) continue; if (!isBoss(m)) { const nx = hero.x + hero.face * 70; if (walk(nx, m.y)) m.x = nx; } m.web = 4; } hitIn((dx, dy) => dx > -20 && dx < 140 && Math.abs(dy) < 80, 0.7 * v, 0.5, 0, { light: 1 }); }]]); } },
+    { id: 'pgiant', n: 'เรียกหุ่นยักษ์', t: 'b', cd: 6, mp: 30, pos: 'colossus', d: () => 'เรียกหุ่นยักษ์ 1 ตัว ตีหนักครั้งละ ' + pc(1.3 * lvK('pgiant')) + ' อยู่จนเรียกใหม่',
+      go() { minGone('pgiant'); summon('beast', 1, 1e9, 'pgiant', 1.3 * lvK('pgiant')); act([[0, 'buff']], 1.4, 0.35, []); } },
+    { id: 'pduo', n: 'ท่าคู่', t: 'a', cd: 7, mp: 14, pos: 'colossus', can: () => MIN.some(r => r.tag === 'pgiant' && r.ref.alive), cant: 'ต้องเรียกหุ่นยักษ์ก่อน', d: () => 'เรากับหุ่นยักษ์ทุบพร้อมกัน: เราฟาด ' + pc(1.2 * lvK('pduo')) + ' หุ่นยักษ์พุ่งทุบเป้า ' + pc(2.4 * lvK('pduo')),
+      go() { const v = lvK('pduo'), e = alive(tgt) ? tgt : nearMon(450); act([[0, 'attack3']], 1.4, 0.6, [[0.3, () => { fx('smash'); hitIn(front(160), 1.2 * v, 2, 0, { kind: 'blunt', big: 1 }); shk = 0.2;
+          if (e) for (const r of MIN) if (r.tag === 'pgiant' && r.ref.alive) r.ref.rush = { tgt: e, cb: tg => { if (alive(tg)) { const [d, c] = skDmg(2.4 * v); hitMon(tg, d, c, 3); } } }; }]]); } },
+    { id: 'ptroupe', n: 'เรียกคณะหุ่น', t: 'b', cd: 14, mp: 25, pos: 'troupe', d: () => 'เรียกหุ่นจิ๋ว 5 ตัว 15 วินาที ตีเร็ว ครั้งละ ' + pc(0.3 * lvK('ptroupe')),
+      go() { summon('imp', 5, 15, 'ptroupe', 0.3 * lvK('ptroupe')); act([[0, 'buff']], 1.4, 0.35, []); } },
+    { id: 'pcurtain', n: 'โชว์ปิดม่าน', t: 'a', cd: 10, mp: 15, pos: 'troupe', can: () => MIN.some(r => r.ref.alive), cant: 'ยังไม่มีหุ่น', d: () => 'หุ่นทุกตัวพุ่งใส่เป้า ตัวละ ' + pc(1.5 * lvK('pcurtain')) + ' หุ่นจิ๋วระเบิดหายไป',
+      go() { const v = lvK('pcurtain'), e = alive(tgt) ? tgt : nearMon(500); if (!e) return; act([[0, 'buff']], 1.6, 0.4, []); fx('rush', { all: 1, tgt: e });
+        for (const r of MIN) if (r.ref.alive) r.ref.rush = { tgt: e, cb: tg => { if (alive(tg)) { const [d, c] = skDmg(1.5 * v); hitMon(tg, d, c, 1); } if (r.tag === 'ptroupe') { r.ref.gone = 1; hitAt(tg.x, tg.y, 90, 0.4 * v, 0.3, { light: 1 }); } } }; } },
+    { id: 'pweb', n: 'ใยพันธนาการ', t: 'a', cd: 8, mp: 14, pos: 'weaver', d: () => 'พ่นใยเป็นวงหน้า 5 เมตร มอนติดใย 6 วินาที รับดาเมจเพิ่ม เดินช้าลง 40% และโดน ' + pc(0.6 * lvK('pweb')),
+      go() { const v = lvK('pweb'); act([[0, 'attack2']], 2, 0.45, [[0.14, () => { fx('netThrow', { tx: hero.x + hero.face * 160, ty: hero.y, r: 200, T: 1.2 }); for (const m of mons) if (alive(m) && Math.hypot(m.x - hero.x, (m.y - hero.y) / 0.7) < 260 && (m.x - hero.x) * hero.face > -40) m.web = 6; hitIn((dx, dy) => dx > -40 && Math.hypot(dx, dy / 0.7) < 260, 0.6 * v, 0.5, 0, { light: 1 }); }]]); } },
     { id: 'puppet', n: 'ยึดร่าง', t: 'a', cd: 10, mp: 18, d: () => 'ชักใยใส่มอนข้างหน้า มอนที่เลือดเหลือไม่ถึง 40% (ไม่ใช่บอส) กลายเป็นหุ่นสู้ให้เรา ' + (10 + L1('puppet')) + ' วินาที (ได้ 3 ตัว) ตัวอื่นติดใย รับดาเมจเพิ่ม 20% นาน 5 วิ และโดน ' + pc(0.8 * lvK('puppet')),
       go() { const v = lvK('puppet'); let best = alive(tgt) ? tgt : null, bd = 460; if (!best) for (const m of mons) { const d = alive(m) ? Math.hypot(m.x - hero.x, m.y - hero.y) : 1e9; if (d < bd) { bd = d; best = m; } }
         if (best) hero.face = best.x > hero.x ? 1 : -1;
         act([[0, 'attack1']], 1.4, 0.45, [[0.16, () => { const m = best; if (!alive(m)) return;
-          if (!isBoss(m) && m.hp <= m.hp0 * 0.4) { const P = mons.filter(x => x.ally > 0).sort((a, b) => a.ally - b.ally); if (P.length >= 3) P[0].ally = 0.01;
-            m.ally = 10 + L1('puppet'); m.aggro = 0; m.wind = 0; m.atk = 0; m.hp = Math.max(m.hp, m.hp0 * 0.6); m.pacd = 0.6; if (tgt === m) tgt = null;
+          if (!isBoss(m) && m.hp <= m.hp0 * 0.4) { const P = mons.filter(x => x.ally > 0).sort((a, b) => a.ally - b.ally); if (P.length >= 3 + pt('pupN')) P[0].ally = 0.01;
+            m.ally = 10 + L1('puppet') + pt('pupT'); m.aggro = 0; m.wind = 0; m.atk = 0; m.hp = Math.max(m.hp, m.hp0 * 0.6); m.pacd = 0.6; if (tgt === m) tgt = null;
             pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 30, t: -0.2, txt: 'กลายเป็นหุ่น!', c: '#d7a6ff', big: 1 }); }
           else { m.web = 5; const [d, c] = skDmg(0.8 * v); hitMon(m, d, c, 0.6); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, f: hero.face, light: 1 }); pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 30, t: -0.2, txt: 'ติดใย', c: '#d7a6ff' }); addCombo(1); } }]]); } },
     { id: 'wind', n: 'ดาบอาบลม', t: 'b', cd: 30, mp: 15, d: () => '15 วินาที: ตีธรรมดาทุกครั้งที่ 3 ปล่อยคลื่นเล็ก ' + pc(0.45 + 0.05 * L1('wind')),
@@ -690,8 +724,8 @@
     boom:  { n: 'ฆ่าแล้วระเบิด', need: 'atk', mana: 1.2, c: '#ff8a3a', d: 'มอนที่ตายจากสกิลนี้ระเบิดใส่ตัวรอบข้าง แรง 50%', rune: { boom: 1 }, from: 'kill explosion' },
     fast:  { n: 'ตีเร็ว', need: 'atk', mana: 1.1, c: '#8fe08a', d: 'ท่าทั้งท่าเร็วขึ้น 30%', from: 'Faster Attacks' },
     cull:  { n: 'ปลิดชีพ', need: 'atk', mana: 1.1, c: '#9a2a3a', d: 'มอนที่เลือดเหลือไม่ถึง 10% ตายทันที (บอส 5%)', from: 'Culling Strike' } };
-  const STAG = { dbl: ['atk'], dash: ['atk'], lacer: ['atk'], reave: ['atk'], shcrush: ['atk'], ripo: ['atk'], banner: ['buff'], cry: ['buff'], puppet: ['atk'], tri: ['atk'], spin: ['atk'], cleave: ['atk'], wave: ['atk', 'proj'], flow: ['buff'], wind: ['buff'] };   // skill crystal tags
-  const GSTART = ['tri', 'spin', 'wave', 'flow', 'big', 'fast'], GDROP = ['cleave', 'wind', 'puppet', 'big', 'echo', 'multi', 'leech', 'third', 'boom', 'fast', 'cull'];
+  const STAG = { psum: ['buff'], pstring: ['atk'], pgiant: ['buff'], pduo: ['atk'], ptroupe: ['buff'], pcurtain: ['atk'], pweb: ['atk'], dbl: ['atk'], dash: ['atk'], lacer: ['atk'], reave: ['atk'], shcrush: ['atk'], ripo: ['atk'], banner: ['buff'], cry: ['buff'], puppet: ['atk'], tri: ['atk'], spin: ['atk'], cleave: ['atk'], wave: ['atk', 'proj'], flow: ['buff'], wind: ['buff'] };   // skill crystal tags
+  const GSTART = ['tri', 'spin', 'wave', 'flow', 'big', 'fast'], GDROP = ['cleave', 'wind', 'big', 'echo', 'multi', 'leech', 'third', 'boom', 'fast', 'cull'];
   const gName = g => (SUPS[g.id] || CS.find(S => S.id === g.id) || { n: g.id }).n, isSup = g => !!SUPS[g.id];
   const gNeed = lv => Math.round(30 * Math.pow(lv, 1.6));
   function gemInit() {
@@ -735,7 +769,7 @@
     if (Math.random() < (r === 'บอส' ? 0.3 : r === 'พิเศษ' ? 0.02 : 0.001) * dropMul()) { rp.staple++; pops.push({ x: hero.x, y: hero.y, z: HP * 1.6, t: -0.8, txt: 'ได้ลวดเย็บกระดาษทอง', c: '#ffd36a', big: 1 }); saveRp(); } }
   gemInit(); clubGrant();
   if (new URLSearchParams(location.search).get('gems') === 'all') rp.staple = Math.max(rp.staple, 8);
-  if (new URLSearchParams(location.search).get('gems') === 'all') for (const id of Object.keys(SUPS).concat(['cleave', 'wind', 'puppet'])) if (!rp.gems.some(g => g.id === id)) rp.gems.push({ u: ++rp.gseq, id, lv: 1, xp: 0 });
+  if (new URLSearchParams(location.search).get('gems') === 'all') for (const id of Object.keys(SUPS).concat(['cleave', 'wind'])) if (!rp.gems.some(g => g.id === id)) rp.gems.push({ u: ++rp.gseq, id, lv: 1, xp: 0 });
   const barSk = i => TRYS ? TRYS[i] : lineSk(i);
   const windHit = () => { if (windT > 0 && ++windN % 3 === 0) fx('windWave'), mkWave(0.45 + 0.05 * L1('wind'), 0.3, 0.7); };
   function cast(i) {
@@ -745,7 +779,20 @@
     if (S.t === 'a') { if (!tgt) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1; }
     rp.mp -= mp; cdS[S.id] = S.cd; withGX(TRYS ? null : lineMod(i), () => S.go()); hud(); skUi();
   }
+  // minions: CFX summons (classfx minion) aimed by the game; they hit through hitMon, monsters do not attack them
+  const MIN = [];
+  function summon(kind, n, T, tag, mult) { const now = CFX.now(); for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1, row = Math.floor(i / 2);
+      const rec = { kind, tag, T: now + T, mult }; rec.ref = CFX.play(kind === 'beast' ? 'beastCall' : kind === 'imp' ? 'impCall' : 'spiritCall', { x: hero.x, y: hero.y, f: hero.face, bond: 1, slot: [34 + row * 26, side * (18 + row * 10)], onHit: tg => minHit(tg, rec) }); MIN.push(rec); } }
+  function minHit(tg, rec) { if (!alive(tg)) return; const [d, c] = skDmg(rec.mult * (1 + pt('mdmg') / 100)); const keep = tgt; hitMon(tg, d, c, rec.kind === 'beast' ? 1 : 0.3); tgt = keep; }
+  const minGone = tag => { for (const r of MIN) if (r.tag === tag) r.ref.gone = 1; };
+  function minStep() { const now = CFX.now(); for (let i = MIN.length - 1; i >= 0; i--) { const r = MIN[i], ref = r.ref;
+      if (!ref.alive) { MIN.splice(i, 1); continue; }
+      if (now > r.T || deadT > 0) { if (pt('mboom') && r.kind === 'imp') hitAt(ref.x, ref.y, 90, 0.5 * r.mult / 0.3, 0.3, { light: 1 }); ref.gone = 1; continue; }
+      if (ref.rush) continue; let e = alive(tgt) && Math.hypot(tgt.x - hero.x, tgt.y - hero.y) < 520 ? tgt : null, ed = 420;
+      if (!e) for (const m of mons) { const d = alive(m) ? Math.hypot(m.x - ref.x, m.y - ref.y) : 1e9; if (d < ed && Math.hypot(m.x - hero.x, m.y - hero.y) < 460) { ed = d; e = m; } }
+      ref.tgt = e; } }
   function skillStep(dt) {
+    minStep();
     flowT = Math.max(0, flowT - dt); windT = Math.max(0, windT - dt); if (combo && (comboT -= dt) <= 0) { fx('comboLost', { n: combo }); combo = 0; }
     Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); CFX.step(dt);
     for (const k in cdS) cdS[k] = Math.max(0, cdS[k] - dt);
@@ -763,7 +810,7 @@
   function hitMon(m, dmg, crit, sk) {
     if (m.ally > 0) return;
     if (m.down > 0) dmg = Math.round(dmg * 1.25);
-    if (m.web > 0) dmg = Math.round(dmg * 1.2);
+    if (m.web > 0) dmg = Math.round(dmg * (1.2 + pt('webK') / 100));
     if (pt('vuln')) dmg = Math.round(dmg * (1 + pt('vuln') / 100));
     if (pt('cull') && m.hp - dmg > 0 && m.hp - dmg < m.hp0 * (isBoss(m) ? 0.05 : 0.1)) { dmg = m.hp; pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 44, t: -0.1, txt: 'ปลิด!', c: '#ff5a5a', big: 1 }); }
     stagger(m, dmg, sk == null ? 1 : sk);
@@ -824,7 +871,7 @@
   const CLUBS = ['รักบี้', 'ยิงธนู', 'ห้องสมุด', 'ดาบ', 'ดนตรี', 'ละคร'];
   function winClub() {
     win.dataset.w = 'club'; const P = POS.find(x => x.id === rp.pos), used = (rp.pn || []).length * 2, left = posPts() - used;
-    let h = '<button class="x" data-x>✕ ปิด</button><h3>บัตรนักเรียน · ชมรมและตำแหน่ง</h3><p>ชมรม: ' + CLUBS.map((c, i) => i === 3 ? '<b>ชมรม' + c + '</b>' : '<span style="opacity:.45">' + c + '</span>').join(' · ') + '<br><small style="opacity:.7">ตอนนี้เล่นได้แค่ชมรมดาบ ชมรมอื่นยังไม่เปิด</small></p>';
+    let h = '<button class="x" data-x>✕ ปิด</button><h3>บัตรนักเรียน · ชมรมและตำแหน่ง</h3><p>ชมรม: ' + Object.keys(CLUB_N).map(k => k === myClub() ? '<b>' + CLUB_N[k] + '</b>' : '<button data-club="' + k + '">ย้ายไป' + CLUB_N[k] + '</button>').join(' ') + '<br><small style="opacity:.7">ย้ายชมรมแล้วตำแหน่งเริ่มใหม่ สมุดสติกเกอร์เก็บของแต่ละชมรมแยกไว้ ชมรมอื่นยังไม่เปิด</small></p>';
     if (rp.lv < 30) h += '<p>เลือกตำแหน่งในชมรมได้ตอน Lv 30 (ตอนนี้ Lv ' + rp.lv + ')</p>' + POS.map(o => '<div class="row"><span class="n">' + o.n + '</span><span class="d">' + o.d + '</span></div>').join('');
     else if (!P) h += '<p>เลือกตำแหน่ง 1 ใน 3 (เปลี่ยนทีหลังได้)</p>' + POS.map(o => '<div class="row"><span class="n">' + o.n + '</span><span class="d">' + o.d + '</span><button data-pos="' + o.id + '">เลือก</button></div>').join('');
     else {
@@ -838,7 +885,8 @@
   win.addEventListener('click', e => { const t = e.target.closest('button'); if (!t || win.dataset.w !== 'club') return;
     if (t.dataset.hero != null) { win.style.display = 'none'; document.getElementById('bHero').click(); return; }
     const a = rp.hp / maxHp();
-    if (t.dataset.pos != null) { rp.pos = t.dataset.pos || null; rp.pn = []; }
+    if (t.dataset.club) { rp.club = t.dataset.club; rp.pos = null; rp.pn = []; for (const r of MIN) r.ref.gone = 1; ptLoad(); }
+    else if (t.dataset.pos != null) { rp.pos = t.dataset.pos || null; rp.pn = []; }
     else if (t.dataset.pn) { const i = (rp.pn = rp.pn || []).indexOf(t.dataset.pn); if (i >= 0) rp.pn.splice(i, 1); else if (posPts() - rp.pn.length * 2 >= 2) rp.pn.push(t.dataset.pn); }
     else return;
     posLoad(); clubGrant(); rp.hp = a * maxHp(); saveRp(); hud(); winClub(); });
@@ -887,7 +935,7 @@
   }
   document.getElementById('bSkill').onclick = () => winSkill();
   // passive tree: its own page in a full-screen frame; 1 point per level after the first. Effects: ptLoad() on close
-  document.getElementById('bTree').onclick = () => { if (document.getElementById('ptF')) return; const f = document.createElement('iframe'); f.id = 'ptF'; f.src = 'passive.html?embed=1&pts=' + (rp.lv - 1);
+  document.getElementById('bTree').onclick = () => { if (document.getElementById('ptF')) return; const f = document.createElement('iframe'); f.id = 'ptF'; f.src = 'passive.html?embed=1&pts=' + (rp.lv - 1) + '&club=' + CLUB_TREE[myClub()];
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#0d0f17'; document.body.appendChild(f); };
   addEventListener('message', e => { if (e.data === 'ptree-close') { const f = document.getElementById('ptF'); if (f) f.remove(); const a = rp.hp / maxHp(), b = rp.mp / maxMp(); ptLoad(); rp.hp = a * maxHp(); rp.mp = b * maxMp(); hud(); } });
   document.getElementById('bBag').onclick = () => winBag();
@@ -984,7 +1032,7 @@
       m.alert = Math.max(0, Math.min(1, m.alert + (dh < 320 ? dt * 3 : -dt)));
       if (!m.aggro && deadT <= 0 && m.d.role !== 'ฝูง' && dh < (m.d.role === 'ระยะไกล' ? 280 : 200)) m.aggro = 1;   // swarms only fight back
       if (m.aggro && m.lead >= 0 && mons[m.lead]) mons[m.lead].aggro = 1;
-      const sp = (m.d.role === 'ฝูง' ? 70 : m.d.role === 'พิเศษ' ? 34 : 50) * HP / 64;
+      const sp = (m.d.role === 'ฝูง' ? 70 : m.d.role === 'พิเศษ' ? 34 : 50) * HP / 64 * (m.web > 0 ? 0.6 : 1);
       if (m.lead >= 0 && mons[m.lead] && !mons[m.lead].dead) { const L0 = mons[m.lead]; m.tx = L0.x + m.ox; m.ty = L0.y + m.oy; }
       else if (m.aggro && deadT <= 0) {   // angry: chase to its reach (ranged ones keep their distance), give up far from home
         if (dh > 700) m.aggro = 0;
