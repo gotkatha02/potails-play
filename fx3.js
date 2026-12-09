@@ -59,6 +59,21 @@
     sparks(x, y, h, Math.round(6 * k), c[0], 330 * k, f);
   }
 
+  // ---- painted effects (owner 2026-12-09: 'version with generated pictures'): 4-frame strips in fxpic3/, black ones drawn additive
+  const PIC = (() => { try { return new URLSearchParams(location.search).get('fxpic') !== '0'; } catch (e) { return true; } })();
+  const SH = { hr_swing: [392, 256, 1], hr_impact: [257, 256, 1], hr_trail: [371, 160, 1], hr_ring: [459, 200, 1], hr_crash: [280, 256, 0] }, IM = {};
+  const img = n => { let i = IM[n]; if (!i) { i = IM[n] = new Image(); i.src = 'fxpic3/' + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
+  if (typeof Image !== 'undefined') for (const n in SH) img(n);
+  // frame by progress p (0..1), centred at world (x, y, height h), wh = world height, ww = world width (default keeps aspect), rot, flip, alpha
+  function pic(n, p, x, y, h, wh, o) { o = o || {}; const im = img(n); if (!im) return false; const [W, H, add] = SH[n], fr = Math.min(3, Math.floor(p * 4)), g = V.g, s = V.s;
+    const dh = wh * s, dw = (o.ww || wh * W / H) * s; g.save(); g.translate(SX(x), SY(y, h)); if (o.rot) g.rotate(o.rot); if (o.flip) g.scale(-1, 1); if (o.sy) g.scale(1, o.sy);
+    g.globalCompositeOperation = add ? 'lighter' : 'source-over'; g.globalAlpha = o.a == null ? 1 : o.a; g.drawImage(im, fr * W, 0, W, H, -dw * (o.ax == null ? 0.5 : o.ax), -dh / 2, dw, dh); g.restore(); return true; }
+  const P2 = {
+    homerun: o => { add(0.3, 1, p => pic('hr_swing', p, o.x + o.f * 58, o.y, 56, 170, { flip: o.f < 0 }), 0.06); },
+    homerunHit: o => { add(0.34, 1, p => pic('hr_impact', p, o.tx, o.ty, 46, 190, { flip: o.f < 0 })); add(0.45, 0, p => pic('hr_ring', p, o.tx, o.ty, 0, 230, { a: 0.9 })); },
+    fly: o => { const m = o.ref, x0 = m.x, y0 = m.y, T = o.T || 0.5; add(T, 1, p => { const L = Math.abs(m.x - x0); if (L < 20) return; pic('hr_trail', p, m.x, m.y, 40, 80, { ww: L + 40, ax: 1, flip: m.x < x0 }); }); },
+    crash: o => { add(0.42, 1, p => pic('hr_crash', p, o.tx, o.ty, 44, 130)); },
+  };
   const E = {
     // ตีโฮมรัน: wind-up glint on the bat, wide flat swing of light, impact handled by 'homerunHit', flight trail by 'fly'
     homerun: o => { const c = P.bat;
@@ -78,9 +93,9 @@
 
   window.FX3 = {
     has: id => !!E[id],
-    play(id, o) { if (E[id]) E[id](Object.assign({ f: 1 }, o)); },
+    play(id, o) { o = Object.assign({ f: 1 }, o); if (PIC && P2[id]) P2[id](o); else if (E[id]) E[id](o); },
     // every damaging hit: small bloom + streak along the swing; crits and big hits get the glint
-    hit(x, y, z, o) { o = o || {}; const big = o.big || o.kind === 'blunt' || o.crit, k = o.light ? 0.75 : big ? 1.25 : 1, c = o.crit ? P.hot : P.bat; impact(x, y, Math.min(z || 40, 60), k, c, o.f, big); },
+    hit(x, y, z, o) { o = o || {}; if (PIC && img('hr_impact')) { const k = o.light ? 0.6 : o.big || o.crit ? 1 : 0.8; add(0.26, 1, p => pic('hr_impact', p, x, y, Math.min(z || 40, 60), 120 * k, { flip: o.f < 0 })); return; } const big = o.big || o.kind === 'blunt' || o.crit, k = o.light ? 0.75 : big ? 1.25 : 1, c = o.crit ? P.hot : P.bat; impact(x, y, Math.min(z || 40, 60), k, c, o.f, big); },
     step(dt) { for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i]; e.t += dt; if (e.t >= e.T) FX.splice(i, 1); } stepParts(dt); },
     draw(g, X, Y, s, layer) { V = { g, X, Y, s }; g.save(); for (const e of FX) if (e.t >= 0 && (e.L === layer || e.L === 2)) e.d(Math.min(1, e.t / e.T), layer); if (layer) drawParts(); g.restore(); },
     busy: () => FX.length,
