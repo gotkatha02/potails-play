@@ -107,6 +107,7 @@
   #win[data-w=skill] .gb{width:64px;border:0;background:transparent;padding:2px 0}
   #win[data-w=skill] .gb img.sp{width:40px;height:40px;display:block;margin:0 auto}
   #win[data-w=skill] .gi img.sp{width:48px;height:48px}
+  #win[data-w=skill] img.sp.skg{object-fit:contain} #win[data-w=skill] .sock.big img.sp.skg{width:34px;height:40px;margin:0 auto} #win[data-w=skill] .gb img.sp.skg{height:44px} #win[data-w=skill] .gi img.sp.skg{width:50px;height:58px}
   @media (max-width:560px){#win[data-w=skill] .sock{width:46px;height:52px} #win[data-w=skill] .sock img.sp{width:36px;height:36px} #win[data-w=skill] .sock.big{width:62px} #win[data-w=skill] .nb{padding-left:36px;background-image:linear-gradient(90deg,transparent 28px,#f27a86 28px 30px,transparent 30px),repeating-linear-gradient(transparent 0 71px,#8fb4ea 71px 73px)} #win[data-w=skill] .gtab{left:-38px;width:38px}}
 
   #win .srow{padding:6px 0;border-bottom:1px dashed #c9ad86} #win .sn{display:flex;align-items:center;gap:8px} #win .sn b{font-size:15px} #win .sn span{margin-left:auto;font-weight:800}
@@ -808,7 +809,8 @@
   // Tap a crystal in the box (or in a line) to pick it, the sockets it fits glow, tap one to set it. Taking crystals out is free. ----
   let gSel = null;
   const gCol = g => SUPS[g.id] ? SUPS[g.id].c : (STAG[g.id] || []).includes('buff') ? '#5cc878' : '#ff7a52';
-  const gCr = (g, sz) => isSup(g) ? '<img class="sp" alt="" src="maps5/ui/nb/sp_' + g.id + '.webp">' : '<i class="cr' + (sz ? ' ' + sz : '') + '" style="--c:' + gCol(g) + '"></i>';
+  const SKPIC = /^(tri|spin|cleave|wave|flow|wind)$/;   // owner's hexagon skill crystal pictures
+  const gCr = (g, sz) => isSup(g) ? '<img class="sp" alt="" src="maps5/ui/nb/sp_' + g.id + '.webp">' : SKPIC.test(g.id) ? '<img class="sp skg" alt="" src="maps5/ui/nb/sk_' + g.id + '.webp">' : '<i class="cr' + (sz ? ' ' + sz : '') + '" style="--c:' + gCol(g) + '"></i>';
   const gKind = g => isSup(g) ? 'เสริม' : (STAG[g.id] || []).includes('buff') ? 'บัฟ' : 'สกิล';
   function canPut(g, i, j) {
     if (j === 0) return !isSup(g) && !rp.ln.some((L, k) => k !== i && gemOf(L[0]) && gemOf(L[0]).id === g.id && L[0] !== g.u);
