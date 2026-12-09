@@ -46,7 +46,7 @@ body.qs #q{display:block}
 <div id="sum" class="card"><b>สรุปค่าที่ได้จากสติกเกอร์ที่แปะ</b><div id="sl"></div><div class="row"><button id="sc">ปิด</button></div></div>
 </div></div>
 <span id="cnt" hidden></span><span id="tot" hidden></span>
-<script src="passive/data.js?v=1"></script>
+<script src="passive/data.js?v=2"></script>
 <script src="passive/fx.js?v=1"></script>
 <script>
 // Prototype of the passive tree. Effects follow PoE's public tree data (renamed, our own layout); numbers are not rebalanced for POtails yet.
@@ -127,7 +127,7 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff7ea';ctx.fi
 const TY=['สติกเกอร์เล็ก','สติกเกอร์พิเศษ','สติกเกอร์หายาก','ตราชมรม'];
 function show(w){if(sel<0){$('inf').style.display='none';return}const n=N[sel],st=on[sel]?'แปะแล้ว':adj(sel)?'แปะได้':'ยังแปะไม่ได้ ต้องแปะต่อจากดวงที่แปะแล้ว';
  const ul=document.createElement('ul');n[5].split(' · ').forEach(s=>{const li=document.createElement('li');li.textContent=s;ul.append(li)});
- $('it').innerHTML='<b></b><span class="ty"></span>';$('it').firstChild.textContent=n[4];$('it').lastChild.textContent=TY[n[2]]+' · '+T.clubs[n[3]]+' · '+st;$('it').append(ul);
+ $('it').innerHTML='<b></b><span class="ty"></span>';$('it').firstChild.textContent=n[4];$('it').lastChild.textContent=TY[n[2]]+' · '+(n[2]===3?n[4]:T.clubs[n[3]])+' · '+st;$('it').append(ul);
  if(w){const d=document.createElement('div');d.className='w';d.textContent=w;$('it').append(d)}
  $('ok').textContent=on[sel]?'ลอกออก':'แปะสติกเกอร์';$('inf').style.display='block'}
 function canRemove(i){if(i===T.start[S.club])return false;on[i]=0;const s=T.start[S.club],seen=new Uint8Array(NN),st=[s];seen[s]=1;while(st.length)for(const j of AD[st.pop()])if(on[j]&&!seen[j]){seen[j]=1;st.push(j)}let ok=true;for(let j=0;j<NN;j++)if(on[j]&&!seen[j])ok=false;on[i]=1;return ok}
