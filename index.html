@@ -171,7 +171,7 @@
 <script src="rigspr/rig.js"></script>
 <script src="rigspr/rig_hero.js"></script>
 <script src="classfx.js?v=72"></script>
-<script src="skillfx2.js?v=2"></script>
+<script src="fx3.js?v=1"></script>
 <script src="passive/data.js?v=3"></script>
 <script src="passive/fx.js?v=1"></script>
 <script src="maps5/index.js"></script>
@@ -342,13 +342,14 @@
       ['sticky', 'ใยเหนียว', 'มอนติดใยรับดาเมจเพิ่มอีก 10%', { webK: 10 }], ['obey', 'หุ่นเชื่อฟัง', 'หุ่นจากยึดร่างอยู่นานขึ้น 5 วินาที', { pupT: 5 }],
       ['three', 'สามสาย', 'ยึดร่างได้เพิ่มอีก 2 ตัว', { pupN: 2 }], ['drain', 'ใยดูดพลัง', 'ดูดเลือด 2% ของดาเมจ', { leech: 2 }],
       ['quick', 'มือเชิดว่องไว', 'ตีเร็ว +15%', { aspd: 15 }], ['coil', 'สายใยรอบตัว', 'เกราะ +50%', { arm: 50 }]] }];
-  const POS_ALL = { sword: POS_SWORD, puppet: POS_PUP }, CLUB_TREE = { sword: 3, puppet: 15 }, CLUB_N = { sword: 'ชมรมดาบ', puppet: 'ชมรมเชิดหุ่น' };
-  const myClub = () => POS_ALL[rp.club] ? rp.club : 'sword';
+  const POS_ALL = { baseball: [], sword: POS_SWORD, puppet: POS_PUP }, CLUB_TREE = { baseball: 14, sword: 3, puppet: 15 }, CLUB_N = { baseball: 'ชมรมเบสบอล', sword: 'ชมรมดาบ', puppet: 'ชมรมเชิดหุ่น' };
+  const myClub = () => POS_ALL[rp.club] ? rp.club : 'baseball';   // owner 2026-12-09: baseball = first club (the dragon kid's bat)
   let POS = POS_SWORD;
   const posPts = () => [30, 45, 60, 80].filter(l => rp.lv >= l).length * 2;
   let PS = {};
   // club crystals at Lv 10, position crystals when a position is picked (old position's ones are taken back)
-  const CLUBG = { sword: ['dbl', 'dash'], puppet: ['psum', 'pstring'] }, POSG = { slayer: ['lacer', 'reave'], gladiator: ['shcrush', 'ripo'], champion: ['banner', 'cry'], colossus: ['pgiant', 'pduo'], troupe: ['ptroupe', 'pcurtain'], weaver: ['pweb', 'puppet'] };
+  const CLUBG = { baseball: ['homerun'], sword: ['dbl', 'dash'], puppet: ['psum', 'pstring'] }, POSG = { slayer: ['lacer', 'reave'], gladiator: ['shcrush', 'ripo'], champion: ['banner', 'cry'], colossus: ['pgiant', 'pduo'], troupe: ['ptroupe', 'pcurtain'], weaver: ['pweb', 'puppet'] };
+  window.__clubGrant = () => clubGrant();
   function clubGrant() { if (!rp.gems) return;
     const want = (rp.lv >= 10 ? CLUBG[myClub()] : []).concat(POSG[rp.pos] || []), all = [].concat(...Object.values(POSG), ...Object.values(CLUBG)); let ch = 0;
     for (const g of rp.gems.slice()) if (all.includes(g.id) && !want.includes(g.id)) { rp.gems.splice(rp.gems.indexOf(g), 1); for (const L of rp.ln) for (let j = 0; j < L.length; j++) if (L[j] === g.u) L[j] = -1; ch = 1; }
@@ -623,7 +624,12 @@
   const JOB_MAX = 30, jobNeed = l => Math.round(xpNeed(l) * 0.5), pc = x => Math.round(x * 100) + '%', TY = { a: 'กดใช้', p: 'ติดตัว', b: 'บัฟ' };
   const slv = id => isClubP(id) ? Math.min(10, 1 + Math.floor(rp.jl / 3)) : gemLv(id), lvK = id => 1 + 0.08 * (Math.max(1, slv(id)) - 1), L1 = id => Math.max(1, slv(id));
   const FL = [{ n: 'เลือด', hp: 0.4, mp: 0, c: '#e8483a', k: 'z' }, { n: 'มานา', hp: 0, mp: 0.5, c: '#3a8ae8', k: 'x' }, { n: 'ผสม', hp: 0.2, mp: 0.25, c: '#b05ae0', k: 'c' }];
-  const OLDFX = new URLSearchParams(location.search).get('fx') === 'old'; CFX.J.thick = OLDFX ? 1 : 1.3; if (OLDFX) CFX.J.neon = 0; let dimA = 0, hsRest = 0;   // ?fx=old = the inked cartoon look from before the glow change, no dim ground
+  const OLDFX = new URLSearchParams(location.search).get('fx') === 'old';
+  // owner 2026-12-09: every old skill effect is reset; new effects = fx3.js (light by code, objects = his pictures). ?fx=old = the old classfx look
+  if (!OLDFX) { const keep = /^(spiritCall|impCall|beastCall|rush|command)$/, play0 = CFX.play;
+    CFX.play = (id, o) => keep.test(id) ? play0(id, o) : FX3.has(id) ? FX3.play(id, o) : undefined;
+    CFX.hit = (x, y, z, o) => { o = o || {}; FX3.hit(x, y, z, o); CFX.hs = Math.max(CFX.hs, o.big ? 0.1 : o.light ? 0 : 0.05); };
+    CFX.proj = () => {}; } CFX.J.thick = OLDFX ? 1 : 1.3; if (OLDFX) CFX.J.neon = 0; let dimA = 0, hsRest = 0;   // ?fx=old = the inked cartoon look from before the glow change, no dim ground
   const cdS = {}, hots = [], waves = []; let uiT = 0, skill = null, combo = 0, comboT = 0, flowT = 0, windT = 0, windN = 0, shk = 0;
   const comboPer = () => slv('heart') ? 0.009 + 0.001 * slv('heart') : 0, comboMul = () => 1 + combo * comboPer();
   const critC2 = () => critC() + 0.005 * slv('focus'), critX = () => 1.5 + pt('critx') / 100 + (combo >= 10 ? 0.03 * slv('focus') : 0);
@@ -631,8 +637,15 @@
   const addCombo = n => { if (n > 0) { combo = Math.min(10, combo + n); comboT = 3; } };
   function hitIn(test, mult, stun, per, ho) { let n = 0; const k3 = third3(); mult *= k3; for (const m of mons) { if (m.dead || m.born > 0 || m.ally > 0) continue; if (!test((m.x - hero.x) * hero.face / CFX.J.area, (m.y - hero.y) / CFX.J.area)) continue; const [d, c] = skDmg(mult); hitMon(m, d, c, stun); CFX.hit(m.x, m.y, m.d.h * 15, Object.assign({ crit: c, f: hero.face }, ho)); n++; if (n === 1) gemHit(m, k3); } addCombo(per ? n : n ? 1 : 0); return n; }
   const front = r => (dx, dy) => dx > -25 && dx < r && Math.abs(dy) < 75;
-  const fx = (id, o) => { if (GX && GX._echo) return; if (window.SFX2 && SFX2.has(id)) return SFX2.play(id, Object.assign({ x: hero.x, y: hero.y, f: hero.face }, o)); return CFX.play(id, Object.assign({ x: hero.x, y: hero.y, f: hero.face }, o)); };
+  const fx = (id, o) => { if (GX && GX._echo) return; if (!OLDFX) { if (FX3.has(id)) FX3.play(id, Object.assign({ x: hero.x, y: hero.y, f: hero.face }, o)); return; } return CFX.play(id, Object.assign({ x: hero.x, y: hero.y, f: hero.face }, o)); };
   const act = (seq, sp, dur, ev, o) => { const q = GX && GX.fast || 1; if (q !== 1) { seq = seq.map(e => [e[0] / q, e[1]]); ev = ev.map(e => [e[0] / q, e[1]]); dur /= q; sp *= q; } skill = Object.assign({ act: 1, t: 0, seq, sp, dur, ev, f0: hero.face, mod: GX }, o); hero.atk = null; };
+  const KB = window.__KB = [];   // monsters knocked flying: slide, hit whoever they touch, stop at walls
+  function kbStep(dt) { for (let i = KB.length - 1; i >= 0; i--) { const k = KB[i], m = k.m; k.t += dt; const nx = m.x + k.vx * dt;
+      if (m.dead || k.t > 0.5 || (!walk(nx, m.y) && !walk(nx + Math.sign(k.vx) * 70, m.y))) {   // thin things (bushes) are flown through, walls stop it
+      if (!m.dead && k.t <= 0.5) fx('crash', { tx: m.x, ty: m.y }); KB.splice(i, 1); continue; }
+      m.x = nx; m.tx = nx; k.vx *= Math.pow(0.18, dt); m.down = Math.max(m.down || 0, 0.25);
+      for (const o of mons) { if (!alive(o) || k.hit.has(o) || Math.hypot(o.x - m.x, (o.y - m.y) / 0.7) > 62) continue; k.hit.add(o);
+        const [d, c] = skDmg(k.mult); hitMon(o, d, c, 2); hitMon(m, Math.round(d * 0.5), false, 0); if (!isBoss(o)) o.down = Math.max(o.down || 0, 1); fx('crash', { tx: (o.x + m.x) / 2, ty: (o.y + m.y) / 2 }); shk = Math.max(shk, 0.12); } } }
   const mkWave = (mult, stun, size) => { const many = GX && GX.multi; for (const vy of many ? [-150, 0, 150] : [0]) { const w = { x: hero.x + hero.face * 40, y: hero.y, f: hero.face, d: 0, vy, mult: mult * (many ? 0.85 : 1), stun, size, hit: new Set(), mod: GX }; waves.push(w); CFX.proj(w); } };
   const CS = [
     { id: 'tri', n: 'ฟันสามจังหวะ', t: 'a', cd: 3, mp: 8, d: () => 'ฟันเร็ว 3 ครั้ง ' + pc(0.6 * lvK('tri')) + ' · ' + pc(0.6 * lvK('tri')) + ' · ' + pc(1.1 * lvK('tri')) + ' ของดาเมจอาวุธ',
@@ -667,6 +680,12 @@
     { id: 'cry', n: 'ตะโกนยั่ว', t: 'b', cd: 12, mp: 10, pos: 'champion', d: () => 'มอนรอบตัว 7 เมตรหันมาหาเรา 4 วินาที: ดาเมจที่โดน -20% และได้เลือดคืน ' + (6 + L1('cry')) + '%',
       go() { cryT = 4; const L = []; for (const m of mons) if (alive(m) && Math.hypot(m.x - hero.x, m.y - hero.y) < 360) { m.aggro = 1; m.alert = 1; L.push([m.x, m.y]); } fx('cry', { r: 360, list: L }); rp.hp = Math.min(maxHp(), rp.hp + maxHp() * (6 + L1('cry')) / 100); act([[0, 'buff']], 1.4, 0.35, []); } },
     // puppetry club crystals
+    // baseball club (owner 2026-12-09): ตีโฮมรัน = big flat swing, the first monster in front flies 5 m and crashes into others (both take damage + fall)
+    { id: 'homerun', n: 'ตีโฮมรัน', t: 'a', cd: 4, mp: 12, d: () => 'หวดเต็มแรง ' + pc(1.8 * lvK('homerun')) + ' มอนตัวหน้าสุดกระเด็นไป 5 เมตร ชนตัวอื่น: ตัวที่โดนชนเสีย ' + pc(1.0 * lvK('homerun')) + ' ทั้งคู่ล้ม (บอสไม่กระเด็น)',
+      go() { const v = lvK('homerun'); fx('homerun'); act([[0, 'attack2']], 1.25, 0.62, [[0.21, () => { const f = hero.face; let tgt = null, bd = 1e9;
+          for (const m of mons) { if (!alive(m)) continue; const dx = (m.x - hero.x) * f, dy = m.y - hero.y; if (dx > -25 && dx < 160 * CFX.J.area && Math.abs(dy) < 80 && dx < bd) { bd = dx; tgt = m; } }
+          hitIn(front(160), 1.8 * v, 3, 0, { big: 1, kind: 'blunt' }); shk = 0.18;
+          if (tgt) { fx('homerunHit', { tx: tgt.x, ty: tgt.y }); if (!isBoss(tgt) && alive(tgt)) { tgt.down = Math.max(tgt.down || 0, 0.9); KB.push({ m: tgt, vx: f * 820, t: 0, hit: new Set([tgt]), mult: 1.0 * v }); fx('fly', { ref: tgt, T: 0.55 }); } } }]]); } },
     { id: 'psum', n: 'เรียกหุ่นไม้', t: 'b', cd: 4, mp: 20, d: () => 'เรียกหุ่นไม้ ' + (2 + pt('mcount')) + ' ตัวสู้ข้างเรา อยู่จนเรียกใหม่หรือเปลี่ยนแมพ หุ่นตีครั้งละ ' + pc(0.45 * lvK('psum')),
       go() { minGone('psum'); summon('spirit', 2 + pt('mcount'), 1e9, 'psum', 0.45 * lvK('psum')); act([[0, 'buff']], 1.4, 0.35, []); } },
     { id: 'pstring', n: 'ชักใย', t: 'a', cd: 5, mp: 10, d: () => 'สะบัดใยไปข้างหน้า 6 เมตร ดึงมอนเข้าหา ' + pc(0.7 * lvK('pstring')) + ' ติดใย 4 วินาที (รับดาเมจเพิ่ม เดินช้า)',
@@ -796,7 +815,7 @@
   function skillStep(dt) {
     minStep();
     flowT = Math.max(0, flowT - dt); windT = Math.max(0, windT - dt); if (combo && (comboT -= dt) <= 0) { fx('comboLost', { n: combo }); combo = 0; }
-    Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); if (window.SFX2) SFX2.step(dt); CFX.step(dt);
+    Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); if (!OLDFX) { CFX.st.flow = CFX.st.wind = CFX.st.full = false; } FX3.step(dt); kbStep(dt); CFX.step(dt);
     for (const k in cdS) cdS[k] = Math.max(0, cdS[k] - dt);
     gemLater(dt);
     for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.y += (w.vy || 0) * dt; w.d += 720 * dt;
@@ -1238,8 +1257,8 @@
     }
     g.globalAlpha = 1;
     g.globalAlpha = 0.3; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
-    { const want = !OLDFX && CFX.busy() > 2 ? 0.34 : 0; dimA += (want - dimA) * Math.min(1, (dt || 0.016) * (want ? 12 : 4)); if (dimA > 0.01) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = dimA; g.fillStyle = '#0c1026'; g.fillRect(0, 0, cv.width, cv.height); g.restore(); } }   // the ground goes dim while skill effects play, so their light reads on bright maps
-    tgtGround(X, Y, s); CFX.draw(g, X, Y, s, 0, HP); if (window.SFX2) SFX2.draw(g, X, Y, s, 0);
+    { const want = !OLDFX && FX3.busy() > 3 ? 0.22 : 0; dimA += (want - dimA) * Math.min(1, (dt || 0.016) * (want ? 12 : 4)); if (dimA > 0.01) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = dimA; g.fillStyle = '#0c1026'; g.fillRect(0, 0, cv.width, cv.height); g.restore(); } }   // the ground goes dim while skill effects play, so their light reads on bright maps
+    tgtGround(X, Y, s); CFX.draw(g, X, Y, s, 0, HP); FX3.draw(g, X, Y, s, 0);
     // sorted draw
     lightsOn.length = 0;
     if (layer !== 2) { for (const m of mons) { if (m.dead > 0 && !(m.d.anim && IMG['_mon/' + m.d.k + '_a'])) continue; const x = X(m.x), y = Y(m.y); if (x > -200 && x < W + 200 && y > -200 && y < H + 300) vis.push({ mon: m, sy: m.y }); } vis.sort((a, b) => a.sy - b.sy); }
@@ -1259,7 +1278,7 @@
       g.drawImage(i, -w / 2, -h * (d.foot || 0.98), w, h); g.restore();
       if (d.sparkle && layer === 0) sparkle(d.sparkle, x, y, s, p);
     }
-    CFX.draw(g, X, Y, s, 1, HP); if (window.SFX2) SFX2.draw(g, X, Y, s, 1);
+    CFX.draw(g, X, Y, s, 1, HP); FX3.draw(g, X, Y, s, 1);
     if (CFX.J.dist) for (const w of CFX.waves) { if (w.t < 0) continue; const p = w.t / w.T, q = 1 - Math.pow(1 - p, 3), R = w.r * (0.2 + 0.8 * q) * s, bw = (34 + 20 * CFX.J.dist) * s * (1 - p * 0.5), cx = X(w.x), cy = Y(w.y), k = 1 + 0.045 * CFX.J.dist * (1 - p);   // ring of bent ground riding each shock wave
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.ellipse(cx, cy, R + bw / 2, (R + bw / 2) * 0.5, 0, 0, 7); g.ellipse(cx, cy, Math.max(1, R - bw / 2), Math.max(1, R - bw / 2) * 0.5, 0, 0, 7); g.clip('evenodd'); g.translate(cx, cy); g.scale(k, k); g.translate(-cx, -cy); g.drawImage(cv, 0, 0); g.restore(); }
     for (let n = pops.length - 1; n >= 0; n--) {
@@ -1358,7 +1377,7 @@
   const q = new URLSearchParams(location.search), first = (q.get('map') && NAME[q.get('map')]) ? q.get('map') : LIST[0].key;
   let last = performance.now();
   const HEROES = [['wolf', 'หมาป่า'], ['dragonkid', 'เด็กมังกร']];   // owner 2026-12-09: the bone-rig characters in the game (rigspr/), ?hero=<id> or the menu button
-  let heroId = q.get('hero') || (() => { try { return localStorage.getItem('potails_hero'); } catch (e) { return null; } })() || 'wolf'; if (!HEROES.some(x => x[0] === heroId)) heroId = 'wolf';
+  let heroId = q.get('hero') || (() => { try { return localStorage.getItem('potails_hero'); } catch (e) { return null; } })() || 'dragonkid'; if (!HEROES.some(x => x[0] === heroId)) heroId = 'dragonkid';
   { const bh = document.createElement('button'); bh.className = 'btn'; bh.id = 'bHero'; bh.textContent = 'ฮีโร่: ' + HEROES.find(x => x[0] === heroId)[1]; document.getElementById('bBag').after(bh);
     bh.onclick = () => { const i = HEROES.findIndex(x => x[0] === heroId), nx = HEROES[(i + 1) % HEROES.length][0]; try { localStorage.setItem('potails_hero', nx); } catch (e) {} const u = new URL(location.href); u.searchParams.set('hero', nx); location.href = u.toString(); }; }
   const heroLoad = heroId === 'wolf' ? window.loadWolfHero('wolfspr/') : window.loadRigHero('rigspr/', heroId);
