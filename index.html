@@ -171,7 +171,7 @@
 <script src="rigspr/rig.js"></script>
 <script src="rigspr/rig_hero.js"></script>
 <script src="classfx.js?v=73"></script>
-<script src="fx3.js?v=8"></script>
+<script src="fx3.js?v=9"></script>
 <script src="passive/data.js?v=3"></script>
 <script src="passive/fx.js?v=1"></script>
 <script src="maps5/index.js"></script>
@@ -329,6 +329,20 @@
       ['lead', 'นำทีม', 'วิ่งเร็ว +10%', { spd: 10 }], ['stand', 'ไม่ถอย', 'เลือดสูงสุด +10% · เกราะ +40%', { 'hp%': 10, arm: 40 }],
       ['grit', 'ฮึดสู้', 'เลือดต่ำกว่าครึ่ง ดาเมจ +25%', { grit: 25 }], ['star', 'กัปตันตัวจริง', 'ค่าพลังทุกอย่าง +10', { str: 10, agi: 10, vit: 10, int: 10, dex: 10, luk: 10 }]] }];
   // puppetry club (owner's club, 2026-12-09): minions are CFX summons that the game aims (minStep)
+  // skateboard club (owner 2026-12-10, docs/CLUBS_TH.md): speed stacks · show points · rails and ramps
+  const POS_SKATE = [
+    { id: 'rider', n: 'นักไถลสายฟ้า', d: 'เก็บชั้นความเร็ว ยิ่งไถลยิ่งแรง', p: [
+      ['wind2', 'ลมใต้ล้อ', 'ชั้นความเร็วสูงสุด +5', { spdN: 5 }], ['bearing', 'ลูกปืนลื่น', 'วิ่งเร็ว +10%', { spd: 10 }],
+      ['edge', 'ขอบกระดานคม', 'ดาเมจ +15%', { dmg: 15 }], ['keep', 'ไม่ยอมหยุด', 'ยืนนิ่งได้ 4 วินาทีก่อนชั้นหาย', { spdKeep: 2 }],
+      ['knee', 'สนับเข่า', 'เกราะ +50%', { arm: 50 }], ['slick', 'ไหลลื่น', 'หลบ +30%', { eva: 30 }]] },
+    { id: 'trick', n: 'นักโชว์ท่า', d: 'สลับท่าไม่ซ้ำ เก็บแต้มโชว์ ครบแล้วท่าถัดไปแรงสองเท่า', p: [
+      ['cheer', 'เสียงเชียร์', 'ใช้ 4 แต้มโชว์ก็ครบ', { showN: 1 }], ['style', 'ท่าสวย', 'ท่าครบแต้มแรง ×2.5', { showK: 50 }],
+      ['timing', 'จังหวะเป๊ะ', 'คริ +10%', { crit: 10 }], ['feet', 'เท้าไว', 'ตีเร็ว +15%', { aspd: 15 }],
+      ['hype', 'กำลังใจ', 'ใช้ท่าครบแต้มแล้วฟื้นเลือด 5%', { showHeal: 5 }], ['helmet', 'หมวกกันน็อก', 'เลือดสูงสุด +15%', { 'hp%': 15 }]] },
+    { id: 'builder', n: 'ช่างทำทางลาด', d: 'วางรางเหล็กกับทางลาดระเบิดบนพื้น', p: [
+      ['long', 'รางยาว', 'รางยาวขึ้น 3 เมตร', { railL: 150 }], ['spark', 'ประกายล้อ', 'มอนบนรางโดนแรง +30%', { railK: 30 }],
+      ['two', 'รางคู่', 'วางรางได้ 2 อัน', { railN: 1 }], ['tall', 'ทางลาดสูง', 'ระเบิดทางลาดกว้าง +30%', { rampR: 30 }],
+      ['wax', 'ขี้ผึ้งขัดราง', 'บนรางวิ่งเร็วขึ้นอีก 20%', { railSpd: 20 }], ['tools', 'กล่องเครื่องมือ', 'ฟื้นเลือด 1% ต่อวินาที', { regen: 1 }]] }];
   const POS_PUP = [
     { id: 'colossus', n: 'นักเชิดหุ่นยักษ์', d: 'หุ่นใหญ่ตัวเดียวสู้เคียงข้าง', p: [
       ['wood', 'เนื้อไม้แข็ง', 'หุ่นทุกตัวตีแรง +30%', { mdmg: 30 }], ['beat', 'สั่งตามจังหวะ', 'หุ่นทุกตัวตีแรง +20%', { mdmg: 20 }],
@@ -355,13 +369,13 @@
       ['pad', 'เกราะแคชเชอร์', 'เกราะ +60%', { arm: 60 }], ['wall2', 'กำแพงหลังโฮม', 'กันได้ 10%', { block: 10 }],
       ['back', 'สวนกลับ', 'กันได้แล้วขว้างสวน 200%', { riposte: 1 }], ['tough', 'อึดทน', 'เลือดสูงสุด +15%', { 'hp%': 15 }],
       ['regen2', 'พักในซุ้ม', 'ฟื้นเลือด 1% ต่อวินาที', { regen: 1 }], ['call', 'เสียงดัง', 'ดาเมจ +10%', { dmg: 10 }]] }];
-  const POS_ALL = { baseball: POS_BALL, sword: POS_SWORD, puppet: POS_PUP }, CLUB_TREE = { baseball: 14, sword: 3, puppet: 15 }, CLUB_N = { baseball: 'ชมรมเบสบอล', sword: 'ชมรมดาบ', puppet: 'ชมรมเชิดหุ่น' };
+  const POS_ALL = { baseball: POS_BALL, sword: POS_SWORD, puppet: POS_PUP, skate: POS_SKATE }, CLUB_TREE = { baseball: 14, sword: 3, puppet: 15, skate: 13 }, CLUB_N = { baseball: 'ชมรมเบสบอล', sword: 'ชมรมดาบ', puppet: 'ชมรมเชิดหุ่น', skate: 'ชมรมสเก็ตบอร์ด' };
   const myClub = () => POS_ALL[rp.club] ? rp.club : 'baseball';   // owner 2026-12-09: baseball = first club (the dragon kid's bat)
   let POS = POS_SWORD;
   const posPts = () => [30, 45, 60, 80].filter(l => rp.lv >= l).length * 2;
   let PS = {};
   // club crystals at Lv 10, position crystals when a position is picked (old position's ones are taken back)
-  const CLUBG = { baseball: ['homerun', 'pitch'], sword: ['dbl', 'dash'], puppet: ['psum', 'pstring'] }, POSG = { slugger: ['swing', 'liner'], pitcher: ['curve', 'fireball'], catcher: ['catch', 'taunt'], slayer: ['lacer', 'reave'], gladiator: ['shcrush', 'ripo'], champion: ['banner', 'cry'], colossus: ['pgiant', 'pduo'], troupe: ['ptroupe', 'pcurtain'], weaver: ['pweb', 'puppet'] };
+  const CLUBG = { baseball: ['homerun', 'pitch'], sword: ['dbl', 'dash'], puppet: ['psum', 'pstring'], skate: ['grind', 'ollie'] }, POSG = { rider: ['slong', 'sspin'], trick: ['kflip', 'finale'], builder: ['srail', 'sramp'], slugger: ['swing', 'liner'], pitcher: ['curve', 'fireball'], catcher: ['catch', 'taunt'], slayer: ['lacer', 'reave'], gladiator: ['shcrush', 'ripo'], champion: ['banner', 'cry'], colossus: ['pgiant', 'pduo'], troupe: ['ptroupe', 'pcurtain'], weaver: ['pweb', 'puppet'] };
   window.__clubGrant = () => clubGrant();
   function clubGrant() { if (!rp.gems) return;
     const want = (rp.lv >= 10 ? CLUBG[myClub()] : []).concat(POSG[rp.pos] || []), all = [].concat(...Object.values(POSG), ...Object.values(CLUBG)); let ch = 0;
@@ -369,9 +383,11 @@
     for (const id of want) if (!rp.gems.some(g => g.id === id)) { gemGive(id, (POSG[rp.pos] || []).includes(id) ? 'ได้คริสตัลตำแหน่ง' : 'ได้คริสตัลชมรม'); ch = 1; }
     if (ch) saveRp(); }
   const posLoad = () => { POS = POS_ALL[myClub()]; PS = {}; const P = POS.find(x => x.id === rp.pos); if (!P) return; for (const id of rp.pn || []) { const n = P.p.find(x => x[0] === id); if (n) for (const k in n[3]) PS[k] = (PS[k] || 0) + n[3][k]; } };
+  let skN = 0, skDist = 0, skStill = 0, skLx = 0, skLy = 0, skAura = 0, showN = 0, showLast = '', boostT = 0, spinT = 0, spinTick = 0, spinV = 0; const RAILS = [], RAMPS = [];
+  const SKON = () => myClub() === 'skate', skMax = () => 10 + (PS.spdN || 0), showNeed = () => 5 - (PS.showN || 0), onRail = () => RAILS.some(r => Math.abs(hero.y - r.y) < 45 && hero.x > r.x - r.L / 2 - 20 && hero.x < r.x + r.L / 2 + 20);
   let rushT = 0, bannerT = 0, bannerX = 0, bannerY = 0, cryT = 0, ripoT = 0, reaveN = 0, reaveT = 0;
   const inBanner = () => bannerT > 0 && Math.hypot(hero.x - bannerX, hero.y - bannerY) < 300;
-  const pt = k => (PT[k] || 0) + (PS[k] || 0) + (k === 'aspd' && rushT > 0 ? PS.killRush || 0 : 0) + (k === 'aspd' && inBanner() ? 10 : 0) + (k === 'dmg' && inBanner() ? 20 + 2 * L1('banner') : 0) + (k === 'arm' && cryT > 0 ? 100 : 0) + (k === 'dmg' && PS.grit && rp.hp < maxHp() / 2 ? PS.grit : 0);
+  const pt = k => (PT[k] || 0) + (PS[k] || 0) + (k === 'aspd' && rushT > 0 ? PS.killRush || 0 : 0) + (k === 'aspd' && inBanner() ? 10 : 0) + (k === 'dmg' && inBanner() ? 20 + 2 * L1('banner') : 0) + (k === 'arm' && cryT > 0 ? 100 : 0) + (k === 'dmg' && PS.grit && rp.hp < maxHp() / 2 ? PS.grit : 0) + ((k === 'aspd' || k === 'spd') && skN && SKON() ? 2 * skN : 0) + (k === 'spd' && RAILS.length && onRail() ? 30 + (PS.railSpd || 0) : 0);
   const A10 = k => Math.floor((((rp.at || {})[k] || 5) + pt(k)) / 10), attrCost = v => v < 40 ? 1 : v < 70 ? 2 : 3;
   const dmgMul = () => (1 + 0.03 * A10('str')) * (1 + pt('dmg') / 100) * comboMul(), aspd = () => (1 + 0.015 * A10('agi')) * (1 + pt('aspd') / 100) * (flowT > 0 ? 1.1 + 0.01 * slv('flow') : 1), evade = () => Math.min(0.6, 0.02 * A10('agi') * (1 + pt('eva') / 100)), taken = () => Math.max(0.5, 1 - 0.02 * A10('vit')) / (1 + pt('arm') / 400);
   const critC = () => (0.05 + 0.01 * A10('luk')) * (1 + pt('crit') / 100), dropMul = () => 1 + 0.01 * A10('luk');
@@ -420,7 +436,7 @@
   function rpgStep(dt) {
     if (deadT > 0) { if ((deadT -= dt) <= 0) { document.getElementById('dead').style.display = 'none'; rp.hp = maxHp(); rp.mp = maxMp(); hero.x = L.spawn[0]; hero.y = L.spawn[1]; for (const m of mons) m.aggro = 0; shots.length = 0; hud(); } return; }
     hurtT = Math.max(0, hurtT - dt); calmT += dt;
-    if (rushT > 0) rushT -= dt; if (catchT > 0) catchT -= dt; if (bannerT > 0) bannerT -= dt; if (cryT > 0) cryT -= dt; if (ripoT > 0) ripoT -= dt; if (reaveT > 0 && (reaveT -= dt) <= 0) reaveN = 0; const mm = maxMp(); if (rp.mp < mm) rp.mp = Math.min(mm, rp.mp + mm * 0.025 * (1 + pt('mpreg') / 100) * dt);
+    if (rushT > 0) rushT -= dt; if (catchT > 0) catchT -= dt; if (bannerT > 0) bannerT -= dt; if (cryT > 0) cryT -= dt; if (ripoT > 0) ripoT -= dt; if (reaveT > 0 && (reaveT -= dt) <= 0) reaveN = 0; skStep(dt); const mm = maxMp(); if (rp.mp < mm) rp.mp = Math.min(mm, rp.mp + mm * 0.025 * (1 + pt('mpreg') / 100) * dt);
     if (pt('regen') || pt('regenf')) { const hx = maxHp(); rp.hp = Math.min(hx, rp.hp + (hx * pt('regen') / 100 + pt('regenf')) * dt); }
     for (let i = hots.length - 1; i >= 0; i--) { const h = hots[i], k = Math.min(dt, h.t); h.t -= dt; rp.hp = Math.min(maxHp(), rp.hp + h.hp * k); rp.mp = Math.min(mm, rp.mp + h.mp * k); if (h.t <= 0) hots.splice(i, 1); }
     
@@ -648,7 +664,7 @@
   const cdS = {}, hots = [], waves = []; let uiT = 0, skill = null, combo = 0, comboT = 0, flowT = 0, windT = 0, windN = 0, shk = 0;
   const comboPer = () => slv('heart') ? 0.009 + 0.001 * slv('heart') : 0, comboMul = () => 1 + combo * comboPer();
   const critC2 = () => critC() + 0.005 * slv('focus'), critX = () => 1.5 + pt('critx') / 100 + (combo >= 10 ? 0.03 * slv('focus') : 0);
-  const skDmg = mult => { const crit = Math.random() < critC2(); return [Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * mult * (GX ? GX.dmg : 1) * rnd(0.9, 1.1) * (crit ? critX() : 1))), crit]; };
+  const skDmg = mult => { if (boostT > 0) mult *= 2 + (PS.showK || 0) / 100; const crit = boostT > 0 || Math.random() < critC2(); return [Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * mult * (GX ? GX.dmg : 1) * rnd(0.9, 1.1) * (crit ? critX() : 1))), crit]; };
   const addCombo = n => { if (n > 0) { combo = Math.min(10, combo + n); comboT = 3; } };
   function hitIn(test, mult, stun, per, ho) { let n = 0; const k3 = third3(); mult *= k3; for (const m of mons) { if (m.dead || m.born > 0 || m.ally > 0) continue; if (!test((m.x - hero.x) * hero.face / CFX.J.area, (m.y - hero.y) / CFX.J.area)) continue; const [d, c] = skDmg(mult); hitMon(m, d, c, stun); CFX.hit(m.x, m.y, m.d.h * 15, Object.assign({ crit: c, f: hero.face }, ho)); n++; if (n === 1) gemHit(m, k3); } addCombo(per ? n : n ? 1 : 0); return n; }
   const front = r => (dx, dy) => dx > -25 && dx < r && Math.abs(dy) < 75;
@@ -759,6 +775,23 @@
             m.ally = 10 + L1('puppet') + pt('pupT'); m.aggro = 0; m.wind = 0; m.atk = 0; m.hp = Math.max(m.hp, m.hp0 * 0.6); m.pacd = 0.6; if (tgt === m) tgt = null;
             pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 30, t: -0.2, txt: 'กลายเป็นหุ่น!', c: '#d7a6ff', big: 1 }); }
           else { m.web = 5; const [d, c] = skDmg(0.8 * v); hitMon(m, d, c, 0.6); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, f: hero.face, light: 1 }); pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 30, t: -0.2, txt: 'ติดใย', c: '#d7a6ff' }); addCombo(1); } }]]); } },
+    // skateboard club (owner 2026-12-10)
+    { id: 'grind', n: 'ไถลชน', t: 'a', cd: 5, mp: 10, d: () => 'ไถลพุ่ง 8 เมตร ชนทุกตัวที่ผ่าน ' + pc(1.4 * lvK('grind')),
+      go() { const v = lvK('grind'); act([[0, 'attack1']], 2, 0.42, [[0.06, () => skDash(410, 1.4 * v, 'grind')]]); } },
+    { id: 'ollie', n: 'ออลลี่ทุบ', t: 'a', cd: 6, mp: 12, d: () => 'กระโดดขึ้นแล้วลงทุบพื้นวง 3 เมตร ' + pc(2.0 * lvK('ollie')) + ' มอนมึน 1 วินาที',
+      go() { const v = lvK('ollie'); fx('ollie'); act([[0, 'attack3']], 1.3, 0.62, [[0.5, () => { fx('skslam', { r: 155 }); shk = 0.18; hitAt(hero.x, hero.y, 155, 2.0 * v, 1, { big: 1, kind: 'blunt' }); for (const m of mons) if (alive(m) && !isBoss(m) && Math.hypot(m.x - hero.x, (m.y - hero.y) / 0.7) < 155) m.down = Math.max(m.down || 0, 1); }]]); } },
+    { id: 'slong', n: 'พุ่งแถวยาว', t: 'a', cd: 6, mp: 14, pos: 'rider', d: () => 'ไถลพุ่ง 12 เมตร ' + pc(1.2 * lvK('slong')) + ' แรงขึ้น 10% ต่อชั้นความเร็ว (ตอนนี้ ' + skN + ' ชั้น)',
+      go() { const v = lvK('slong'); act([[0, 'attack1']], 2, 0.5, [[0.06, () => skDash(615, 1.2 * v * (1 + 0.1 * skN), 'slong')]]); } },
+    { id: 'sspin', n: 'ไถลวน', t: 'b', cd: 10, mp: 16, pos: 'rider', d: () => 'ไถลวนรอบตัว 3 วินาที วง 3 เมตร ตีทุก 0.3 วินาที ครั้งละ ' + pc(0.5 * lvK('sspin')) + ' เดินได้ระหว่างวน',
+      go() { spinT = 3; spinTick = 0; spinV = 0.5 * lvK('sspin'); fx('sspin', { T: 3, on: () => spinT > 0 }); act([[0, 'buff']], 1.6, 0.3, []); } },
+    { id: 'kflip', n: 'คิกฟลิป', t: 'a', cd: 4, mp: 10, pos: 'trick', d: () => 'เตะกระดานลอยไป 6 เมตรแล้วกลับมือ ตีทุกตัวในแนว ' + pc(1.6 * lvK('kflip')),
+      go() { const v = lvK('kflip'); act([[0, 'attack2']], 2, 0.45, [[0.12, () => { fx('kflip', { L: 300 }); hitIn((dx, dy) => dx > -20 && dx < 320 && Math.abs(dy) < 70, 1.6 * v, 0.6, 1, {}); }]]); } },
+    { id: 'finale', n: 'แกรนด์ฟินาเล่', t: 'a', cd: 12, mp: 18, pos: 'trick', d: () => 'ใช้แต้มโชว์ทั้งหมด ระเบิดวง 4 เมตร ' + pc(1.0 * lvK('finale')) + ' บวกแต้มละ ' + pc(0.6 * lvK('finale')) + ' (ตอนนี้ ' + showN + ' แต้ม)',
+      go() { const v = lvK('finale'), n = showN; showN = 0; act([[0, 'buff'], [0.3, 'attack3']], 1.3, 0.7, [[0.38, () => { fx('finale'); shk = 0.2; hitAt(hero.x, hero.y, 205, v * (1.0 + 0.6 * n), 1.5, { big: 1 }); }]]); } },
+    { id: 'srail', n: 'วางราง', t: 'b', cd: 4, mp: 12, pos: 'builder', d: () => 'วางรางเหล็กยาว ' + Math.round((300 + (PS.railL || 0)) / 51.2) + ' เมตร 10 วินาที มอนบนรางโดนทุก 0.5 วินาที ' + pc(0.4 * lvK('srail')) + ' เราบนรางวิ่งเร็ว +30%',
+      go() { const L = 300 + (PS.railL || 0), r = { x: hero.x + hero.face * (L / 2 + 30), y: hero.y, L, t: 10, tick: 0, v: 0.4 * lvK('srail') * (1 + (PS.railK || 0) / 100) }; if (RAILS.length >= 1 + (PS.railN || 0)) RAILS.shift().t = 0; RAILS.push(r); fx('srail', { ref: r }); act([[0, 'buff']], 1.6, 0.3, []); } },
+    { id: 'sramp', n: 'ทางลาดระเบิด', t: 'a', cd: 8, mp: 16, pos: 'builder', d: () => 'วางทางลาดข้างหน้า 1.2 วินาทีแล้วระเบิดวง 3.5 เมตร ' + pc(2.4 * lvK('sramp')) + ' มอนกระเด็น',
+      go() { const p = aim(), r = { x: p.x, y: p.y, t: 1.2, v: 2.4 * lvK('sramp'), R: 180 * (1 + (PS.rampR || 0) / 100) }; RAMPS.push(r); fx('sramp', { ref: r, tx: r.x, ty: r.y, R: r.R }); act([[0, 'attack1']], 1.8, 0.35, []); } },
     { id: 'wind', n: 'ดาบอาบลม', t: 'b', cd: 30, mp: 15, d: () => '15 วินาที: ตีธรรมดาทุกครั้งที่ 3 ปล่อยคลื่นเล็ก ' + pc(0.45 + 0.05 * L1('wind')),
       go() { windT = 15; windN = 0; fx('wind', { T: 15, on: () => windT > 0 }); act([[0, 'buff']], 1.4, 0.35, []); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'ดาบอาบลม', c: '#dff6ff', big: 1 }); } }];
   // trial of class-3 skills on real monsters: open with ?try=1 (เทพระบำ) or ?try=2 (ดาบสิ้นลม). The 4 skill buttons become the trial set; nothing is saved, no mana, short cooldowns
@@ -841,12 +874,27 @@
   if (new URLSearchParams(location.search).get('gems') === 'all') for (const id of Object.keys(SUPS).concat(['cleave', 'wind'])) if (!rp.gems.some(g => g.id === id)) rp.gems.push({ u: ++rp.gseq, id, lv: 1, xp: 0 });
   const barSk = i => TRYS ? TRYS[i] : lineSk(i);
   const windHit = () => { if (windT > 0 && ++windN % 3 === 0) fx('windWave'), mkWave(0.45 + 0.05 * L1('wind'), 0.3, 0.7); };
+  function skDash(maxL, mult, id) { const f = hero.face, x0 = hero.x; let len = 0; while (len < maxL && walk(hero.x + f * (len + 10), hero.y)) len += 10;
+    fx('grind', { tx: x0 + f * len }); hitIn((dx, dy) => dx > -20 && dx < len + 40 && Math.abs(dy) < 75, mult, 0.8, 1, { ang: 0.1 }); hero.x = x0 + f * len; skDist += len; }
+  function showCast(id) { if (boostT <= 0 && showN >= showNeed() && id !== 'finale') { showN = 0; boostT = 1.2; fx('skstar', { big: 1 }); pops.push({ x: hero.x, y: hero.y, z: HP * 1.45, t: -0.2, txt: 'ท่าโชว์!', c: '#ffd36a', big: 1 }); if (PS.showHeal) rp.hp = Math.min(maxHp(), rp.hp + maxHp() * PS.showHeal / 100); return; }
+    if (id !== showLast && id !== 'finale' && showN < showNeed()) { showN++; fx('skstar'); pops.push({ x: hero.x, y: hero.y, z: HP * 1.3, t: -0.2, txt: 'แต้มโชว์ ' + showN + '/' + showNeed(), c: '#ffe38a' }); } showLast = id; }
+  function skStep(dt) { if (boostT > 0) boostT -= dt;
+    if (!SKON()) { skN = 0; return; }
+    const d = Math.hypot(hero.x - skLx, hero.y - skLy); skLx = hero.x; skLy = hero.y; if (d < 300) skDist += d;
+    if (d > 0.3) skStill = 0; else if ((skStill += dt) > 2 + (PS.spdKeep || 0) && skN) skN = 0;
+    while (skDist >= 102) { skDist -= 102; if (skN < skMax()) skN++; }
+    if (skN && !skAura) { skAura = 1; fx('skspeed', { on: () => skN > 0 && SKON(), off: () => { skAura = 0; } }); }
+    if (spinT > 0) { spinT -= dt; if ((spinTick -= dt) <= 0) { spinTick = 0.3; hitAt(hero.x, hero.y, 155, spinV, 0.2, { light: 1 }); } }
+    for (let i = RAILS.length - 1; i >= 0; i--) { const r = RAILS[i]; if ((r.t -= dt) <= 0) { RAILS.splice(i, 1); continue; } if ((r.tick -= dt) <= 0) { r.tick = 0.5; for (const m of mons) if (alive(m) && Math.abs(m.y - r.y) < 50 && Math.abs(m.x - r.x) < r.L / 2 + 10) { const [dm, c] = skDmg(r.v); hitMon(m, dm, c, 0.2); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, light: 1 }); } } }
+    for (let i = RAMPS.length - 1; i >= 0; i--) { const r = RAMPS[i]; if ((r.t -= dt) > 0) continue; RAMPS.splice(i, 1); shk = 0.2; const sx = hero.x, sy = hero.y; hero.x = r.x; hero.y = r.y; hitAt(r.x, r.y, r.R, r.v, 1, { big: 1, kind: 'blunt' }); hero.x = sx; hero.y = sy;
+      for (const m of mons) if (alive(m) && !isBoss(m) && Math.hypot(m.x - r.x, (m.y - r.y) / 0.7) < r.R) { m.down = Math.max(m.down || 0, 0.6); KB.push({ m, vx: (m.x < r.x ? -1 : 1) * 480, t: 0, hit: new Set([m]), mult: 0.4 * r.v }); } } }
+  window.__sk = () => ({ skN, showN, boostT, RAILS, RAMPS, spinT });
   function cast(i) {
     const S = barSk(i); if (!S || skill || deadT > 0 || busy || hero.roll || stunned()) return;
     const mp = TRYS ? S.mp : Math.round(S.mp * manaK(i));
     if (cdS[S.id] > 0) return; if (S.can && !S.can()) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: S.cant, c: '#ffd3a0' }); return; } if (rp.mp < mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
     if (S.t === 'a') { if (!tgt) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1; }
-    rp.mp -= mp; cdS[S.id] = S.cd; withGX(TRYS ? null : lineMod(i), () => S.go()); hud(); skUi();
+    rp.mp -= mp; cdS[S.id] = S.cd; if (SKON() && rp.pos === 'trick' && !TRYS) showCast(S.id); withGX(TRYS ? null : lineMod(i), () => S.go()); hud(); skUi();
   }
   // minions: CFX summons (classfx minion) aimed by the game; they hit through hitMon, monsters do not attack them
   const MIN = [];
@@ -864,7 +912,7 @@
   function skillStep(dt) {
     minStep();
     flowT = Math.max(0, flowT - dt); windT = Math.max(0, windT - dt); if (combo && (comboT -= dt) <= 0) { fx('comboLost', { n: combo }); combo = 0; }
-    Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); if (!OLDFX) { CFX.st.flow = CFX.st.wind = CFX.st.full = false; } FX3.hitPic = { baseball: 'hr_impact', puppet: 'pp_hit' }[myClub()] || 'sw_cut'; for (const m of mons) if (m.web > 0 && !m._bfx && !m.dead) { m._bfx = 1; fx('bind', { ref: m }); } FX3.step(dt); kbStep(dt); ballStep(dt); CFX.step(dt);
+    Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); if (!OLDFX) { CFX.st.flow = CFX.st.wind = CFX.st.full = false; } FX3.hitPic = { baseball: 'hr_impact', puppet: 'pp_hit', skate: 'sk_hit' }[myClub()] || 'sw_cut'; for (const m of mons) if (m.web > 0 && !m._bfx && !m.dead) { m._bfx = 1; fx('bind', { ref: m }); } FX3.step(dt); kbStep(dt); ballStep(dt); CFX.step(dt);
     for (const k in cdS) cdS[k] = Math.max(0, cdS[k] - dt);
     gemLater(dt);
     for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.y += (w.vy || 0) * dt; w.d += 720 * dt;
