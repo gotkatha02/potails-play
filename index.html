@@ -499,7 +499,7 @@
   //   attack and skills face the lock and walk up to it; when it dies the next monster fighting the hero is locked and the reticle glides there
   let tgt = null, tIn = 1, glide = null, tFades = [], cyc = { L: [], t: -9, i: 0 }, chase = { d: 1e9, t: 0, stop: 0 }, view = null;
   const RED = { c: '#ff4a4a', a0: '#ffe6de', a1: '#ff6a6a', a2: '#e02e38' }, GOLD = { c: '#ffc84a', a0: '#fff6c8', a1: '#ffc04a', a2: '#e0503a' };
-  const isBoss = m => m.d.role === 'บอส' || m.d.role === 'พิเศษ', alive = m => m && !m.dead && !(m.born > 0);
+  const isBoss = m => m.d.role === 'บอส' || m.d.role === 'พิเศษ', alive = m => m && !m.dead && !(m.born > 0) && !(m.ally > 0);
   function lockOn(m) {
     if (m === tgt) return; if (tgt && cur) glide = { x: cur.x, y: cur.y, r: cur.r, t: 0 }; else { tIn = 0; glide = null; }
     tgt = m; chase.d = 1e9; chase.t = 0; chase.stop = 0;
@@ -602,7 +602,7 @@
   const critC2 = () => critC() + 0.005 * slv('focus'), critX = () => 1.5 + pt('critx') / 100 + (combo >= 10 ? 0.03 * slv('focus') : 0);
   const skDmg = mult => { const crit = Math.random() < critC2(); return [Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * mult * (GX ? GX.dmg : 1) * rnd(0.9, 1.1) * (crit ? critX() : 1))), crit]; };
   const addCombo = n => { if (n > 0) { combo = Math.min(10, combo + n); comboT = 3; } };
-  function hitIn(test, mult, stun, per, ho) { let n = 0; const k3 = third3(); mult *= k3; for (const m of mons) { if (m.dead || m.born > 0) continue; if (!test((m.x - hero.x) * hero.face / CFX.J.area, (m.y - hero.y) / CFX.J.area)) continue; const [d, c] = skDmg(mult); hitMon(m, d, c, stun); CFX.hit(m.x, m.y, m.d.h * 15, Object.assign({ crit: c, f: hero.face }, ho)); n++; if (n === 1) gemHit(m, k3); } addCombo(per ? n : n ? 1 : 0); return n; }
+  function hitIn(test, mult, stun, per, ho) { let n = 0; const k3 = third3(); mult *= k3; for (const m of mons) { if (m.dead || m.born > 0 || m.ally > 0) continue; if (!test((m.x - hero.x) * hero.face / CFX.J.area, (m.y - hero.y) / CFX.J.area)) continue; const [d, c] = skDmg(mult); hitMon(m, d, c, stun); CFX.hit(m.x, m.y, m.d.h * 15, Object.assign({ crit: c, f: hero.face }, ho)); n++; if (n === 1) gemHit(m, k3); } addCombo(per ? n : n ? 1 : 0); return n; }
   const front = r => (dx, dy) => dx > -25 && dx < r && Math.abs(dy) < 75;
   const fx = (id, o) => { if (GX && GX._echo) return; return CFX.play(id, Object.assign({ x: hero.x, y: hero.y, f: hero.face }, o)); };
   const act = (seq, sp, dur, ev, o) => { const q = GX && GX.fast || 1; if (q !== 1) { seq = seq.map(e => [e[0] / q, e[1]]); ev = ev.map(e => [e[0] / q, e[1]]); dur /= q; sp *= q; } skill = Object.assign({ act: 1, t: 0, seq, sp, dur, ev, f0: hero.face, mod: GX }, o); hero.atk = null; };
@@ -620,6 +620,14 @@
     { id: 'focus', n: 'สมาธิดาบ', t: 'p', d: () => 'โอกาสคริติคอล +' + (0.5 * L1('focus')).toFixed(1) + '% และตอนคอมโบเต็ม 10 คริติคอลแรงขึ้น +' + 3 * L1('focus') + '%' },
     { id: 'wave', n: 'คลื่นดาบ', t: 'a', cd: 4, mp: 10, d: () => 'ปล่อยคลื่นดาบไกล 6 เมตร ทะลุศัตรู ' + pc(1.2 * lvK('wave')),
       go() { const v = lvK('wave'); act([[0, 'attack1']], 1.6, 0.4, [[0.14, () => { fx('waveCast'); mkWave(1.2 * v, 0.5, 1); }]]); } },
+    { id: 'puppet', n: 'ยึดร่าง', t: 'a', cd: 10, mp: 18, d: () => 'ชักใยใส่มอนข้างหน้า มอนที่เลือดเหลือไม่ถึง 40% (ไม่ใช่บอส) กลายเป็นหุ่นสู้ให้เรา ' + (10 + L1('puppet')) + ' วินาที (ได้ 3 ตัว) ตัวอื่นติดใย รับดาเมจเพิ่ม 20% นาน 5 วิ และโดน ' + pc(0.8 * lvK('puppet')),
+      go() { const v = lvK('puppet'); let best = alive(tgt) ? tgt : null, bd = 460; if (!best) for (const m of mons) { const d = alive(m) ? Math.hypot(m.x - hero.x, m.y - hero.y) : 1e9; if (d < bd) { bd = d; best = m; } }
+        if (best) hero.face = best.x > hero.x ? 1 : -1;
+        act([[0, 'attack1']], 1.4, 0.45, [[0.16, () => { const m = best; if (!alive(m)) return;
+          if (!isBoss(m) && m.hp <= m.hp0 * 0.4) { const P = mons.filter(x => x.ally > 0).sort((a, b) => a.ally - b.ally); if (P.length >= 3) P[0].ally = 0.01;
+            m.ally = 10 + L1('puppet'); m.aggro = 0; m.wind = 0; m.atk = 0; m.hp = Math.max(m.hp, m.hp0 * 0.6); m.pacd = 0.6; if (tgt === m) tgt = null;
+            pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 30, t: -0.2, txt: 'กลายเป็นหุ่น!', c: '#d7a6ff', big: 1 }); }
+          else { m.web = 5; const [d, c] = skDmg(0.8 * v); hitMon(m, d, c, 0.6); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, f: hero.face, light: 1 }); pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 30, t: -0.2, txt: 'ติดใย', c: '#d7a6ff' }); addCombo(1); } }]]); } },
     { id: 'wind', n: 'ดาบอาบลม', t: 'b', cd: 30, mp: 15, d: () => '15 วินาที: ตีธรรมดาทุกครั้งที่ 3 ปล่อยคลื่นเล็ก ' + pc(0.45 + 0.05 * L1('wind')),
       go() { windT = 15; windN = 0; fx('wind'); act([[0, 'buff']], 1.4, 0.35, []); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'ดาบอาบลม', c: '#dff6ff', big: 1 }); } }];
   // trial of class-3 skills on real monsters: open with ?try=1 (เทพระบำ) or ?try=2 (ดาบสิ้นลม). The 4 skill buttons become the trial set; nothing is saved, no mana, short cooldowns
@@ -654,8 +662,8 @@
     boom:  { n: 'ฆ่าแล้วระเบิด', need: 'atk', mana: 1.2, c: '#ff8a3a', d: 'มอนที่ตายจากสกิลนี้ระเบิดใส่ตัวรอบข้าง แรง 50%', rune: { boom: 1 }, from: 'kill explosion' },
     fast:  { n: 'ตีเร็ว', need: 'atk', mana: 1.1, c: '#8fe08a', d: 'ท่าทั้งท่าเร็วขึ้น 30%', from: 'Faster Attacks' },
     cull:  { n: 'ปลิดชีพ', need: 'atk', mana: 1.1, c: '#9a2a3a', d: 'มอนที่เลือดเหลือไม่ถึง 10% ตายทันที (บอส 5%)', from: 'Culling Strike' } };
-  const STAG = { tri: ['atk'], spin: ['atk'], cleave: ['atk'], wave: ['atk', 'proj'], flow: ['buff'], wind: ['buff'] };   // skill crystal tags
-  const GSTART = ['tri', 'spin', 'wave', 'flow', 'big', 'fast'], GDROP = ['cleave', 'wind', 'big', 'echo', 'multi', 'leech', 'third', 'boom', 'fast', 'cull'];
+  const STAG = { puppet: ['atk'], tri: ['atk'], spin: ['atk'], cleave: ['atk'], wave: ['atk', 'proj'], flow: ['buff'], wind: ['buff'] };   // skill crystal tags
+  const GSTART = ['tri', 'spin', 'wave', 'flow', 'big', 'fast'], GDROP = ['cleave', 'wind', 'puppet', 'big', 'echo', 'multi', 'leech', 'third', 'boom', 'fast', 'cull'];
   const gName = g => (SUPS[g.id] || CS.find(S => S.id === g.id) || { n: g.id }).n, isSup = g => !!SUPS[g.id];
   const gNeed = lv => Math.round(30 * Math.pow(lv, 1.6));
   function gemInit() {
@@ -699,7 +707,7 @@
     if (Math.random() < (r === 'บอส' ? 0.3 : r === 'พิเศษ' ? 0.02 : 0.001) * dropMul()) { rp.staple++; pops.push({ x: hero.x, y: hero.y, z: HP * 1.6, t: -0.8, txt: 'ได้ลวดเย็บกระดาษทอง', c: '#ffd36a', big: 1 }); saveRp(); } }
   gemInit();
   if (new URLSearchParams(location.search).get('gems') === 'all') rp.staple = Math.max(rp.staple, 8);
-  if (new URLSearchParams(location.search).get('gems') === 'all') for (const id of Object.keys(SUPS).concat(['cleave', 'wind'])) if (!rp.gems.some(g => g.id === id)) rp.gems.push({ u: ++rp.gseq, id, lv: 1, xp: 0 });
+  if (new URLSearchParams(location.search).get('gems') === 'all') for (const id of Object.keys(SUPS).concat(['cleave', 'wind', 'puppet'])) if (!rp.gems.some(g => g.id === id)) rp.gems.push({ u: ++rp.gseq, id, lv: 1, xp: 0 });
   const barSk = i => TRYS ? TRYS[i] : lineSk(i);
   const windHit = () => { if (windT > 0 && ++windN % 3 === 0) fx('windWave'), mkWave(0.45 + 0.05 * L1('wind'), 0.3, 0.7); };
   function cast(i) {
@@ -716,7 +724,7 @@
     gemLater(dt);
     for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.y += (w.vy || 0) * dt; w.d += 720 * dt;
       if (w.vy && !walk(w.x, w.y)) w.d = 999;
-      withGX(w.mod, () => { for (const m of mons) { if (m.dead || m.born > 0 || w.hit.has(m)) continue; if (Math.abs(m.x - w.x) < 48 * w.size * CFX.J.area && Math.abs(m.y - w.y) < 62 * w.size * CFX.J.area) { w.hit.add(m); const [d, c] = skDmg(w.mult); hitMon(m, d, c, w.stun); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, pal: CFX.PAL.wind, light: 1, ang: 1.45 }); addCombo(1); } } });
+      withGX(w.mod, () => { for (const m of mons) { if (m.dead || m.born > 0 || m.ally > 0 || w.hit.has(m)) continue; if (Math.abs(m.x - w.x) < 48 * w.size * CFX.J.area && Math.abs(m.y - w.y) < 62 * w.size * CFX.J.area) { w.hit.add(m); const [d, c] = skDmg(w.mult); hitMon(m, d, c, w.stun); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, pal: CFX.PAL.wind, light: 1, ang: 1.45 }); addCombo(1); } } });
       if (w.d > 307) { w.gone = 1; waves.splice(i, 1); } }
     if (shk > 0) { shk -= dt; cv.style.transform = shk > 0 ? 'translate(' + rnd(-5, 5).toFixed(1) + 'px,' + rnd(-4, 4).toFixed(1) + 'px)' : ''; }
     if (!skill) return; const k = skill, t0 = k.t; k.t += dt;
@@ -725,7 +733,9 @@
     if (k.t >= k.dur) { if (k.spin) hero.face = k.f0; skill = null; }
   }
   function hitMon(m, dmg, crit, sk) {
+    if (m.ally > 0) return;
     if (m.down > 0) dmg = Math.round(dmg * 1.25);
+    if (m.web > 0) dmg = Math.round(dmg * 1.2);
     if (pt('vuln')) dmg = Math.round(dmg * (1 + pt('vuln') / 100));
     if (pt('cull') && m.hp - dmg > 0 && m.hp - dmg < m.hp0 * (isBoss(m) ? 0.05 : 0.1)) { dmg = m.hp; pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 44, t: -0.1, txt: 'ปลิด!', c: '#ff5a5a', big: 1 }); }
     stagger(m, dmg, sk == null ? 1 : sk);
@@ -907,7 +917,7 @@
   function strike() {   // the hero's swing lands: hit every living monster in front of him
     let hitN = 0; setTimeout(() => addCombo(hitN));
     for (const m of mons) {
-      if (m.dead || m.born > 0) continue;
+      if (m.dead || m.born > 0 || m.ally > 0) continue;
       const dx = (m.x - hero.x) * hero.face, dy = m.y - hero.y;
       if (dx < -25 || dx > 125 || Math.abs(dy) > 70) continue;
       const crit = Math.random() < critC2(), dmg = Math.max(1, Math.round(weapon(rp.lv) * dmgMul() * [1, 1, 1.5][hero.combo] * rnd(0.9, 1.1) * (crit ? critX() : 1)));
@@ -927,6 +937,17 @@
   function monStep(dt) {
     for (const m of mons) {
       if (m.dead > 0) { m.dt = (m.dt || 0) + dt; if ((m.dead -= dt) <= 0) respawn(m); continue; }
+      if (m.ally > 0) {   // puppet (ยึดร่าง): fights the nearest monster, then falls apart (no XP for the hero)
+        if ((m.ally -= dt) <= 0) { m.ally = 0; m.dead = 2.4; m.dt = 0; m.web = 0; pops.push({ x: m.x, y: m.y, z: m.d.h * 30, t: 0, puff: 1 }); continue; }
+        if (m.hit > 0) m.hit -= dt; if (m.atk > 0) m.atk -= dt; m.ph += dt * 8;
+        let e = null, ed = 520; for (const o of mons) { const d = alive(o) ? Math.hypot(o.x - m.x, o.y - m.y) : 1e9; if (d < ed) { ed = d; e = o; } }
+        const gx = e ? e.x : hero.x - hero.face * 70, gy = e ? e.y : hero.y + 20, dx = gx - m.x, dy = gy - m.y, dd = Math.hypot(dx, dy), want = e ? m.R.reach * 0.7 : 40;
+        if (dd > want) { const st = Math.min(dd - want, 80 * HP / 64 * dt), nx = m.x + dx / dd * st, ny = m.y + dy / dd * st; if (walk(nx, ny)) { m.x = nx; m.y = ny; } m.mv = 1; } else m.mv = 0;
+        if (Math.abs(dx) > 2) m.face = dx > 0 ? 1 : -1;
+        if ((m.pacd -= dt) <= 0 && e && ed < m.R.reach + 30) { m.pacd = 1.2; if (m.d.anim) m.atk = m.d.anim.attack[0] / m.d.anim.attack[1];
+          const [d, c] = skDmg(0.6); m.ally += 0; const keep = tgt; hitMon(e, d, c, 0.5); tgt = keep; CFX.hit(e.x, e.y, e.d.h * 15, { crit: c, light: 1, f: m.face }); }
+        continue; }
+      if (m.web > 0) m.web -= dt;
       if (m.born > 0) m.born -= dt; if (m.hit > 0) { m.hit -= dt; m.x += m.kx * dt * 4; if (!walk(m.x, m.y)) m.x -= m.kx * dt * 4; }
       if (m.sg0 && m.sg < m.sg0 && (m.sgT = (m.sgT || 0) + dt) > 3) m.sg = Math.min(m.sg0, m.sg + m.sg0 * 0.1 * dt);
       if (m.down > 0) { m.down -= dt; m.mv = 0; continue; }
@@ -971,6 +992,9 @@
     const t = 'Lv ' + m.lv + ' ' + m.d.name; g.strokeText(t, x, by - 5 * dpr); g.fillStyle = m.lv > rp.lv + 4 ? '#ff7a6a' : '#fff3d8'; g.fillText(t, x, by - 5 * dpr);
   }
   function drawMon(m, X, Y, s) {
+    if (m.ally > 0 && !m.dead) { const x = X(m.x), y = Y(m.y), hh = m.d.h * 51.2 * 1.2 * s, hx = X(hero.x), hy = Y(hero.y) - HP * 0.7 * s;
+      g.save(); g.globalAlpha = Math.min(1, m.ally / 1.5) * 0.85; g.strokeStyle = '#d7a6ff'; g.lineWidth = 1.6 * dpr; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo((hx + x) / 2, Math.min(hy, y - hh) - 60 * s, x, y - hh * 0.9); g.stroke();
+      g.strokeStyle = '#a66bff'; g.lineWidth = 2 * dpr; g.beginPath(); g.ellipse(x, y, hh * 0.42, hh * 0.13, 0, 0, 7); g.stroke(); g.restore(); }
     const A = m.d.anim, AI = A && IMG['_mon/' + m.d.k + '_a'];
     if (AI) {   // owner's video clips cut into frames: row 0 walk, 1 attack, 2 death
       const h = m.d.h * 51.2 * 1.2 * s, k = h / A.sh, x = X(m.x), y = Y(m.y);
