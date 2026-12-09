@@ -61,7 +61,7 @@
 
   // ---- painted effects (owner 2026-12-09: 'version with generated pictures'): 4-frame strips in fxpic3/, black ones drawn additive
   const PIC = (() => { try { return new URLSearchParams(location.search).get('fxpic') !== '0'; } catch (e) { return true; } })();
-  const SH = { hr_swing: [392, 256, 1], hr_impact: [257, 256, 1], hr_trail: [371, 160, 1], hr_ring: [459, 200, 1], hr_crash: [280, 256, 0] }, IM = {};
+  const SH = { hr_swing: [392, 256, 1], hr_impact: [257, 256, 1], hr_trail: [371, 160, 1], hr_ring: [459, 200, 1], hr_crash: [280, 256, 0], bb_ball: [193, 128, 0], bb_throw: [322, 200, 1] }, IM = {};
   const img = n => { let i = IM[n]; if (!i) { i = IM[n] = new Image(); i.src = 'fxpic3/' + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
   if (typeof Image !== 'undefined') for (const n in SH) img(n);
   // frame by progress p (0..1), centred at world (x, y, height h), wh = world height, ww = world width (default keeps aspect), rot, flip, alpha
@@ -73,6 +73,9 @@
     homerunHit: o => { add(0.34, 1, p => pic('hr_impact', p, o.tx, o.ty, 46, 190, { flip: o.f < 0 })); add(0.45, 0, p => pic('hr_ring', p, o.tx, o.ty, 0, 230, { a: 0.9 })); },
     fly: o => { const m = o.ref, x0 = m.x, y0 = m.y, T = o.T || 0.5; add(T, 1, p => { const L = Math.abs(m.x - x0); if (L < 20) return; pic('hr_trail', p, m.x, m.y, 40, 80, { ww: L + 40, ax: 1, flip: m.x < x0 }); }); },
     crash: o => { add(0.42, 1, p => pic('hr_crash', p, o.tx, o.ty, 44, 130)); },
+    // ขว้างลูกเร็ว: flash at the hand, then the ball (o.ref = the game's ball {x, y, f, gone}) spins along until it is gone
+    pitch: o => { add(0.28, 1, p => pic('bb_throw', p, o.x + o.f * 30, o.y, 52, 110, { ax: 0.12, flip: o.f < 0 })); },
+    ball: o => { const b = o.ref; let t = 0; add(9, 1, (p, L) => { if (b.gone) return; t += 1 / 60; pic('hr_trail', 0.4, b.x - b.f * 8, b.y, 44, 34, { ww: 130, ax: 1, flip: b.f < 0, a: 0.8 }); pic('bb_ball', (t * 14) % 1, b.x, b.y, 44, 42, { ax: 0.66, flip: b.f < 0 }); light(b.x, b.y, 44, 26, '#ffb341', 0.35); }); },
   };
   const E = {
     // ตีโฮมรัน: wind-up glint on the bat, wide flat swing of light, impact handled by 'homerunHit', flight trail by 'fly'
@@ -92,7 +95,7 @@
   };
 
   window.FX3 = {
-    has: id => !!E[id],
+    has: id => !!E[id] || (PIC && !!P2[id]),
     play(id, o) { o = Object.assign({ f: 1 }, o); if (PIC && P2[id]) P2[id](o); else if (E[id]) E[id](o); },
     // every damaging hit: small bloom + streak along the swing; crits and big hits get the glint
     hit(x, y, z, o) { o = o || {}; if (PIC && img('hr_impact')) { const k = o.light ? 0.6 : o.big || o.crit ? 1 : 0.8; add(0.26, 1, p => pic('hr_impact', p, x, y, Math.min(z || 40, 60), 120 * k, { flip: o.f < 0 })); return; } const big = o.big || o.kind === 'blunt' || o.crit, k = o.light ? 0.75 : big ? 1.25 : 1, c = o.crit ? P.hot : P.bat; impact(x, y, Math.min(z || 40, 60), k, c, o.f, big); },
