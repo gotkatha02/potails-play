@@ -54,6 +54,39 @@
   #win .gh{margin:10px 0 6px;font-size:15px} #win .gh small{font-weight:600;font-size:11px;color:#9a7050}
   #win .gbox{display:flex;flex-wrap:wrap;gap:6px} #win .gb{width:76px;border:2px solid #c9ad86;border-radius:10px;background:#fff7e6;padding:5px 2px;cursor:pointer;font:800 11px system-ui,"Noto Sans Thai",sans-serif;color:#4a2a14} #win .gb b{display:block;line-height:1.1} #win .gb em{font-style:normal;font-size:10px;color:#9a7050}
   #win p{margin:6px 0;font-size:13px;color:#7a5030}
+  /* crystal notebook pictures (owner 2026-12-09, cut by work/notebook_tools/cutnb.py): spiral notepad, washi tabs, diamond support gems, sticky note, paper-clip card, pencil-case box */
+  #win[data-w=skill]{background:none;border:0;box-shadow:none;border-radius:0;padding:0;overflow:visible;width:var(--nw);height:var(--nh);max-height:none;font-family:Mali,"Noto Sans Thai",system-ui,sans-serif}
+  #win[data-w=skill] .nbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(60,30,15,.35))}
+  #win[data-w=skill] .nbx{position:absolute;right:-10px;top:-8px;width:52px;height:52px;padding:0;border:0;background:url(maps5/ui/nb/close.webp) center/contain no-repeat;cursor:pointer;z-index:2}
+  #win[data-w=skill] .nbin{position:absolute;left:4%;right:7%;top:var(--pt);bottom:7.5%;overflow-y:auto;overflow-x:hidden;padding:2px 4px 6px}
+  #win[data-w=skill] .nbt{display:inline-block;background:url(maps5/ui/nb/title.webp) center/100% 100% no-repeat;padding:6px 22px 8px;font:700 17px Mali,"Noto Sans Thai",sans-serif;margin:0 0 2px}
+  #win[data-w=skill] .gsub{font-size:11px;margin:0 0 4px}
+  #win[data-w=skill] .nb{border:0;border-radius:0;background-color:transparent;padding:0 0 0 44px;background-image:linear-gradient(90deg,transparent 34px,#f27a86 34px 36px,transparent 36px),repeating-linear-gradient(transparent 0 71px,#8fb4ea 71px 73px)}
+  #win[data-w=skill] .gtab{left:-46px;top:16px;width:46px;height:38px;background:var(--tb) center/contain no-repeat;border:0;transform:none;color:transparent}
+  #win[data-w=skill] .sock{border:0;background:url(maps5/ui/nb/sock.webp) center/contain no-repeat;border-radius:0;width:52px;height:62px;animation:none;box-shadow:none} #win[data-w=skill] .ink{flex-basis:6px}
+  #win[data-w=skill] .sock img.sp{width:44px;height:44px;display:block;margin:0 auto -2px}
+  #win[data-w=skill] .sock.ok{background-image:url(maps5/ui/nb/sock_on.webp)} #win[data-w=skill] .sock.has{background:none}
+  #win[data-w=skill] .sock.has.ok img.sp,#win[data-w=skill] .gb.ok img.sp{filter:drop-shadow(0 0 5px #ffd36a)}
+  #win[data-w=skill] .sock.off{background-image:url(maps5/ui/nb/sock_off.webp);opacity:.8} #win[data-w=skill] .sock.off img.sp{opacity:.35}
+  #win[data-w=skill] .sock.sel img.sp,#win[data-w=skill] .gb.sel img.sp,#win[data-w=skill] .sock.sel i.cr,#win[data-w=skill] .gb.sel i.cr{filter:drop-shadow(0 0 4px #ffcf3a) drop-shadow(0 0 4px #ffcf3a)}
+  #win[data-w=skill] .sock.sel,#win[data-w=skill] .gb.sel{border:0;background-color:transparent}
+  #win[data-w=skill] .sock b.e{display:none} #win[data-w=skill] .sock em{font-size:9px;line-height:1}
+  #win[data-w=skill] .sock.big{width:84px;height:66px;border:3px solid #e2a52c;border-radius:16px;background:#fff8e8;box-shadow:inset 0 0 0 2px #fff3c8,0 2px 0 rgba(90,58,34,.35)}
+  #win[data-w=skill] .sock.big b.e{display:block} #win[data-w=skill] .sock.big.ok{background:#fff3c8;box-shadow:0 0 0 4px #ffd36a88}
+  #win[data-w=skill] .sock.lock{background-image:url(maps5/ui/nb/sock.webp);opacity:.45;color:#7a5030} #win[data-w=skill] .sock.lock b.e{display:block;font-size:15px} #win[data-w=skill] .sock.lock em{display:block} #win[data-w=skill] .sock.lock.can{opacity:1;background-image:url(maps5/ui/nb/sock_on.webp)}
+  #win[data-w=skill] .ink{border-top:3px solid #5a3a22;opacity:.25} #win[data-w=skill] .ink.on{opacity:1}
+  #win[data-w=skill] .gm{position:relative;background:#fff2c8;border:2.5px solid #5a3a22;border-radius:7px;padding:9px 7px 4px;min-width:54px;text-align:left;color:#4a2a14;font-weight:700;box-shadow:2px 3px 0 rgba(90,58,34,.25)}
+  #win[data-w=skill] .gm:empty{display:none} #win[data-w=skill] .gm::before{content:'';position:absolute;left:12px;right:12px;top:-7px;height:11px;border:2px solid #5a3a22;background:#f6a7b9 radial-gradient(#fff8 1.5px,transparent 2px) 0 0/7px 7px;transform:rotate(-3deg)}
+  #win[data-w=skill] .gm img{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+  #win[data-w=skill] .gi{position:relative;border:3px solid #5a3a22;border-radius:12px;background:repeating-linear-gradient(#fff6e2 0 23px,#d6e4f4 23px 24px);padding:12px 14px 10px;margin:10px 0 6px;box-shadow:3px 4px 0 rgba(90,58,34,.25)}
+  #win[data-w=skill] .gi::before{content:'';position:absolute;right:16px;top:-20px;width:24px;height:38px;background:url(passive/img/i_clip.webp) center/contain no-repeat;transform:rotate(10deg)}
+  #win[data-w=skill] .gh{margin:6px 0 2px}
+  #win[data-w=skill] .gbox{border:solid transparent;border-width:14px 22px 14px 40px;border-image:url(maps5/ui/nb/pouch.webp) 110 200 110 300 fill/14px 22px 14px 40px stretch;gap:2px;min-height:60px;align-items:center}
+  #win[data-w=skill] .gb{width:64px;border:0;background:transparent;padding:2px 0}
+  #win[data-w=skill] .gb img.sp{width:40px;height:40px;display:block;margin:0 auto}
+  #win[data-w=skill] .gi img.sp{width:48px;height:48px}
+  @media (max-width:560px){#win[data-w=skill] .sock{width:46px;height:52px} #win[data-w=skill] .sock img.sp{width:36px;height:36px} #win[data-w=skill] .sock.big{width:62px} #win[data-w=skill] .nb{padding-left:36px;background-image:linear-gradient(90deg,transparent 28px,#f27a86 28px 30px,transparent 30px),repeating-linear-gradient(transparent 0 71px,#8fb4ea 71px 73px)} #win[data-w=skill] .gtab{left:-38px;width:38px}}
+
   #win .srow{padding:6px 0;border-bottom:1px dashed #c9ad86} #win .sn{display:flex;align-items:center;gap:8px} #win .sn b{font-size:15px} #win .sn span{margin-left:auto;font-weight:800}
   #win .sn em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;border:1.5px solid #5a3a22} #win .ta{background:#cfe8ff} #win .tp{background:#d8f2d0} #win .tb{background:#ffe6a8}
   #win .sn button,#win .sb button{border:2px solid #5a3a22;border-radius:9px;background:#ffd98a;font:900 15px system-ui;width:40px;height:34px;cursor:pointer} #win .sn button:disabled{opacity:.35}
@@ -81,6 +114,7 @@
   #boss .bar i{display:block;height:100%;background:linear-gradient(#ff7a5a,#c8281a);transition:width .12s} #boss .bar u{position:absolute;inset:0;font:800 10px system-ui;line-height:14px;text-decoration:none}
   #dead{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(30,0,0,.45);color:#fff;font:900 30px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 3px 0 #4a1a0a;z-index:40}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -694,7 +728,7 @@
   // Tap a crystal in the box (or in a line) to pick it, the sockets it fits glow, tap one to set it. Taking crystals out is free. ----
   let gSel = null;
   const gCol = g => SUPS[g.id] ? SUPS[g.id].c : (STAG[g.id] || []).includes('buff') ? '#5cc878' : '#ff7a52';
-  const gCr = (g, sz) => '<i class="cr' + (isSup(g) ? ' s' : '') + (sz ? ' ' + sz : '') + '" style="--c:' + gCol(g) + '"></i>';
+  const gCr = (g, sz) => isSup(g) ? '<img class="sp" alt="" src="maps5/ui/nb/sp_' + g.id + '.webp">' : '<i class="cr' + (sz ? ' ' + sz : '') + '" style="--c:' + gCol(g) + '"></i>';
   const gKind = g => isSup(g) ? 'เสริม' : (STAG[g.id] || []).includes('buff') ? 'บัฟ' : 'สกิล';
   function canPut(g, i, j) {
     if (j === 0) return !isSup(g) && !rp.ln.some((L, k) => k !== i && gemOf(L[0]) && gemOf(L[0]).id === g.id && L[0] !== g.u);
@@ -712,14 +746,16 @@
   }
   function winSkill() {
     const sel = gSel != null ? gemOf(gSel) : null, clv = Math.min(10, 1 + Math.floor(rp.jl / 3));
-    let h = '<button class="x" data-x>✕ ปิด</button><h3>สมุดคริสตัล</h3><p class="gsub">ชมรมดาบ · เลเวลชมรม ' + rp.jl + '/' + JOB_MAX + ' · ติดตัว: ใจนักดาบ Lv ' + clv + ' · สมาธิดาบ Lv ' + clv + '</p><div class="nb">';
+    const port = innerWidth < innerHeight * 1.05, ar = port ? 941 / 1672 : 1448 / 1086, nw = port ? Math.min(innerWidth * .96, innerHeight * .94 * ar) : Math.min(innerWidth * .96, innerHeight * .95 * ar, 900);
+    win.style.setProperty('--nw', nw + 'px'); win.style.setProperty('--nh', nw / ar + 'px'); win.style.setProperty('--pt', (port ? 11.5 : 17) + '%');
+    let h = '<img class="nbg" alt="" src="maps5/ui/nb/nb_' + (port ? 'port' : 'land') + '.webp"><button class="nbx" data-x aria-label="ปิด"></button><div class="nbin"><span class="nbt">สมุดคริสตัล</span><p class="gsub">ชมรมดาบ · เลเวลชมรม ' + rp.jl + '/' + JOB_MAX + ' · ติดตัว: ใจนักดาบ Lv ' + clv + ' · สมาธิดาบ Lv ' + clv + '</p><div class="nb">';
     for (let i = 0; i < 4; i++) { const S = lineSk(i), su = lineSups(i);
-      h += '<div class="gl"><span class="gtab">' + (i + 1) + '</span>';
+      h += '<div class="gl"><span class="gtab" style="--tb:url(maps5/ui/nb/tab' + (i + 1) + '.webp)">' + (i + 1) + '</span>';
       const op = supOpen(i); for (let j = 0; j <= op; j++) { const u = rp.ln[i][j], g = u >= 0 ? gemOf(u) : null, ok = sel && sel.u !== u && canPut(sel, i, j), off = g && j && (!S || !supFits(g.id, S.id));
         if (j) h += '<span class="ink' + (g && !off ? ' on' : '') + '"></span>';
-        h += '<button data-sk="' + i + ':' + j + '" class="sock' + (j ? '' : ' big') + (ok ? ' ok' : '') + (g && g.u === gSel ? ' sel' : '') + (off ? ' off' : '') + '">' + (g ? gCr(g, j ? '' : 'l') + '<b>' + gName(g) + '</b><em>Lv ' + g.lv + '</em>' : '<b class="e">' + (j ? 'ช่องเสริม' : 'ช่องสกิล') + '</b>') + '</button>'; }
-      if (op < SUP_MAX) h += '<span class="ink"></span>' + (rp.lv < 10 ? '<span class="sock lock"><b class="e">🔒 Lv 10</b></span>' : '<button data-ext="' + i + '" class="sock lock' + (rp.staple ? ' can' : '') + '"><b class="e">' + (rp.staple ? '+ ต่อช่อง' : '🔒 ช่องที่ ' + (op + 1)) + '</b><em>ลวดเย็บทอง 1</em></button>');
-      h += '<span class="gm">' + (S ? 'มานา ' + Math.round(S.mp * manaK(i)) + '<br>' + S.cd + ' วิ' : '') + '</span></div>'; }
+        h += '<button data-sk="' + i + ':' + j + '" class="sock' + (j ? '' : ' big') + (g && j ? ' has' : '') + (ok ? ' ok' : '') + (g && g.u === gSel ? ' sel' : '') + (off ? ' off' : '') + '">' + (g ? gCr(g, j ? '' : 'l') + '<b>' + gName(g) + '</b><em>Lv ' + g.lv + '</em>' : '<b class="e">' + (j ? 'ช่องเสริม' : 'ช่องสกิล') + '</b>') + '</button>'; }
+      if (op < SUP_MAX) h += '<span class="ink"></span>' + (rp.lv < 10 ? '<span class="sock lock" title="เปิดตอน Lv 10"><b class="e">🔒</b><em>Lv 10</em></span>' : '<button data-ext="' + i + '" class="sock lock' + (rp.staple ? ' can' : '') + '" title="ใช้ลวดเย็บกระดาษทอง 1 อัน"><b class="e">' + (rp.staple ? '+' : '🔒') + '</b><em>ลวดเย็บ</em></button>');
+      h += '<span class="gm">' + (S ? '<img src="maps5/ui/nb/ic_mana.webp" alt="มานา">' + Math.round(S.mp * manaK(i)) + '<br><img src="maps5/ui/nb/ic_cd.webp" alt="คูลดาวน์">' + S.cd + ' วิ' : '') + '</span></div>'; }
     h += '</div>';
     if (sel) { const S = !isSup(sel) && CS.find(S => S.id === sel.id), at = gemAt(sel.u);
       h += '<div class="gi">' + gCr(sel, 'l') + '<div><b>' + gName(sel) + '</b> <em class="gk">' + gKind(sel) + '</em> <span>Lv ' + sel.lv + (sel.lv < 10 ? ' · ' + Math.floor(100 * sel.xp / gNeed(sel.lv)) + '%' : ' ตันแล้ว') + '</span>'
@@ -727,7 +763,7 @@
         + '<div class="gd">' + (at ? 'อยู่ที่บรรทัด ' + (at[0] + 1) + ' · แตะช่องอื่นเพื่อย้าย' : 'แตะช่องที่เรืองแสงเพื่อใส่') + '</div></div>' + (at ? '<button data-g="rm" class="grm">ถอดออก</button>' : '') + '</div>'; }
     const box = rp.gems.filter(g => !gemAt(g.u)).sort((a, b) => isSup(a) - isSup(b) || gName(a).localeCompare(gName(b), 'th'));
     h += '<h4 class="gh">กล่องคริสตัล <small>' + box.length + ' ชิ้น · ได้จากมอน บอสได้แน่นอน · ลวดเย็บกระดาษทอง ' + rp.staple + ' อัน (ใช้ต่อช่องเสริม)</small></h4><div class="gbox">' + (box.length ? box.map(g => '<button data-g="' + g.u + '" class="gb' + (g.u === gSel ? ' sel' : '') + '">' + gCr(g) + '<b>' + gName(g) + '</b><em>Lv ' + g.lv + '</em></button>').join('') : '<p>ใส่ไว้ในสมุดหมดแล้ว</p>') + '</div>';
-    win.innerHTML = h; win.style.display = 'block'; win.dataset.w = 'skill';
+    win.innerHTML = h + '</div>'; win.style.display = 'block'; win.dataset.w = 'skill';
   }
   document.getElementById('bSkill').onclick = () => winSkill();
   // passive tree: its own page in a full-screen frame; 1 point per level after the first. Its effects are not applied to the hero yet
