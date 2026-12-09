@@ -170,8 +170,8 @@
 <script src="wolfspr/hero.js"></script>
 <script src="rigspr/rig.js"></script>
 <script src="rigspr/rig_hero.js"></script>
-<script src="classfx.js?v=72"></script>
-<script src="fx3.js?v=6"></script>
+<script src="classfx.js?v=73"></script>
+<script src="fx3.js?v=7"></script>
 <script src="passive/data.js?v=3"></script>
 <script src="passive/fx.js?v=1"></script>
 <script src="maps5/index.js"></script>
@@ -755,7 +755,7 @@
       go() { const v = lvK('puppet'); let best = alive(tgt) ? tgt : null, bd = 460; if (!best) for (const m of mons) { const d = alive(m) ? Math.hypot(m.x - hero.x, m.y - hero.y) : 1e9; if (d < bd) { bd = d; best = m; } }
         if (best) hero.face = best.x > hero.x ? 1 : -1;
         act([[0, 'attack1']], 1.4, 0.45, [[0.16, () => { const m = best; if (!alive(m)) return;
-          if (!isBoss(m) && m.hp <= m.hp0 * 0.4) { fx('puppet', { tx: m.x, ty: m.y }); const P = mons.filter(x => x.ally > 0).sort((a, b) => a.ally - b.ally); if (P.length >= 3 + pt('pupN')) P[0].ally = 0.01;
+          if (!isBoss(m) && m.hp <= m.hp0 * 0.4) { fx('puppet', { tx: m.x, ty: m.y, ref: m }); const P = mons.filter(x => x.ally > 0).sort((a, b) => a.ally - b.ally); if (P.length >= 3 + pt('pupN')) P[0].ally = 0.01;
             m.ally = 10 + L1('puppet') + pt('pupT'); m.aggro = 0; m.wind = 0; m.atk = 0; m.hp = Math.max(m.hp, m.hp0 * 0.6); m.pacd = 0.6; if (tgt === m) tgt = null;
             pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 30, t: -0.2, txt: 'กลายเป็นหุ่น!', c: '#d7a6ff', big: 1 }); }
           else { m.web = 5; const [d, c] = skDmg(0.8 * v); hitMon(m, d, c, 0.6); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, f: hero.face, light: 1 }); pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 30, t: -0.2, txt: 'ติดใย', c: '#d7a6ff' }); addCombo(1); } }]]); } },
@@ -850,7 +850,7 @@
   }
   // minions: CFX summons (classfx minion) aimed by the game; they hit through hitMon, monsters do not attack them
   const MIN = [];
-  CFX.skin = { imp: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 62, ay: 1 }, spirit: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 72, ay: 1 } };   // wooden puppets (owner's tiny puppet sheet)
+  CFX.skin = { imp: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 62, ay: 1 }, spirit: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 72, ay: 1 }, beast: { p: 'pp_giant', i: [0, 1, 2, 3], a: [8, 10], h: 96, ay: 1 } };   // wooden puppets (owner's tiny puppet sheet)
   function summon(kind, n, T, tag, mult) { const now = CFX.now(); for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1, row = Math.floor(i / 2);
       const rec = { kind, tag, T: now + T, mult }; rec.ref = CFX.play(kind === 'beast' ? 'beastCall' : kind === 'imp' ? 'impCall' : 'spiritCall', { x: hero.x, y: hero.y, f: hero.face, bond: 1, slot: [34 + row * 26, side * (18 + row * 10)], onHit: tg => minHit(tg, rec) }); MIN.push(rec); } fx('summon'); }
   function minHit(tg, rec) { if (!alive(tg)) return; const [d, c] = skDmg(rec.mult * (1 + pt('mdmg') / 100)); const keep = tgt; hitMon(tg, d, c, rec.kind === 'beast' ? 1 : 0.3); tgt = keep; }
@@ -864,7 +864,7 @@
   function skillStep(dt) {
     minStep();
     flowT = Math.max(0, flowT - dt); windT = Math.max(0, windT - dt); if (combo && (comboT -= dt) <= 0) { fx('comboLost', { n: combo }); combo = 0; }
-    Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); if (!OLDFX) { CFX.st.flow = CFX.st.wind = CFX.st.full = false; } FX3.hitPic = myClub() === 'baseball' ? 'hr_impact' : 'sw_cut'; FX3.step(dt); kbStep(dt); ballStep(dt); CFX.step(dt);
+    Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); if (!OLDFX) { CFX.st.flow = CFX.st.wind = CFX.st.full = false; } FX3.hitPic = { baseball: 'hr_impact', puppet: 'pp_hit' }[myClub()] || 'sw_cut'; for (const m of mons) if (m.web > 0 && !m._bfx && !m.dead) { m._bfx = 1; fx('bind', { ref: m }); } FX3.step(dt); kbStep(dt); ballStep(dt); CFX.step(dt);
     for (const k in cdS) cdS[k] = Math.max(0, cdS[k] - dt);
     gemLater(dt);
     for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.y += (w.vy || 0) * dt; w.d += 720 * dt;

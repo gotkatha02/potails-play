@@ -61,7 +61,7 @@
 
   // ---- painted effects (owner 2026-12-09: 'version with generated pictures'): 4-frame strips in fxpic3/, black ones drawn additive
   const PIC = (() => { try { return new URLSearchParams(location.search).get('fxpic') !== '0'; } catch (e) { return true; } })();
-  const SH = { hr_swing: [393, 256, 1], hr_impact: [257, 256, 1], hr_trail: [488, 160, 1], hr_ring: [460, 200, 1], hr_crash: [280, 256, 0], bb_ball: [193, 128, 0], bb_throw: [323, 200, 1], bb_spin: [432, 200, 1], bb_liner: [386, 160, 1], bb_curve: [358, 200, 1], bb_boom: [280, 256, 1], bb_fireball: [292, 160, 1], bb_mitt: [201, 200, 0], bb_shout: [297, 220, 1], sw_slash: [254, 200, 1], sw_cut: [241, 200, 1], sw_dash: [354, 140, 1], sw_blood: [246, 200, 1], sw_sweep: [412, 160, 1], sw_counter: [246, 220, 1], sw_crack: [333, 200, 0], sw_wave: [229, 200, 1], sw_spin: [313, 160, 1], sw_flow: [199, 256, 1], sw_wind: [231, 200, 1], flag_club: [201, 300, 0] }, IM = {};
+  const SH = { hr_swing: [393, 256, 1], hr_impact: [257, 256, 1], hr_trail: [488, 160, 1], hr_ring: [460, 200, 1], hr_crash: [280, 256, 0], bb_ball: [193, 128, 0], bb_throw: [323, 200, 1], bb_spin: [432, 200, 1], bb_liner: [386, 160, 1], bb_curve: [358, 200, 1], bb_boom: [280, 256, 1], bb_fireball: [292, 160, 1], bb_mitt: [201, 200, 0], bb_shout: [297, 220, 1], sw_slash: [254, 200, 1], sw_cut: [241, 200, 1], sw_dash: [354, 140, 1], sw_blood: [246, 200, 1], sw_sweep: [412, 160, 1], sw_counter: [246, 220, 1], sw_crack: [333, 200, 0], sw_wave: [229, 200, 1], sw_spin: [313, 160, 1], sw_flow: [199, 256, 1], sw_wind: [231, 200, 1], flag_club: [201, 300, 0], pp_poof: [242, 220, 1], pp_string: [285, 120, 1], pp_web: [299, 140, 1], pp_hit: [231, 160, 1], pp_bind: [215, 180, 1], pp_spot: [252, 300, 1], pp_cross: [180, 240, 0], pp_smash: [230, 220, 0], pp_curtain: [289, 260, 0] }, IM = {};
   const img = n => { let i = IM[n]; if (!i) { i = IM[n] = new Image(); i.src = 'fxpic3/' + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
   if (typeof Image !== 'undefined') for (const n in SH) img(n);
   // frame by progress p (0..1), centred at world (x, y, height h), wh = world height, ww = world width (default keeps aspect), rot, flip, alpha
@@ -75,12 +75,12 @@
     crash: o => { add(0.42, 1, p => pic('hr_crash', p, o.tx, o.ty, 44, 130)); },
     // ขว้างลูกเร็ว: flash at the hand, then the ball (o.ref = the game's ball {x, y, f, gone}) spins along until it is gone
     pitch: o => { add(0.28, 1, p => pic('bb_throw', p, o.x + o.f * 30, o.y, 52, 110, { ax: 0.12, flip: o.f < 0 })); },
-    ball: o => { const b = o.ref; let t = 0; add(9, 1, (p, L) => { if (b.gone) return; t += 1 / 60; pic('hr_trail', 0.4, b.x - b.f * 8, b.y, 44, 34, { ww: 130, ax: 1, flip: b.f < 0, a: 0.8 }); pic('bb_ball', (t * 14) % 1, b.x, b.y, 44, 42, { ax: 0.66, flip: b.f < 0 }); light(b.x, b.y, 44, 26, '#ffb341', 0.35); }); },
+    ball: o => { const b = o.ref; let t = 0; add(9, 1, (p, L) => { if (b.gone) return -1; t += 1 / 60; pic('hr_trail', 0.4, b.x - b.f * 8, b.y, 44, 34, { ww: 130, ax: 1, flip: b.f < 0, a: 0.8 }); pic('bb_ball', (t * 14) % 1, b.x, b.y, 44, 42, { ax: 0.66, flip: b.f < 0 }); light(b.x, b.y, 44, 26, '#ffb341', 0.35); }); },
     // baseball positions
     swing: o => { add(0.36, 1, p => pic('bb_spin', p, o.x, o.y, 30, 150, { ww: 2 * (o.r || 170) })); },
     liner: o => { const L = o.L || 600; add(0.34, 1, p => pic('bb_liner', p, o.x + o.f * 20, o.y, 44, 120, { ww: L, ax: 0, flip: o.f < 0 })); },
     curve: o => { add(0.3, 1, p => pic('bb_curve', p, o.x, o.y, 44, 110, { flip: o.f < 0 })); },
-    fireball: o => { const b = o.ref; let t = 0; add(9, 1, () => { if (b.gone) return; t += 1 / 60; pic('bb_fireball', (t * 10) % 1, b.x, b.y, 44, 70, { ax: 0.84, flip: b.f < 0 }); }); },
+    fireball: o => { const b = o.ref; let t = 0; add(9, 1, () => { if (b.gone) return -1; t += 1 / 60; pic('bb_fireball', (t * 10) % 1, b.x, b.y, 44, 70, { ax: 0.84, flip: b.f < 0 }); }); },
     boom: o => { add(0.55, 1, p => pic('bb_boom', p, o.tx, o.ty, 50, 2.2 * (o.r || 120))); },
     mitt: o => { const T = o.T || 1.5; add(T, 1, p => { const tt = p * T, c = o.st(); pic('bb_mitt', c ? Math.min(0.99, 0.25 + (tt - c) * 2.5) : 0, hero().x + hero().f * 46, hero().y, 50, 54, { a: Math.min(1, tt * 8, (T - tt) * 6) }); }); },
     shout: o => { add(0.5, 1, p => pic('bb_shout', p, o.x, o.y, 64, 150)); add(0.5, 0, p => ring(o.x, o.y, 60 + 300 * eo(p), 2.4, 1 - p, P.hot)); },
@@ -96,11 +96,20 @@
     ripo: o => { add(0.24, 1, p => pic('sw_counter', p, o.x + o.f * 70, o.y, 52, 140)); },
     cleave: o => { add(0.22, 1, p => pic('sw_slash', p, o.x + o.f * 80, o.y, 60, 170, { flip: o.f < 0, rot: o.f * 0.9 })); add(0.55, 0, p => pic('sw_crack', p, o.x + o.f * 105, o.y, 0, o.combo ? 170 : 135), 0.08); },
     spin: o => { add(0.32, 0, p => pic('sw_spin', p, o.x, o.y, 26, 200, { ww: 2 * (o.r || 170) })); },
-    wave: o => { const w = o.ref; let t = 0; add(9, 1, () => { if (w.gone) return; t += 1 / 60; pic('sw_wave', (t * 12) % 1, w.x, w.y, 50, 110 * (w.size || 1), { ax: 0.75, flip: w.f < 0 }); }); },
-    flow: o => { const T = o.T || 10; add(T, 1, p => { if (o.on && !o.on()) return; const tt = p * T, h = hero(); pic('sw_flow', (tt * 5) % 1, h.x, h.y, 64, 150, { a: 0.55 * Math.min(1, tt * 4, (T - tt) * 2) }); }); },
-    wind: o => { const T = o.T || 15; add(T, 1, p => { if (o.on && !o.on()) return; const tt = p * T, h = hero(); pic('sw_wind', (tt * 6) % 1, h.x, h.y, 48, 120, { ww: 160, a: 0.6 * Math.min(1, tt * 4, (T - tt) * 2) }); }); },
+    wave: o => { const w = o.ref; let t = 0; add(9, 1, () => { if (w.gone) return -1; t += 1 / 60; pic('sw_wave', (t * 12) % 1, w.x, w.y, 50, 110 * (w.size || 1), { ax: 0.75, flip: w.f < 0 }); }); },
+    flow: o => { const T = o.T || 10; add(T, 1, p => { if (o.on && !o.on()) return -1; const tt = p * T, h = hero(); pic('sw_flow', (tt * 5) % 1, h.x, h.y, 64, 150, { a: 0.55 * Math.min(1, tt * 4, (T - tt) * 2) }); }); },
+    wind: o => { const T = o.T || 15; add(T, 1, p => { if (o.on && !o.on()) return -1; const tt = p * T, h = hero(); pic('sw_wind', (tt * 6) % 1, h.x, h.y, 48, 120, { ww: 160, a: 0.6 * Math.min(1, tt * 4, (T - tt) * 2) }); }); },
     banner: o => { const T = o.T || 10, bx = o.x + o.f * 40, by = o.y - 2; add(T, 0, p => { const tt = p * T; ring(bx, by, o.r || 300, 1.6, 0.25 * Math.min(1, tt * 3, (T - tt) * 2), P.hot); }); add(T, 1, p => { const tt = p * T; pic('flag_club', (tt * 3) % 1, bx, by, 60, 120, { a: Math.min(1, tt * 6, (T - tt) * 3) }); }); },
     cry: o => { add(0.5, 1, p => pic('bb_shout', p, o.x, o.y, 64, 150)); add(0.5, 0, p => ring(o.x, o.y, 60 + (o.r || 300) * eo(p), 2.4, 1 - p, P.hot)); },
+    // ---- puppetry club (owner's 10 sheets 2026-12-10)
+    summon: o => { add(0.5, 1, p => pic('pp_poof', p, o.x, o.y, 60, 140)); },
+    pstring: o => { const L = Math.abs(o.tx - o.x) + 40; add(0.36, 1, p => pic('pp_string', p, o.x + o.f * 20, o.y, 48, 70, { ww: L, ax: 0, flip: o.f < 0 })); },
+    pweb: o => { const T = o.T || 4, r = o.r || 230; add(T, 0, p => { const tt = p * T, fr = tt < 0.45 ? tt / 0.45 * 0.74 : 0.5 + ((tt * 3) % 1 > 0.5 ? 0.25 : 0); pic('pp_web', fr, o.tx, o.ty, 0, r * 0.62, { ww: 2 * r, a: Math.min(1, (T - tt) * 1.5) * (tt < 0.45 ? 1 : 0.75) }); }); },
+    bind: o => { const m = o.ref; let t = 0; add(30, 1, () => { if (!(m.web > 0) || m.dead) { m._bfx = 0; return -1; } t += 1 / 60; const h = (m.d && m.d.h) || 2; pic('pp_bind', (t * 3) % 1, m.x, m.y, h * 22, h * 34, { ww: h * 46, a: 0.8 }); }); },
+    puppet: o => { const m = o.ref; let t = 0; add(0.5, 1, p => pic('pp_poof', p, o.tx, o.ty, 40, 110));
+      if (m) add(40, 1, () => { if (!(m.ally > 0) || m.dead) return -1; t += 1 / 60; const h = (m.d && m.d.h) || 2; pic('pp_cross', (t * 2) % 1, m.x, m.y, h * 61 + 58, 115, { a: Math.min(1, t * 4) }); }); },
+    smash: o => { add(0.4, 1, p => pic('pp_smash', p, o.x + o.f * 100, o.y, 34, 160)); },
+    curtain: o => { add(1.2, 1, p => pic('pp_curtain', Math.min(0.99, p * 1.05), o.tx, o.ty, 110, 220)); add(1.2, 0, p => pic('pp_spot', p, o.tx, o.ty, 140, 290, { a: 0.85 }), 0.1); },
   };
   let hero = () => ({ x: 0, y: 0, f: 1 });
   const E = {
@@ -126,7 +135,7 @@
     // every damaging hit: small bloom + streak along the swing; crits and big hits get the glint
     hit(x, y, z, o) { o = o || {}; const hp = window.FX3.hitPic || 'hr_impact'; if (PIC && img(hp)) { const k = o.light ? 0.6 : o.big || o.crit ? 1 : 0.8; add(0.26, 1, p => pic(hp, p, x, y, Math.min(z || 40, 60), 120 * k, { flip: o.f < 0 })); return; } const big = o.big || o.kind === 'blunt' || o.crit, k = o.light ? 0.75 : big ? 1.25 : 1, c = o.crit ? P.hot : P.bat; impact(x, y, Math.min(z || 40, 60), k, c, o.f, big); },
     step(dt) { for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i]; e.t += dt; if (e.t >= e.T) FX.splice(i, 1); } stepParts(dt); },
-    draw(g, X, Y, s, layer) { V = { g, X, Y, s }; g.save(); for (const e of FX) if (e.t >= 0 && (e.L === layer || e.L === 2)) e.d(Math.min(1, e.t / e.T), layer); if (layer) drawParts(); g.restore(); },
+    draw(g, X, Y, s, layer) { V = { g, X, Y, s }; g.save(); for (const e of FX) if (e.t >= 0 && (e.L === layer || e.L === 2)) { if (e.d(Math.min(1, e.t / e.T), layer) === -1) e.t = e.T; } if (layer) drawParts(); g.restore(); },
     busy: () => FX.length,
     setHero(fn) { hero = fn; },
   };
