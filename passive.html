@@ -88,9 +88,9 @@ function shp(name,s,fill,stroke,lw){ctx.save();ctx.scale(s,s);ctx.lineJoin='roun
 function sticker(name,s,col){ctx.save();ctx.translate(2,4);shp(name,s+5,'rgba(58,28,16,.18)');ctx.restore();shp(name,s+5,'#fff',INK,2.5);shp(name,s,col,INK,2);
  ctx.save();ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(-s*.3,-s*.38,s*.28,s*.13,-.5,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.restore()}
 // sticker pictures (owner's ChatGPT sheets cut by work/ptree_tools/cutui.py); the code-drawn shapes stay as the fallback while they load
-const IM={},imgs=['paper','slot','slot_on','k_rosette','c0','c1','c2','c3','c4','c5','fx_sparkle','fx_peel'],SK=['bleed','poison','life','mana','crit','speed','def','fire','ice','light','proj','area','spell','str'],NK=['bandage','leaf','heart','drop','star','paw','shield','fire','frost','bolt','dash','star','crystal','star'];
+const IM={},imgs=['paper','slot','slot_on','k_rosette','c0','c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11','c12','c13','c14','c15','fx_sparkle','fx_peel'],SK=['bleed','poison','life','mana','crit','speed','def','fire','ice','light','proj','area','spell','str'],NK=['bandage','leaf','heart','drop','star','paw','shield','fire','frost','bolt','dash','star','crystal','star'];
 SK.concat('atk').forEach(k=>imgs.push('s_'+k));['heart','bandage','star','fire','paw','dash','leaf','frost','bolt','drop','crystal','shield'].forEach(k=>imgs.push('n_'+k));
-let PAT=null;imgs.forEach(k=>{const im=new Image();im.onload=()=>{if(k==='paper')PAT=ctx.createPattern(im,'repeat');draw()};im.src='passive/img/'+k+'.webp';IM[k]=im});
+const SCL={};T.start.forEach((s,c)=>SCL[s]=c);let PAT=null;imgs.forEach(k=>{const im=new Image();im.onload=()=>{if(k==='paper')PAT=ctx.createPattern(im,'repeat');draw()};im.src='passive/img/'+k+'.webp';IM[k]=im});
 const ok=k=>IM[k]&&IM[k].complete&&IM[k].naturalWidth,spr=(k,d,al)=>{const im=IM[k],s=d/Math.max(im.width,im.height);if(al!=null)ctx.globalAlpha=al;ctx.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);ctx.globalAlpha=1};
 const sKey=i=>'s_'+(GI[i]<0?'atk':SK[GI[i]]),nKey=i=>'n_'+(GI[i]<0?'star':NK[GI[i]]);
 let FX=[];function fxLoop(){const t=performance.now();FX=FX.filter(f=>t-f.t<600);draw();if(FX.length)requestAnimationFrame(fxLoop)}
@@ -109,8 +109,9 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff7ea';ctx.fi
   ctx.save();ctx.translate(n[0],n[1]);
   if(hit[i]){ctx.beginPath();ctx.arc(0,0,r+18,0,7);ctx.fillStyle='#ffe36a88';ctx.fill()}
   if(i===sel){ctx.beginPath();ctx.arc(0,0,r*1.25+12,0,7);ctx.strokeStyle='#e2513f';ctx.lineWidth=4;ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([])}
-  if(S2&&ok('c'+n[3])){
-   if(k===3)spr('c'+n[3],r*2.6,a?1:.6);
+  const ck=k===3&&SCL[i]!=null&&ok('c'+SCL[i])?'c'+SCL[i]:'c'+n[3];   // each club start shows its own badge
+  if(S2&&ok(ck)){
+   if(k===3)spr(ck,r*2.6,a?1:.6);
    else if(k===2)spr('k_rosette',r*2.3,a?1:.45);
    else if(a)spr(k?nKey(i):sKey(i),r*(k?2.6:3));
    else{spr(ad?'slot_on':'slot',r*(k?2.3:2.3));spr(k?nKey(i):sKey(i),r*(k?1.6:1.5),.22)}}
