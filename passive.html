@@ -12,17 +12,20 @@ input{width:110px}
 #inf b{color:#ffd98a;font-weight:600}#inf .ty{font-size:12px;color:#9fb0c8;margin-left:6px}#inf ul{margin:6px 0 8px;padding-left:18px}
 #inf .row{display:flex;gap:8px}#inf button{flex:1;padding:8px}#ok{background:#6b4a17}
 .w{color:#ff9a8a;font-size:13px}
+#sum{position:fixed;left:8px;right:8px;top:56px;bottom:8px;max-width:520px;margin:auto;background:#141724f7;border:1px solid #c9a45c;border-radius:12px;padding:12px;font-size:14px;line-height:1.6;display:none;flex-direction:column}#sum b{color:#ffd98a}#sl{flex:1;overflow:auto;margin:8px 0}#sl div{border-bottom:1px solid #2a2e42;padding:3px 0}#sl i{color:#ffd98a;font-style:normal;float:right}
 </style></head><body>
 <canvas id="cv"></canvas>
-<div id="top"><select id="club"></select><span class="pill">แต้ม <b id="pt"></b> · เลือกแล้ว <b id="cnt"></b>/<b id="tot"></b></span><input id="q" placeholder="ค้นหา เช่น คริ"><button id="home">กลับจุดเริ่ม</button><button id="rs">คืนแต้ม</button></div>
+<div id="top"><select id="club"></select><span class="pill">แต้ม <b id="pt"></b> · เลือกแล้ว <b id="cnt"></b>/<b id="tot"></b></span><input id="q" placeholder="ค้นหา เช่น คริ"><button id="home">กลับจุดเริ่ม</button><button id="sm">สรุปค่าที่ได้</button><button id="rs">คืนแต้ม</button><button id="xx" style="display:none;background:#5a2020">✕ ปิด</button></div>
+<div id="sum"><b>สรุปค่าที่ได้จากจุดที่เลือก</b><div id="sl"></div><div class="row"><button id="sc">ปิด</button></div></div>
 <div id="inf"><div id="it"></div><div class="row"><button id="ok">เลือกจุดนี้</button><button id="cl">ปิด</button></div></div>
 <script src="passive/data.js?v=1"></script>
 <script>
 // Prototype of the passive tree. Effects follow PoE's public tree data (renamed, our own layout); numbers are not rebalanced for POtails yet.
-const T=PTREE,N=T.n,NN=N.length,AD=N.map(()=>[]),CC=['#e2725b','#8fce6a','#6fb3ef','#f2a04a','#b996ee','#f28cc0'],PTS=120;
+const T=PTREE,N=T.n,NN=N.length,AD=N.map(()=>[]),CC=['#e2725b','#8fce6a','#6fb3ef','#f2a04a','#b996ee','#f28cc0'],QP=new URLSearchParams(location.search),EMB=QP.get('embed'),PTS=QP.has('pts')?Math.max(0,+QP.get('pts')|0):120;
 T.e.forEach(([a,b])=>{AD[a].push(b);AD[b].push(a)});T.a.forEach(([a,b])=>{AD[a].push(b);AD[b].push(a)});
 const $=i=>document.getElementById(i),cv=$('cv'),ctx=cv.getContext('2d');
 let S={club:3,on:[]};try{S=JSON.parse(localStorage.getItem('potails_ptree_v1'))||S}catch(e){}
+if(EMB){if(S.club!==3){S.club=3;S.on=[]}}
 let on=new Uint8Array(NN),sel=-1,hit=new Uint8Array(NN),W=0,H=0,dpr=1,z=.5,ox=0,oy=0;
 const save=()=>{S.on=[...on.keys()].filter(i=>on[i]&&i!==T.start[S.club]);try{localStorage.setItem('potails_ptree_v1',JSON.stringify(S))}catch(e){}};
 function load(){on.fill(0);on[T.start[S.club]]=1;S.on.forEach(i=>{if(i<NN)on[i]=1})}
@@ -31,6 +34,10 @@ T.clubs.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.tex
 function home(){const s=N[T.start[S.club]];z=.55;ox=W/2-s[0]*z;oy=H/2-s[1]*z}
 function size(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;draw()}
 const RAD=[11,21,30,30];
+// one small symbol per kind of effect, drawn in a 24x24 box (placeholders until the owner's generated icons arrive)
+const GL=[[/เลือดไหล|แผล/,'#ff6b6b','M12 3C8 9 6 12 6 15a6 6 0 0 0 12 0c0-3-2-6-6-12z'],[/พิษ/,'#9be36a','M12 3C8 9 6 12 6 15a6 6 0 0 0 12 0c0-3-2-6-6-12zM9 15h6'],[/ดูดเลือด|เลือด/,'#ff8f8f','M12 20C5 15 3 11 3 8a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3-2 7-9 12z'],[/มานา/,'#7fc4ff','M12 3l7 9-7 9-7-9z'],[/คริ/,'#ffd36a','M12 2v6M12 16v6M2 12h6M16 12h6M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],[/ความเร็ว|ไว/,'#a6f0c6','M5 5l7 7-7 7M12 5l7 7-7 7'],[/เกราะ|ต้าน|หลบ|มึนของเรา|ไม่ติด|ไม่มึน/,'#c9d3e6','M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'],[/ไฟ/,'#ff9a4a','M12 2c1 5 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-3 1-6 1-10z'],[/น้ำแข็ง|หนาว|แช่แข็ง/,'#9fe3ff','M12 2v20M3.5 7l17 10M20.5 7l-17 10'],[/สายฟ้า|ช็อต/,'#fff27a','M14 2L5 13h6l-1 9 9-12h-6z'],[/ลูกยิง|ธนู|ยิง|ความแม่น/,'#d8e68a','M4 20L20 4M12 4h8v8M4 14v6h6'],[/วง|ระยะ/,'#e6c9ff','M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],[/ปัญญา|เวท|ร่าย/,'#b9a6ff','M12 2l2.5 7H22l-6 4.5 2.3 7.5L12 16.5 5.7 21 8 13.5 2 9h7.5z'],[/แรง/,'#ffb38a','M5 9h3V6h8v3h3v6h-3v3H8v-3H5z']],GDEF=['#e8e2d0','M5 19L17 7M14 4l6 0 0 6M5 19l-1 1M8 16l-3-3'];
+const GI=N.map(n=>{const s=n[2]?n[5]:n[4];for(let j=0;j<GL.length;j++)if(GL[j][0].test(s))return j;return -1}),GP=GL.map(g=>new Path2D(g[2])),GD=new Path2D(GDEF[1]);
+function glyph(i,r,a){const j=GI[i],s=r*1.25/24;ctx.save();ctx.scale(s,s);ctx.translate(-12,-12);ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=a?'#1b1305':(j<0?GDEF[0]:GL[j][1]);ctx.globalAlpha=a?1:.8;ctx.stroke(j<0?GD:GP[j]);ctx.restore()}
 function poly(n,r,rot){ctx.beginPath();for(let j=0;j<n;j++){const t=rot+2*Math.PI/n*j;ctx.lineTo(r*Math.cos(t),r*Math.sin(t))}ctx.closePath()}
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0d0f17';ctx.fillRect(0,0,W,H);
  ctx.setTransform(dpr*z,0,0,dpr*z,dpr*ox,dpr*oy);
@@ -44,11 +51,13 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0d0f17';ctx.fi
   ctx.save();ctx.translate(n[0],n[1]);
   if(hit[i]){ctx.beginPath();ctx.arc(0,0,r+12,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke()}
   if(k===0)ctx.beginPath(),ctx.arc(0,0,r,0,7);else if(k===1)ctx.beginPath(),ctx.arc(0,0,r,0,7);else if(k===2)poly(4,r*1.25,0);else poly(6,r*1.2,Math.PI/6);
-  ctx.fillStyle=a?c:(k===3?c+'88':'#1b1e2c');ctx.fill();
+  ctx.fillStyle=a?(k?'#ffd98a':c):(k===3?c+'88':'#1b1e2c');ctx.fill();
   ctx.lineWidth=k===0?3:5;ctx.strokeStyle=i===sel?'#fff':a?'#ffe29a':ad?'#c9a45c':(k?'#8a6d3b':'#5a5f78');ctx.stroke();
-  if(k===1||k===2){if(k===1)ctx.beginPath(),ctx.arc(0,0,r-7,0,7);else poly(4,r*.8,0);ctx.fillStyle=a?'#fff6':c+'77';ctx.fill()}
+  if(a){ctx.save();ctx.globalAlpha=.35;ctx.lineWidth=k?12:8;ctx.strokeStyle='#ffd36a';ctx.stroke();ctx.restore()}
+  if(k===1||k===2){if(k===1)ctx.beginPath(),ctx.arc(0,0,r-7,0,7);else poly(4,r*.8,0);ctx.fillStyle=a?'#fff6':c+'44';ctx.fill()}
+  if(k<3&&z>.3)glyph(i,r,a);
   ctx.restore()}
- if(z>.42){ctx.textAlign='center';ctx.font='600 15px system-ui,"Noto Sans Thai",sans-serif';for(let i=0;i<NN;i++){const k=N[i][2];if(k&&vis(i)){ctx.fillStyle=on[i]?'#ffe29a':'#b9b3a2';ctx.fillText(N[i][4],N[i][0],N[i][1]+RAD[k]*1.25+18)}}}
+ if(z>.42){ctx.textAlign='center';ctx.font='600 15px system-ui,"Noto Sans Thai",sans-serif';for(let i=0;i<NN;i++){const k=N[i][2];if(k&&vis(i)){ctx.fillStyle=on[i]?'#ffe29a':'#b9b3a2';ctx.fillText(N[i][4],N[i][0],N[i][1]-RAD[k]*1.25-9)}}}
  if(z>1.05){ctx.font='12px system-ui,"Noto Sans Thai",sans-serif';ctx.fillStyle='#8d92a8';for(let i=0;i<NN;i++)if(!N[i][2]&&vis(i))ctx.fillText(N[i][4],N[i][0],N[i][1]+26)}
  $('pt').textContent=PTS-cnt();$('cnt').textContent=cnt()}
 const TY=['จุดเล็ก','จุดเด่น','จุดหลัก','จุดเริ่มชมรม'];
@@ -74,5 +83,11 @@ const up=e=>{const had=pt.delete(e.pointerId);pd=0;if(!had||moved||pt.size||e.ty
  for(let i=0;i<NN;i++){const d=(N[i][0]-wx)**2+(N[i][1]-wy)**2;if(d<bd){bd=d;b=i}}sel=b;show();draw()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zm(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
+function summary(){const sum=new Map(),oth=[];for(let i=0;i<NN;i++){if(!on[i]||N[i][2]===3)continue;for(const s of N[i][5].split(' · ')){const m=s.match(/^(.*?) ([+-])(\d+(?:\.\d+)?)(%?)( \(.*\))?$/);if(m){const k=m[1]+(m[5]||'')+'|'+m[4];sum.set(k,(sum.get(k)||0)+(m[2]==='-'?-1:1)*+m[3])}else oth.push((N[i][2]?N[i][4]+': ':'')+s)}}
+ const el=$('sl');el.textContent='';if(!sum.size&&!oth.length)el.textContent='ยังไม่ได้เลือกจุดไหน';
+ [...sum].sort((a,b)=>a[0].localeCompare(b[0],'th')).forEach(([k,v])=>{const [n,u]=k.split('|'),d=document.createElement('div'),i=document.createElement('i');d.textContent=n;i.textContent=(v>0?'+':'')+Math.round(v*10)/10+u;d.append(i);el.append(d)});
+ oth.forEach(s=>{const d=document.createElement('div');d.textContent=s;el.append(d)});$('sum').style.display='flex'}
+$('sm').onclick=summary;$('sc').onclick=()=>$('sum').style.display='none';
+if(EMB){$('club').style.display='none';$('xx').style.display='';$('xx').onclick=()=>parent.postMessage('ptree-close','*')}
 addEventListener('resize',size);load();size();home();draw();
 </script></body></html>

@@ -91,6 +91,7 @@
 <button class="btn" id="bMaps">แผนผังแมพ</button>
 <button class="btn" id="bChar">ตัวละคร</button>
 <button class="btn" id="bSkill">สกิล</button>
+<button class="btn" id="bTree">ต้นไม้ passive</button>
 <button class="btn" id="bBag">กระเป๋า</button>
 <button id="bAtk">โจมตี</button><div id="kills"></div>
 <div id="rpg"><span id="lvTxt"></span><div class="bar" id="hpBar"><i></i></div><div class="bar" id="mpBar"><i></i></div><div class="bar" id="xpBar"><i></i></div><div id="buffs"></div><small id="matTxt"></small></div>
@@ -195,11 +196,11 @@
   document.getElementById('bMaps').onclick = () => { listEl.style.display = listEl.style.display === 'flex' ? 'none' : 'flex'; menuEl.classList.remove('on'); };
   // one menu button at the top right (owner 2026-12-08): game windows first, the look-test switches under "ทดสอบ"
   const menuEl = document.getElementById('menu');
-  for (const id of ['bChar', 'bSkill', 'bBag', 'bMaps']) menuEl.appendChild(document.getElementById(id));
+  for (const id of ['bChar', 'bSkill', 'bTree', 'bBag', 'bMaps']) menuEl.appendChild(document.getElementById(id));
   { const t = document.createElement('small'); t.textContent = 'ทดสอบภาพ'; menuEl.appendChild(t); }
   for (const id of ['bMood', 'bLayer', 'bLight']) menuEl.appendChild(document.getElementById(id));
   document.getElementById('bMenu').onclick = () => menuEl.classList.toggle('on');
-  for (const id of ['bChar', 'bSkill', 'bBag']) document.getElementById(id).addEventListener('click', () => menuEl.classList.remove('on'));
+  for (const id of ['bChar', 'bSkill', 'bTree', 'bBag']) document.getElementById(id).addEventListener('click', () => menuEl.classList.remove('on'));
   menuEl.addEventListener('pointerdown', e => e.stopPropagation());
 
   // dark outline of a picture at low resolution (soft when stretched): the cast shadow of that thing
@@ -720,6 +721,10 @@
     win.innerHTML = h; win.style.display = 'block'; win.dataset.w = 'skill';
   }
   document.getElementById('bSkill').onclick = () => winSkill();
+  // passive tree: its own page in a full-screen frame; 1 point per level after the first. Its effects are not applied to the hero yet
+  document.getElementById('bTree').onclick = () => { if (document.getElementById('ptF')) return; const f = document.createElement('iframe'); f.id = 'ptF'; f.src = 'passive.html?embed=1&pts=' + (rp.lv - 1);
+    f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#0d0f17'; document.body.appendChild(f); };
+  addEventListener('message', e => { if (e.data === 'ptree-close') { const f = document.getElementById('ptF'); if (f) f.remove(); } });
   document.getElementById('bBag').onclick = () => winBag();
 
   // ---- monsters (owner 2026-12-06): one standing picture each, moved by code; they wander in their zone and turn to look at the hero ----
