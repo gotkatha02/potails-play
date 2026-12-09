@@ -61,7 +61,7 @@
 
   // ---- painted effects (owner 2026-12-09: 'version with generated pictures'): 4-frame strips in fxpic3/, black ones drawn additive
   const PIC = (() => { try { return new URLSearchParams(location.search).get('fxpic') !== '0'; } catch (e) { return true; } })();
-  const SH = { hr_swing: [393, 256, 1], hr_impact: [257, 256, 1], hr_trail: [488, 160, 1], hr_ring: [460, 200, 1], hr_crash: [280, 256, 0], bb_ball: [193, 128, 0], bb_throw: [323, 200, 1], bb_spin: [432, 200, 1], bb_liner: [386, 160, 1], bb_curve: [358, 200, 1], bb_boom: [280, 256, 1], bb_fireball: [292, 160, 1], bb_mitt: [201, 200, 0], bb_shout: [297, 220, 1] }, IM = {};
+  const SH = { hr_swing: [393, 256, 1], hr_impact: [257, 256, 1], hr_trail: [488, 160, 1], hr_ring: [460, 200, 1], hr_crash: [280, 256, 0], bb_ball: [193, 128, 0], bb_throw: [323, 200, 1], bb_spin: [432, 200, 1], bb_liner: [386, 160, 1], bb_curve: [358, 200, 1], bb_boom: [280, 256, 1], bb_fireball: [292, 160, 1], bb_mitt: [201, 200, 0], bb_shout: [297, 220, 1], sw_slash: [254, 200, 1], sw_cut: [241, 200, 1], sw_dash: [354, 140, 1], sw_blood: [246, 200, 1], sw_sweep: [412, 160, 1], sw_counter: [246, 220, 1], sw_crack: [333, 200, 0], sw_wave: [229, 200, 1], sw_spin: [313, 160, 1], sw_flow: [199, 256, 1], sw_wind: [231, 200, 1], flag_club: [201, 300, 0] }, IM = {};
   const img = n => { let i = IM[n]; if (!i) { i = IM[n] = new Image(); i.src = 'fxpic3/' + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
   if (typeof Image !== 'undefined') for (const n in SH) img(n);
   // frame by progress p (0..1), centred at world (x, y, height h), wh = world height, ww = world width (default keeps aspect), rot, flip, alpha
@@ -84,6 +84,23 @@
     boom: o => { add(0.55, 1, p => pic('bb_boom', p, o.tx, o.ty, 50, 2.2 * (o.r || 120))); },
     mitt: o => { const T = o.T || 1.5; add(T, 1, p => { const tt = p * T, c = o.st(); pic('bb_mitt', c ? Math.min(0.99, 0.25 + (tt - c) * 2.5) : 0, hero().x + hero().f * 46, hero().y, 50, 54, { a: Math.min(1, tt * 8, (T - tt) * 6) }); }); },
     shout: o => { add(0.5, 1, p => pic('bb_shout', p, o.x, o.y, 64, 150)); add(0.5, 0, p => ring(o.x, o.y, 60 + 300 * eo(p), 2.4, 1 - p, P.hot)); },
+    // ---- sword club (owner's 11 sheets 2026-12-10); sy -1 = the same slash swung the other way
+    tri1: o => { add(0.18, 1, p => pic('sw_slash', p, o.x + o.f * 62, o.y, 50, 120, { flip: o.f < 0 })); },
+    tri2: o => { add(0.18, 1, p => pic('sw_slash', p, o.x + o.f * 62, o.y, 50, 120, { flip: o.f < 0, sy: -1 })); },
+    tri3: o => { add(0.24, 1, p => pic('sw_slash', p, o.x + o.f * 70, o.y, 52, 160, { flip: o.f < 0 })); },
+    dbl: o => { add(0.18, 1, p => pic('sw_slash', p, o.x + o.f * 62, o.y, 50, 125, { flip: o.f < 0 })); add(0.18, 1, p => pic('sw_slash', p, o.x + o.f * 62, o.y, 50, 125, { flip: o.f < 0, sy: -1 }), 0.2); },
+    dash: o => { const L = Math.abs(o.tx - o.x) + 120; add(0.3, 1, p => pic('sw_dash', p, o.x - o.f * 40, o.y, 44, 90, { ww: L, ax: 0, flip: o.f < 0 })); },
+    lacer: o => { add(0.2, 1, p => pic('sw_blood', p, o.x + o.f * 64, o.y, 50, 130, { flip: o.f < 0, sy: -1 })); add(0.2, 1, p => pic('sw_blood', p, o.x + o.f * 64, o.y, 50, 130, { flip: o.f < 0 }), 0.22); },
+    reave: o => { const r = o.r || 150; add(0.3, 0, p => pic('sw_sweep', p, o.x + o.f * r * 0.15, o.y, 18, r * 0.8, { ww: 2 * r, flip: o.f < 0 })); },
+    shcrush: o => { add(0.5, 0, p => pic('sw_crack', p, o.x + o.f * 95, o.y, 0, 120)); },
+    ripo: o => { add(0.24, 1, p => pic('sw_counter', p, o.x + o.f * 70, o.y, 52, 140)); },
+    cleave: o => { add(0.22, 1, p => pic('sw_slash', p, o.x + o.f * 80, o.y, 60, 170, { flip: o.f < 0, rot: o.f * 0.9 })); add(0.55, 0, p => pic('sw_crack', p, o.x + o.f * 105, o.y, 0, o.combo ? 170 : 135), 0.08); },
+    spin: o => { add(0.32, 0, p => pic('sw_spin', p, o.x, o.y, 26, 200, { ww: 2 * (o.r || 170) })); },
+    wave: o => { const w = o.ref; let t = 0; add(9, 1, () => { if (w.gone) return; t += 1 / 60; pic('sw_wave', (t * 12) % 1, w.x, w.y, 50, 110 * (w.size || 1), { ax: 0.75, flip: w.f < 0 }); }); },
+    flow: o => { const T = o.T || 10; add(T, 1, p => { if (o.on && !o.on()) return; const tt = p * T, h = hero(); pic('sw_flow', (tt * 5) % 1, h.x, h.y, 64, 150, { a: 0.55 * Math.min(1, tt * 4, (T - tt) * 2) }); }); },
+    wind: o => { const T = o.T || 15; add(T, 1, p => { if (o.on && !o.on()) return; const tt = p * T, h = hero(); pic('sw_wind', (tt * 6) % 1, h.x, h.y, 48, 120, { ww: 160, a: 0.6 * Math.min(1, tt * 4, (T - tt) * 2) }); }); },
+    banner: o => { const T = o.T || 10, bx = o.x + o.f * 40, by = o.y - 2; add(T, 0, p => { const tt = p * T; ring(bx, by, o.r || 300, 1.6, 0.25 * Math.min(1, tt * 3, (T - tt) * 2), P.hot); }); add(T, 1, p => { const tt = p * T; pic('flag_club', (tt * 3) % 1, bx, by, 60, 120, { a: Math.min(1, tt * 6, (T - tt) * 3) }); }); },
+    cry: o => { add(0.5, 1, p => pic('bb_shout', p, o.x, o.y, 64, 150)); add(0.5, 0, p => ring(o.x, o.y, 60 + (o.r || 300) * eo(p), 2.4, 1 - p, P.hot)); },
   };
   let hero = () => ({ x: 0, y: 0, f: 1 });
   const E = {
@@ -107,7 +124,7 @@
     has: id => !!E[id] || (PIC && !!P2[id]),
     play(id, o) { o = Object.assign({ f: 1 }, o); if (PIC && P2[id]) P2[id](o); else if (E[id]) E[id](o); },
     // every damaging hit: small bloom + streak along the swing; crits and big hits get the glint
-    hit(x, y, z, o) { o = o || {}; if (PIC && img('hr_impact')) { const k = o.light ? 0.6 : o.big || o.crit ? 1 : 0.8; add(0.26, 1, p => pic('hr_impact', p, x, y, Math.min(z || 40, 60), 120 * k, { flip: o.f < 0 })); return; } const big = o.big || o.kind === 'blunt' || o.crit, k = o.light ? 0.75 : big ? 1.25 : 1, c = o.crit ? P.hot : P.bat; impact(x, y, Math.min(z || 40, 60), k, c, o.f, big); },
+    hit(x, y, z, o) { o = o || {}; const hp = window.FX3.hitPic || 'hr_impact'; if (PIC && img(hp)) { const k = o.light ? 0.6 : o.big || o.crit ? 1 : 0.8; add(0.26, 1, p => pic(hp, p, x, y, Math.min(z || 40, 60), 120 * k, { flip: o.f < 0 })); return; } const big = o.big || o.kind === 'blunt' || o.crit, k = o.light ? 0.75 : big ? 1.25 : 1, c = o.crit ? P.hot : P.bat; impact(x, y, Math.min(z || 40, 60), k, c, o.f, big); },
     step(dt) { for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i]; e.t += dt; if (e.t >= e.T) FX.splice(i, 1); } stepParts(dt); },
     draw(g, X, Y, s, layer) { V = { g, X, Y, s }; g.save(); for (const e of FX) if (e.t >= 0 && (e.L === layer || e.L === 2)) e.d(Math.min(1, e.t / e.T), layer); if (layer) drawParts(); g.restore(); },
     busy: () => FX.length,
