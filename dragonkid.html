@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เด็กมังกร · ทดลองใส่ไม้เบสบอล</title>
+<style>
+body{margin:0;background:#1d2233;color:#fff;font:600 14px system-ui,"Noto Sans Thai",sans-serif}
+#wrap{max-width:720px;margin:0 auto;padding:8px}
+canvas{width:100%;display:block;border-radius:12px;background:#6fae58;touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button{font:inherit;color:#fff;background:#30395c;border:1px solid #5b6aa8;border-radius:10px;padding:8px 11px}
+button.on{background:#d9483b;border-color:#ffb3a8}
+label{display:grid;grid-template-columns:9.5em 1fr 3em;gap:6px;align-items:center;margin:5px 0}
+label i{font-style:normal;text-align:right;color:#ffd76a}
+small{opacity:.7;font-weight:500}
+</style></head><body><div id="wrap">
+<canvas id="c" width="720" height="560"></canvas>
+<div class="row" id="an"></div>
+<div class="row"><button id="pl">⏸ หยุด</button><button id="pv">◀ เฟรม</button><button id="nx">เฟรม ▶</button><button id="sp">ความเร็ว 1×</button><button id="bg">พื้น: หญ้า</button></div>
+<div class="row" id="tg"></div>
+<div id="sl"></div>
+<small id="inf"></small>
+</div>
+<script src="dragonkid/data.js"></script>
+<script>
+// layers, bottom to top: body with the clip's stick painted out -> the bat -> the gripping fist (so the hand closes over the handle)
+const D = window.DRAGONKID_SPR, cv = document.getElementById('c'), g = cv.getContext('2d');
+const img = s => { const i = new Image(); i.src = 'dragonkid/' + s; return i; };
+const BODY = img('dk_body.webp'), RAW = img('dk_raw.webp'), FIST = img('dk_fist.webp'), BAT = img('bat.webp');
+const P = { len: 62, grip: 0.16, blur: 0.5, turn: 0, zoom: 2 }, T = { erase: 1, bat: 1, fist: 1, mark: 0 };
+const SL = [['ความยาวไม้', 'len', 30, 110, 1], ['จุดจับบนด้าม', 'grip', 0, 0.5, 0.01], ['หมุนไม้เพิ่ม (องศา)', 'turn', -40, 40, 1], ['ความเบลอของไม้', 'blur', 0, 2, 0.1], ['ซูม', 'zoom', 1, 3, 0.1]];
+const TG = [['erase', 'ลบไม้เดิมในคลิป'], ['bat', 'ไม้เบสบอล'], ['fist', 'กำมืออยู่ชั้นบน'], ['mark', 'จุดจับ']];
+let cur = 'idle', fi = 0, acc = 0, play = 1, speed = 1, bg = 0;
+const an = document.getElementById('an');
+for (const k in D.anims) { const b = document.createElement('button'); b.textContent = D.anims[k].name; b.onclick = () => { cur = k; fi = 0; acc = 0; play = 1; ui(); }; b.dataset.k = k; an.appendChild(b); }
+const tg = document.getElementById('tg'); TG.forEach(t => { const b = document.createElement('button'); b.textContent = t[1]; b.onclick = () => { T[t[0]] ^= 1; ui(); }; b.dataset.t = t[0]; tg.appendChild(b); });
+document.getElementById('sl').innerHTML = SL.map(s => '<label>' + s[0] + '<input type="range" min="' + s[2] + '" max="' + s[3] + '" step="' + s[4] + '" value="' + P[s[1]] + '" data-k="' + s[1] + '"><i>' + P[s[1]] + '</i></label>').join('');
+document.querySelectorAll('#sl input').forEach(i => i.oninput = () => { P[i.dataset.k] = +i.value; i.nextSibling.textContent = i.value; });
+const $ = id => document.getElementById(id);
+$('pl').onclick = () => { play ^= 1; ui(); }; $('pv').onclick = () => { play = 0; step(-1); ui(); }; $('nx').onclick = () => { play = 0; step(1); ui(); };
+$('sp').onclick = () => { speed = speed === 1 ? 0.25 : speed === 0.25 ? 2 : 1; ui(); }; $('bg').onclick = () => { bg = (bg + 1) % 3; ui(); };
+function ui() { an.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === cur)); tg.querySelectorAll('button').forEach(b => b.classList.toggle('on', !!T[b.dataset.t]));
+  $('pl').textContent = play ? '⏸ หยุด' : '▶ เล่น'; $('sp').textContent = 'ความเร็ว ' + speed + '×'; $('bg').textContent = 'พื้น: ' + ['หญ้า', 'เขียวคีย์', 'มืด'][bg]; cv.style.background = ['#6fae58', '#00d820', '#23283a'][bg]; }
+function step(d) { const n = D.anims[cur].frames.length; fi = (fi + d + n) % n; }
+function cell(im, i, x, y, s) { const [cw, ch] = D.cell; g.drawImage(im, (i % D.cols) * cw, Math.floor(i / D.cols) * ch, cw, ch, x, y, cw * s, ch * s); }
+let last = performance.now();
+function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; const A = D.anims[cur];
+  if (play) { acc += dt * speed * A.fps; while (acc >= 1) { acc -= 1; fi++; if (fi >= A.frames.length) fi = A.loop ? 0 : (acc = -18, 0); } }
+  const f = A.frames[Math.max(0, fi)], s = P.zoom, [cw, ch] = D.cell, x0 = cv.width / 2 - D.pivot[0] * s, y0 = cv.height - 60 - D.pivot[1] * s;
+  g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = 'high';
+  g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(cv.width / 2, cv.height - 60, 40 * s, 9 * s, 0, 0, 7); g.fill();
+  cell(T.erase && f.st ? BODY : RAW, f.i, x0, y0, s);
+  if (T.bat && BAT.complete) { const L = P.len * s, w = L * BAT.width / BAT.height; g.save(); g.translate(x0 + f.x * s, y0 + f.y * s); g.rotate((f.a + 90 + P.turn) * Math.PI / 180);
+    if (P.blur) g.filter = 'blur(' + P.blur * s * 0.5 + 'px)'; g.drawImage(BAT, -w / 2, -L * (1 - P.grip), w, L); g.restore(); }
+  if (T.fist) cell(FIST, f.i, x0, y0, s);
+  if (T.mark) { g.fillStyle = '#0ff'; g.fillRect(x0 + f.x * s - 3, y0 + f.y * s - 3, 6, 6); }
+  $('inf').textContent = A.name + ' · เฟรม ' + (Math.max(0, fi) + 1) + '/' + A.frames.length + (f.st ? '' : ' · เฟรมนี้หาไม้ไม่เจอ ใช้ค่าจากเฟรมข้างเคียง');
+  requestAnimationFrame(frame); }
+const q = new URLSearchParams(location.search); if (q.get('a')) cur = q.get('a'); if (q.has('f')) { fi = +q.get('f'); play = 0; }
+ui(); requestAnimationFrame(frame);
+</script></body></html>
