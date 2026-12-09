@@ -88,6 +88,8 @@
 <script src="wolfspr/data.js"></script>
 <script src="wolfspr/swords.js"></script>
 <script src="wolfspr/hero.js"></script>
+<script src="rigspr/rig.js"></script>
+<script src="rigspr/rig_hero.js"></script>
 <script src="classfx.js?v=71"></script>
 <script src="maps5/index.js"></script>
 <script>
@@ -994,7 +996,12 @@
   window.__hp = () => [L && L.key, hero.x, hero.y];
   const q = new URLSearchParams(location.search), first = (q.get('map') && NAME[q.get('map')]) ? q.get('map') : LIST[0].key;
   let last = performance.now();
-  Promise.all([window.loadWolfHero('wolfspr/').then(h => { rig = h.rig; rigMeta = h.meta; }), loadMap(first)])
+  const HEROES = [['wolf', 'หมาป่า'], ['dragonkid', 'เด็กมังกร']];   // owner 2026-12-09: the bone-rig characters in the game (rigspr/), ?hero=<id> or the menu button
+  let heroId = q.get('hero') || (() => { try { return localStorage.getItem('potails_hero'); } catch (e) { return null; } })() || 'wolf'; if (!HEROES.some(x => x[0] === heroId)) heroId = 'wolf';
+  { const bh = document.createElement('button'); bh.className = 'btn'; bh.id = 'bHero'; bh.textContent = 'ฮีโร่: ' + HEROES.find(x => x[0] === heroId)[1]; document.getElementById('bBag').after(bh);
+    bh.onclick = () => { const i = HEROES.findIndex(x => x[0] === heroId), nx = HEROES[(i + 1) % HEROES.length][0]; try { localStorage.setItem('potails_hero', nx); } catch (e) {} const u = new URL(location.href); u.searchParams.set('hero', nx); location.href = u.toString(); }; }
+  const heroLoad = heroId === 'wolf' ? window.loadWolfHero('wolfspr/') : window.loadRigHero('rigspr/', heroId);
+  Promise.all([heroLoad.then(h => { rig = h.rig; rigMeta = h.meta; }), loadMap(first)])
     .then(() => {
       useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1]; skUi();
       document.getElementById('load').remove(); resize();
