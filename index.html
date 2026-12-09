@@ -11,6 +11,28 @@
   #hud small{display:block;font-weight:600;font-size:12px}
   .btn{position:fixed;right:10px;border:3px solid #5a3a22;box-shadow:0 3px 0 #5a3a22;border-radius:12px;background:#f3e3c3;color:#4a2a14;font:800 13px system-ui,"Noto Sans Thai",sans-serif;padding:7px 10px;cursor:pointer}
   #bMenu{top:10px}
+
+  /* school bag = main menu (owner 2026-12-09): the things inside open the real windows */
+  #bBagO{position:fixed;right:10px;top:8px;z-index:56;width:58px;height:72px;background:url(maps5/ui/bag/bag_closed.webp) center/contain no-repeat;border:0;filter:drop-shadow(0 3px 0 rgba(40,20,10,.35));cursor:pointer}
+  #bBagO:active{transform:scale(.92)} #bMenu{display:none}
+  #bagUI{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(20,16,40,.35);--H:min(92vh,96vw*760/594)}
+  #bagUI.on{display:flex}
+  #bagB{position:relative;height:var(--H);aspect-ratio:594/760;transform:translateY(110%) rotate(-10deg);transition:transform .32s cubic-bezier(.2,1.45,.4,1);filter:drop-shadow(0 6px 0 rgba(20,10,30,.35))}
+  #bagUI.in #bagB{transform:none}
+  #bagB>img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .12s .1s}
+  #bagB .O{opacity:0} #bagUI.zip .O{opacity:1} #bagUI.zip .C{opacity:0}
+  #bagB .it{position:absolute;left:var(--x);top:var(--y);height:var(--h);z-index:var(--z);translate:-50% -50%;transform:translateY(60%) scale(.5);opacity:0;transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .12s;border:0;background:none;padding:0;cursor:pointer}
+  #bagUI.zip .it{transform:rotate(var(--r));opacity:1} #bagB .it:active{transform:scale(1.12)}
+  #bagB .it img{height:100%;display:block;filter:drop-shadow(0 2px 0 rgba(10,8,30,.5))}
+  #bagB .it span{position:absolute;left:50%;bottom:-6%;translate:-50% 0;font:700 calc(var(--H)/34) Mali,system-ui,sans-serif;color:#3a1c10;background:#f6b93b;border:2px solid #3a1c10;border-radius:99px;padding:0 .5em;white-space:nowrap;display:none}
+  #bagB .it.off{filter:grayscale(.8) brightness(.8)}
+  #bagFlap{position:absolute;inset:0;background:url(maps5/ui/bag/bag_open.webp) center/100% 100%;clip-path:polygon(0 68%,17% 68%,19% 66%,23% 65.2%,79% 65.2%,83% 66%,85% 68%,100% 68%,100% 100%,0 100%);z-index:6;pointer-events:none;opacity:0}
+  #bagUI.zip #bagFlap{opacity:1}
+  #bagPk{position:absolute;left:20%;right:19%;top:66%;height:15%;border:0;border-radius:14px;background:none;z-index:7;font:700 calc(var(--H)/24) Mali,system-ui,sans-serif;color:#fff;text-shadow:0 1px 0 #151a3c;opacity:0;cursor:pointer}
+  #bagUI.zip #bagPk{opacity:1}
+  #bagX{position:absolute;left:50%;top:2%;transform:translateX(-50%);z-index:7;font:700 calc(var(--H)/30) Mali,system-ui,sans-serif;background:#fff8e6;color:#3a1c10;border:2px solid #3a1c10;border-radius:8px;padding:1px 10px;opacity:0;cursor:pointer}
+  #bagUI.zip #bagX{opacity:1}
+  #bagTip{position:absolute;left:50%;bottom:-2%;transform:translateX(-50%);z-index:8;background:#fff8e6;color:#3a1c10;border:2px solid #3a1c10;border-radius:10px;padding:3px 10px;font:700 13px system-ui,"Noto Sans Thai",sans-serif;white-space:nowrap;display:none}
   #menu{position:fixed;right:10px;top:54px;z-index:55;display:none;flex-direction:column;gap:6px;background:rgba(40,26,20,.88);border:3px solid #5a3a22;border-radius:12px;padding:8px;max-height:calc(100vh - 70px);overflow-y:auto}
   #menu.on{display:flex} #menu .btn{position:static;width:128px;text-align:left} #menu small{color:#e8d2a8;font:700 11px system-ui,"Noto Sans Thai",sans-serif;margin-top:4px}
   #mpBar i{background:linear-gradient(#7ac8ff,#2a74d8)}
@@ -121,6 +143,8 @@
 <div id="hud"><span id="title"></span><small>ลากนิ้วบนจอเพื่อเดิน · คีย์บอร์ดใช้ลูกศร/WASD</small></div>
 <button class="btn" id="bMenu">☰ เมนู</button>
 <div id="menu"><small>เกม</small></div>
+<button id="bBagO" aria-label="กระเป๋านักเรียน"></button>
+<div id="bagUI"><div id="bagB"><img class="C" src="maps5/ui/bag/bag_closed.webp" alt=""><img class="O" src="maps5/ui/bag/bag_open.webp" alt=""><div id="bagFlap"></div><button id="bagPk">ของในกระเป๋า</button><button id="bagX">รูดซิปปิด</button><div id="bagTip"></div></div></div>
 <button class="btn" id="bMood">เวลา: กลางวัน</button>
 <button class="btn" id="bLayer">ชั้นภาพ: ครบ</button>
 <button class="btn" id="bLight">แสง: เปิด</button>
@@ -780,6 +804,24 @@
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#0d0f17'; document.body.appendChild(f); };
   addEventListener('message', e => { if (e.data === 'ptree-close') { const f = document.getElementById('ptF'); if (f) f.remove(); const a = rp.hp / maxHp(), b = rp.mp / maxMp(); ptLoad(); rp.hp = a * maxHp(); rp.mp = b * maxMp(); hud(); } });
   document.getElementById('bBag').onclick = () => winBag();
+  // school bag menu: each thing opens a real window (B / Esc still work as before)
+  { const UI = document.getElementById('bagUI'), BB = document.getElementById('bagB'), tip = document.getElementById('bagTip');
+    // [id, label, picture, turn, x %, y %, height %, z, what it opens]
+    const IT = [['report', 'สมุดพก', 'i_report', 4, 40, 27, 23, 1, 'bChar'], ['notes', 'สมุดคริสตัล', 'i_notes', 7, 68, 28, 23, 1, 'bSkill'], ['card', 'บัตรนักเรียน', 'i_card', -8, 33, 38, 15, 2, 'bHero'],
+      ['pencil', 'กล่องดินสอ', 'i_pencil', 3, 66, 42, 12, 2, ''], ['lunch', 'กล่องข้าว', 'i_lunch', -2, 36, 50, 15, 3, 'bBag'], ['map', 'แผนที่', 'i_map', 4, 62, 55, 17, 3, 'bMaps'],
+      ['sticker', 'สมุดสติกเกอร์', 'i_sticker', -7, 37, 64, 18, 4, 'bTree'], ['phone', 'มือถือ', 'i_phone', 8, 70, 65, 18, 4, 'phone']];
+    const close = () => { setTimeout(() => tip.style.display = 'none', 380); UI.classList.remove('zip'); setTimeout(() => UI.classList.remove('in'), 120); setTimeout(() => UI.classList.remove('on'), 380); };
+    const go = id => { close(); setTimeout(() => { if (id === 'phone') menuEl.classList.add('on'); else { const b = document.getElementById(id); if (b) b.click(); } }, 200); };
+    IT.forEach((it, i) => { const b = document.createElement('button'); b.className = 'it' + (it[8] ? '' : ' off'); b.style.cssText = '--r:' + it[3] + 'deg;--x:' + it[4] + '%;--y:' + it[5] + '%;--h:' + it[6] + '%;--z:' + it[7]; b.style.transitionDelay = (0.15 + i * 0.03) + 's,0s';
+      b.innerHTML = '<img src="maps5/ui/bag/' + it[2] + '.webp" alt=""><span>' + it[1] + '</span>';
+      b.onclick = () => { if (it[8]) { tip.textContent = it[1]; tip.style.display = 'block'; go(it[8]); } else { tip.textContent = it[1] + ': ยังไม่มีระบบนี้'; tip.style.display = 'block'; clearTimeout(tip.t); tip.t = setTimeout(() => tip.style.display = 'none', 1500); } }; BB.appendChild(b); });
+    document.getElementById('bagPk').onclick = () => go('bBag');
+    document.getElementById('bagX').onclick = close; UI.onclick = e => { if (e.target === UI) close(); };
+    UI.addEventListener('pointerdown', e => e.stopPropagation());
+    document.getElementById('bBagO').onclick = () => { win.style.display = 'none'; UI.classList.add('on'); requestAnimationFrame(() => UI.classList.add('in')); setTimeout(() => UI.classList.add('zip'), 250); };
+    document.getElementById('bBagO').addEventListener('pointerdown', e => e.stopPropagation());
+    window.__bag = () => document.getElementById('bBagO').click(); }
+
 
   // ---- monsters (owner 2026-12-06): one standing picture each, moved by code; they wander in their zone and turn to look at the hero ----
   let mons = [];
