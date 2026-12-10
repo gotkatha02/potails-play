@@ -96,8 +96,10 @@
           const sc = evalTimeline(tl.scale, t, ['x', 'y'], 1); if (sc) { sx *= sc[0]; sy *= sc[1]; }
         }
         { const W = typeof window !== 'undefined' ? window.WTUNE : null;      // owner's tuner: a held stick keeps one grip angle per move and turns only with the hand; the head can be straightened
-          if (W && W.lock && (d.name === 'weapon_f' || d.name === 'weapon_b')) { const q = W.rots && W.rots[animName]; r = (d.rotation || 0) - 78 + (q === undefined || q === null ? (W.rot || 0) : q); }
+          if (W && W.lock && (d.name === 'weapon_f' || d.name === 'weapon_b')) { const q = W.rots && W.rots[animName]; r = (d.rotation || 0) - 78 + (q === undefined || q === null ? (W.rot || 0) : q) + (anim && anim.grip && anim.grip[d.name] ? (Array.isArray(anim.grip[d.name]) ? (evalTimeline(anim.grip[d.name], t, ['value'], 0) || [0])[0] : anim.grip[d.name]) : 0); }   // anim.grip = the move's own fixed grip turn
           if (W && W.head && d.name === 'head') { r += W.head.r || 0; x += W.head.x || 0; y += W.head.y || 0; } }
+        { const E = typeof window !== 'undefined' ? window.RIGEDIT : null;    // owner's rig editor: each bone moved / turned / sized, in every move or only one move
+          if (E) for (const o of [E.all && E.all[d.name], E.anims && E.anims[animName] && E.anims[animName][d.name]]) if (o) { x += o.x || 0; y += o.y || 0; r += o.r || 0; sx *= o.s || 1; sy *= o.s || 1; } }
         return [x, y, r, sx, sy];
       });
     }
@@ -166,10 +168,21 @@
         if (!p) { b.a = la; b.b = lb; b.c = lc; b.d = ld; b.worldX = b.x; b.worldY = b.y; continue; }
         b.a = p.a * la + p.b * lc; b.b = p.a * lb + p.b * ld; b.c = p.c * la + p.d * lc; b.d = p.c * lb + p.d * ld;
         b.worldX = p.a * b.x + p.b * b.y + p.worldX; b.worldY = p.c * b.x + p.d * b.y + p.worldY;
+        if (b.data.transform === 'noScale') {      // keep the parent's turn but not its stretch (a held weapon must not change length when an arm piece is scaled unevenly)
+          const ang = Math.atan2(b.c, b.a), det = p.a * p.d - p.b * p.c, k = Math.sqrt(Math.abs(det)), sg = det < 0 ? -1 : 1;
+          b.a = Math.cos(ang) * k * b.scaleX; b.c = Math.sin(ang) * k * b.scaleX; b.b = -Math.sin(ang) * k * b.scaleY * sg; b.d = Math.cos(ang) * k * b.scaleY * sg;
+        }
       }
     }
     bonePoint(name, dist) { const b = this.boneByName[name]; return [b.a * dist + b.worldX, b.c * dist + b.worldY]; }
-    meshWorld(att) {
+    pieceAff(slotName) {      // the owner's piece edit as one world affine [a, b, c, d, e, f] (canvas order), or null
+      const E = typeof window !== 'undefined' && window.RIGEDIT && window.RIGEDIT.piece && window.RIGEDIT.piece[slotName];
+      const sl = E && this.slots.find(q => q.data.name === slotName); if (!sl) return null;
+      const b = sl.bone, L = E.l || 1, Wd = E.w || 1, B = [b.a, b.c, b.b, b.d, b.worldX, b.worldY], det = b.a * b.d - b.b * b.c || 1;
+      const Bi = [b.d / det, -b.c / det, -b.b / det, b.a / det, (b.b * b.worldY - b.d * b.worldX) / det, (b.c * b.worldX - b.a * b.worldY) / det];
+      const F = mul(mul(B, [L, 0, 0, Wd, 0, 0]), Bi); F[4] += E.x || 0; F[5] += E.y || 0; return F;
+    }
+    meshWorld(att, slot) {
       const v = att.vertices, out = [];
       for (let i = 0; i < v.length;) {
         const n = v[i++]; let wx = 0, wy = 0;
@@ -178,6 +191,15 @@
           wx += (b.a * bx + b.b * by + b.worldX) * w; wy += (b.c * bx + b.d * by + b.worldY) * w;
         }
         out.push(wx, wy);
+      }
+      const E = slot && typeof window !== 'undefined' && window.RIGEDIT && window.RIGEDIT.piece && window.RIGEDIT.piece[slot.data.name];
+      if (E) {      // owner's piece editor: this picture only (children stay): length / width in the bone's own frame from its joint, then a shift
+        const b = slot.bone, det = b.a * b.d - b.b * b.c || 1, L = E.l || 1, Wd = E.w || 1;
+        for (let i = 0; i < out.length; i += 2) {
+          const dx = out[i] - b.worldX, dy = out[i + 1] - b.worldY;
+          const u = (b.d * dx - b.b * dy) / det * L, v = (-b.c * dx + b.a * dy) / det * Wd;
+          out[i] = b.a * u + b.b * v + b.worldX + (E.x || 0); out[i + 1] = b.c * u + b.d * v + b.worldY + (E.y || 0);
+        }
       }
       return out;
     }
@@ -199,7 +221,7 @@
         for (const si of (this.drawOrder || this.slots.map((_, i) => i))) {
           const s = this.slots[si]; if (!s.attachment || this.hidden[s.data.name]) continue;
           const att = this.getAttachment(s.data.name, s.attachment); if (!att || att.type !== 'mesh') continue;
-          const wv = this.meshWorld(att), P = [];
+          const wv = this.meshWorld(att, s), P = [];
           for (let i = 0; i < wv.length; i += 2) P.push(view[0] * wv[i] + view[2] * wv[i + 1] + view[4], view[1] * wv[i] + view[3] * wv[i + 1] + view[5]);
           wires.push([P, att.triangles]);
         }
@@ -218,7 +240,7 @@
         img = this.tinted(img, key, this.slotColors[s.data.name]);
         const iw = img.width, ih = img.height;
         if (att.type === 'mesh') {
-          const wv = this.meshWorld(att), uv = att.uvs, tr = att.triangles, P = [];
+          const wv = this.meshWorld(att, s), uv = att.uvs, tr = att.triangles, P = [];
           for (let i = 0; i < wv.length; i += 2) P.push(view[0] * wv[i] + view[2] * wv[i + 1] + view[4], view[1] * wv[i] + view[3] * wv[i + 1] + view[5]);
           if (opts.showMesh) wires.push([P, tr]);
           for (let i = 0; i < tr.length; i += 3) {
@@ -249,7 +271,8 @@
           let A = [Math.cos(r) * sxa, Math.sin(r) * sxa, -Math.sin(r) * sya, Math.cos(r) * sya, att.x || 0, att.y || 0];
           { const W = window.WTUNE; if (W && s.data.name.indexOf('weapon') === 0) { const q = (W.lock ? 0 : (W.rot || 0)) * RAD, k = W.scale || 1; A[4] += W.slide || 0; A[5] += W.side || 0; A = mul([Math.cos(q) * k, Math.sin(q) * k, -Math.sin(q) * k, Math.cos(q) * k, 0, 0], A); } }   // owner's weapon tuner: turn about the grip, slide along the handle
           const I = [w / iw, 0, 0, -h / ih, -w / 2, h / 2];
-          const M = mul(mul(mul(view, B), A), I);
+          let M = mul(mul(mul(view, B), A), I);
+          { const F = this.pieceAff(s.data.name.replace('weapon', 'arm')); if (F) M = mul(mul(view, F), mul(mul(B, A), I)); }   // a held weapon follows its arm picture
           ctx.save(); ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]); ctx.drawImage(img, 0, 0); ctx.restore();
         }
       }
@@ -352,7 +375,7 @@
         const img = rig.images[att.path || s.attachment]; if (!img) continue;
         const tex = this.texture(img), color = rig.slotColors[s.data.name];
         if (att.type === 'mesh') {
-          const wv = rig.meshWorld(att), n = wv.length / 2, pos = new Float32Array(n * 2), uv = new Float32Array(n * 2);
+          const wv = rig.meshWorld(att, s), n = wv.length / 2, pos = new Float32Array(n * 2), uv = new Float32Array(n * 2);
           for (let i = 0; i < n; i++) {
             const x = wv[i * 2], y = wv[i * 2 + 1];
             pos[i * 2] = view[0] * x + view[2] * y + view[4]; pos[i * 2 + 1] = view[1] * x + view[3] * y + view[5];
