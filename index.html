@@ -750,7 +750,7 @@
     { id: 'flow', n: 'สายลมระบำ', t: 'b', cd: 25, mp: 15, d: () => '10 วินาที: ตีเร็วขึ้น ' + (10 + L1('flow')) + '% และกลิ้งแล้วคอมโบไม่หาย',
       go() { flowT = 10; fx('flow', { T: 10, on: () => flowT > 0 }); act([[0, 'buff']], 1.4, 0.35, []); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'สายลมระบำ', c: '#8fe0ff', big: 1 }); } },
     { id: 'cleave', n: 'ดาบตัดสิน', t: 'a', cd: 8, mp: 15, d: () => 'ฟันหนักครั้งเดียว ' + pc(2.2 * lvK('cleave')) + ' ใช้คอมโบทั้งหมด แต้มละ +8% ลดหลอดสตั้นเยอะ',
-      go() { const v = lvK('cleave'); fx('cleaveUp', { combo }); act([[0, 'attack3']], 1.1, 0.7, [[0.36, () => { const c = combo; fx('cleave', { combo: c }); hitIn(front(170), 2.2 * v * (1 + 0.08 * c), 3, 0, { big: 1, ang: 1.4, pal: c ? CFX.PAL.gold : null }); combo = 0; shk = 0.22; }]]); } },
+      go() { const v = lvK('cleave'); fx('cleaveUp', { combo, T: 0.4 }); act([[0, 'attack3']], 1.1, 0.7, [[0.27, () => fx('cleave', { combo })], [0.36, () => { const c = combo; hitIn(front(170), 2.2 * v * (1 + 0.08 * c), 3, 0, { big: 1, ang: 1.4, pal: c ? CFX.PAL.gold : null }); combo = 0; shk = 0.22; }]]); } },
     { id: 'focus', n: 'สมาธิดาบ', t: 'p', d: () => 'โอกาสคริติคอล +' + (0.5 * L1('focus')).toFixed(1) + '% และตอนคอมโบเต็ม 10 คริติคอลแรงขึ้น +' + 3 * L1('focus') + '%' },
     { id: 'wave', n: 'คลื่นคมลม', t: 'a', cd: 4, mp: 10, d: () => 'ปล่อยคลื่นดาบไกล 6 เมตร ทะลุศัตรู ' + pc(1.2 * lvK('wave')),
       go() { const v = lvK('wave'); act([[0, 'attack1']], 1.6, 0.4, [[0.14, () => { fx('waveCast'); mkWave(1.2 * v, 0.5, 1); }]]); } },

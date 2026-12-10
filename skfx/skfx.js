@@ -43,9 +43,10 @@
     // dark under-shape so it reads on bright ground
     g.globalAlpha = 0.45 * al; g.fillStyle = o.P[2]; poly(pts(1.15, 1.02)); g.fill();
     g.globalCompositeOperation = 'lighter';
-    for (let i = 12; i >= 1; i--) { g.globalAlpha = (o.glow || 1) * 0.045 * al; g.fillStyle = o.P[0]; poly(pts(1 + i * 0.13, 1)); g.fill(); }
-    g.globalAlpha = 0.95 * al; g.fillStyle = o.P[0]; poly(pts(1, 1)); g.fill();
-    g.globalAlpha = (o.core || 1) * al; g.fillStyle = o.P[1]; poly(pts(0.38, 1)); g.fill();
+    const NG = Math.max(12, Math.min(40, Math.round(o.w * pop / 3))); for (let i = NG; i >= 1; i--) { g.globalAlpha = (o.glow || 1) * 0.54 / NG * al; g.fillStyle = o.P[0]; poly(pts(1 + i * 1.56 / NG, 1)); g.fill(); }
+    // body and white core in feathered layers (one hard-edged fill each read as separate stripes on wide slashes)
+    for (let i = 0; i < 5; i++) { g.globalAlpha = 0.95 / 5 * 1.6 * al * (i ? 1 : 0.6); g.fillStyle = o.P[0]; poly(pts(1 - i * 0.12, 1)); g.fill(); }
+    for (let i = 0; i < 5; i++) { g.globalAlpha = (o.core || 1) / 5 * 1.5 * al; g.fillStyle = o.P[1]; poly(pts(0.5 - i * 0.085, 1)); g.fill(); }
     g.restore(); };
 
   // where the leading edge of a slash is (world px)

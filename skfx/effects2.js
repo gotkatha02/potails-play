@@ -164,8 +164,8 @@
 
   S.add('cleave', { name: 'ดาบตัดสิน', life: 1.6, defaults: J(Object.assign({ combo: [5, 0, 10, 'คอมโบ (ตัวอย่าง)'] }, CUT), { shake: [14, 0, 25, 'จอสั่น (px)'], zoom: [0.1, 0, 0.2, 'ซูมกระแทก'], flash: [0.28, 0, 0.35, 'แฟลช'] }),
     draw(g, x, y, face, t, P, k, o, c) { const cb = o.combo != null ? o.combo : c.combo, s = k * c.size * (1 + 0.03 * cb), Pc = cb > 0 && !o.keepPal ? S.PAL.gold : P, cam = cam0(Pc); fwd(g, x, y, face);
-      const f = cut(g, t, 0, { cx: 50, cy: -80, r: 235, w: 100, a0: -2.3, a1: 0.95, tilt: -0.2, sy: 0.72, hx: 215, hy: -10 }, c, Pc, s, 400, 1);
-      slam(g, t - c.sweep, 215 * s, 0, 150 * s, s, c, Pc, 410, o); return camHit(cam, c, f, 1, 1); } });
+      const f = cut(g, t, 0, { cx: 40, cy: -70, r: 175, w: 72, a0: -2.3, a1: 0.95, tilt: -0.2, sy: 0.72, hx: 165, hy: -10 }, c, Pc, s, 400, 1);
+      slam(g, t - c.sweep, 165 * s, 0, 115 * s, s, c, Pc, 410, o); return camHit(cam, c, f, 1, 1); } });
 
   // hit on one monster: the game calls this for every monster the spin hits (fx3.js SKHIT), the editor for the dummies inside the ring
   S.spinHit = (g, t, x, y, s, c, P, seed) => burst(g, t, x, y - 40 * s, y, s, Object.assign({}, c, { smoke: c.smoke * 0.3, sparks: c.sparks * 0.45, shards: c.shards * 0.4, embers: c.embers * 0.3 }), P, seed, c.hitB, {}, null);
