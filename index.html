@@ -748,7 +748,7 @@
     { id: 'spin', n: 'วงดาบพายุ', t: 'a', cd: 6, mp: 12, d: () => 'หมุนฟันรอบตัว ' + pc(1.4 * lvK('spin')) + ' โดนกี่ตัวได้คอมโบเท่านั้น',
       go() { const v = lvK('spin'); act([[0, 'attack2']], 1.6, 0.5, [[0.01, () => fx('spin')], [0.18, () => { hitIn((dx, dy) => Math.hypot(dx, dy / 0.7) < 170, 1.4 * v, 1, 1, { ang: 0.1 }); }]], { spin: 1 }); } },
     { id: 'flow', n: 'สายลมระบำ', t: 'b', cd: 25, mp: 15, d: () => '10 วินาที: ตีเร็วขึ้น ' + (10 + L1('flow')) + '% และกลิ้งแล้วคอมโบไม่หาย',
-      go() { flowT = 10; fx('flow', { T: 10, on: () => flowT > 0 }); act([[0, 'buff']], 1.4, 0.35, []); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'จังหวะไหลลื่น', c: '#8fe0ff', big: 1 }); } },
+      go() { flowT = 10; fx('flow', { T: 10, on: () => flowT > 0 }); act([[0, 'buff']], 1.4, 0.35, []); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'สายลมระบำ', c: '#8fe0ff', big: 1 }); } },
     { id: 'cleave', n: 'ดาบตัดสิน', t: 'a', cd: 8, mp: 15, d: () => 'ฟันหนักครั้งเดียว ' + pc(2.2 * lvK('cleave')) + ' ใช้คอมโบทั้งหมด แต้มละ +8% ลดหลอดสตั้นเยอะ',
       go() { const v = lvK('cleave'); fx('cleaveUp', { combo }); act([[0, 'attack3']], 1.1, 0.7, [[0.36, () => { const c = combo; fx('cleave', { combo: c }); hitIn(front(170), 2.2 * v * (1 + 0.08 * c), 3, 0, { big: 1, ang: 1.4, pal: c ? CFX.PAL.gold : null }); combo = 0; shk = 0.22; }]]); } },
     { id: 'focus', n: 'สมาธิดาบ', t: 'p', d: () => 'โอกาสคริติคอล +' + (0.5 * L1('focus')).toFixed(1) + '% และตอนคอมโบเต็ม 10 คริติคอลแรงขึ้น +' + 3 * L1('focus') + '%' },

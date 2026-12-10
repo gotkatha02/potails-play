@@ -293,13 +293,15 @@
     // วงดาบพายุ: the game calls 'spin' at the strike (0.18 s); the drawing's own clock starts there too. Back half (above the blade line) on the ground layer, front half above the hero.
     spin: o => { const h = { x: hero().x, y: hero().y }, c = GP('steel'), k = RB(); add(0.32, 2, (p, L) => { const g = V.g, s = V.s, X = SX(h.x), Y = SY(h.y); g.save(); g.beginPath(); if (L === 0) g.rect(-1e4, -1e4, 2e4, 1e4 + Y - 40 * s); else g.rect(-1e4, Y - 40 * s, 2e4, 1e4); g.clip(); g.translate(X, Y); g.scale(s, s); window.GPTFX.spin(g, 0, 0, o.f, 0.18 + p * 0.32, c, k); g.restore(); }); } };
   // effects made in the editor (web/skfx, owner approved 2026-12-11): the whole triple cut plays from tri1; its own contact bursts mark the hits
-  const SKP = { tri: 0.07, spin: 0 };   // id -> editor time at the game's first hit event
+  const SKP = { tri: 0.07, spin: 0, flow: 0 };   // id -> editor time at the game's first hit event
   const skOn = id => window.SKFX && window.SKFX.fx[id] && !/skfx=0/.test(location.search);
-  function skPlay(id, o) { const S = window.SKFX, h = { x: hero().x, y: hero().y }, c = GP('steel'), t0 = SKP[id], L = S.fx[id].life - t0, cfg = S.cfg(id);
-    add(L, 1, p => { const g = V.g, s = V.s; g.save(); g.translate(SX(h.x), SY(h.y)); g.scale(s, s); S.draw(id, g, 0, 0, o.f, t0 + p * L, c, 1, {}, cfg); g.restore(); }); }
+  const SKF = { flow: 1 };   // effects that follow the hero (buffs)
+  function skPlay(id, o) { const S = window.SKFX, h0 = { x: hero().x, y: hero().y }, c = GP('steel'), t0 = SKP[id], L = (o.T || S.fx[id].life) - t0, cfg = S.cfg(id);
+    add(L, 1, p => { if (o.on && !o.on()) return -1; const h = SKF[id] ? hero() : h0, g = V.g, s = V.s; g.save(); g.translate(SX(h.x), SY(h.y)); g.scale(s, s); S.draw(id, g, 0, 0, SKF[id] ? h.f || o.f : o.f, t0 + p * L, c, 1, { T: o.T }, cfg); g.restore(); }); }
   window.FX3 = {
     has: id => !!E[id] || (PIC && !!P2[id]),
     play(id, o) { o = Object.assign({ f: 1 }, o);
+      if (id === 'flow' && skOn('flow')) { skPlay('flow', o); return; }
       if (id === 'spin' && skOn('spin')) { TRI.sp = performance.now(); skPlay('spin', o); return; }
       if (/^tri[123]$/.test(id) && skOn('tri')) { if (id === 'tri1') { TRI.sk = performance.now(); skPlay('tri', o); } return; }
       if (TRIP[id] && triReady()) { TRIP[id](o); return; }

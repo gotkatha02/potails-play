@@ -210,8 +210,24 @@
       H.obj(g, o, 50 * s, -48 * s, 26 * s, 'โล่');
       camHit(cam, c, burst(g, t, 150 * s, -45 * s, 0, s, c, P, 500, 1.5, o, 0), 1.6, 1); slam(g, t - 0.03, 150 * s, 0, 130 * s, s, c, P, 510, o); return cam; } });
 
-  S.add('flow', { name: 'สายลมระบำ', life: 10, defaults: J({ T: [10, 1, 20, 'เวลา (วิ)'], r: [62, 30, 140, 'รัศมีลม'] }, { embers: [16, 0, 60, 'ละอองลอยขึ้น'] }),
-    draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size, T = o.T || c.T; fwd(g, x, y, face); aura(g, t, T, c.r * s, s, c, P, 520, 22); return null; } });
+  // owner 2026-12-11: same soft light as the approved slashes. Cast = two wind crescents spiral up round the hero; while it lasts = three short
+  // wind ribbons circle him at different heights (back half dim, front half bright), a few light motes rise. Calm, no rings, no stroked lines.
+  S.add('flow', { name: 'สายลมระบำ', life: 10, defaults: J({ T: [10, 1, 20, 'เวลา (วิ)'], r: [58, 30, 140, 'รัศมีลม'], spd: [3.2, 1, 8, 'ความเร็วลมหมุน'], rib: [3, 1, 5, 'จำนวนสายลม'],
+      ribW: [30, 3, 60, 'ความหนาสายลม'], ribL: [1.7, 0.4, 3, 'ความยาวสายลม'], castR: [70, 30, 150, 'รัศมีลมตอนร่าย'], loopA: [0.8, 0.1, 1, 'ความสว่างตอนค้าง'] }, { embers: [6, 0, 30, 'ละอองลอยขึ้น'], glow: [0.8, 0, 3, 'แสงเรือง'] }),
+    draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size, T = o.T || c.T; fwd(g, x, y, face);
+      const env = Math.min(1, t * 3, (T - t) * 2); if (env <= 0) return null;
+      const rib = (cy, r, a0, len, w, al, back) => { if (back) return; const sn = Math.sin(a0 + len / 2);   // drawn whole; the part going behind the hero is dimmer
+        g.save(); g.globalAlpha = al * (0.55 + 0.45 * Math.max(0, sn)); H.slash(g, { cx: 0, cy, r, w, a0, a1: a0 + len, tilt: 0, sy: 0.42, P, glow: c.glow, core: 0.5 + 0.5 * Math.max(0, sn), pop: 1 }, 1, 0); g.restore(); };
+      const loop = back => { for (let i = 0; i < c.rib; i++) { const h = (14 + i * 26) * s, ph = t * c.spd * (i % 2 ? -1 : 1) * (1 + i * 0.15) + i * 2.1, r = c.r * s * (1.05 - i * 0.12);
+          rib(-h, r, ph, c.ribL, c.ribW * s * (1 - i * 0.15), c.loopA * Math.min(1, (t - 0.25) * 3) * env, back); } };
+      // cast: two crescents spiral up from the feet in 0.5 s
+      const cast = back => { const q = H.cl(t / 0.5); if (q >= 1) return; for (let j = 0; j < 2; j++) { const a0 = j * PI + q * 5, h = (6 + q * 80) * s;
+          rib(-h, c.castR * s * (1 - q * 0.35), a0, 2.2 * (1 - q * 0.5), 16 * s * (1 - q * 0.6), H.cl(1 - q) * 1.0, back); } };
+      cast(true); loop(true);
+      H.glow(g, 0, 0, c.castR * 1.2 * s, P[0], (t < 0.6 ? 0.35 * H.cl(1 - t / 0.6) : 0) + 0.12 * env * H.cl((t - 0.3) * 3), 0.4);
+      H.parts(g, 540 + Math.floor(t / 0.8), t % 0.8, { n: c.embers, x: 0, y: -10 * s, dir: -PI / 2, spread: 1.1, speed: 70 * s, drag: 0.4, life: 0.8, size: 1.8 * s, kind: 'spark', c1: P[0], c2: P[1], stagger: 0.7 });
+      cast(false); loop(false);
+      return null; } });
   S.add('wind', { name: 'ดาบห่มลม', life: 15, defaults: J({ T: [15, 1, 30, 'เวลา (วิ)'], r: [36, 20, 100, 'รัศมีลมที่ดาบ'] }, { embers: [12, 0, 60, 'ละอองลอยขึ้น'] }),
     draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size, T = o.T || c.T; fwd(g, x, y, face); g.translate(34 * s, -20 * s); aura(g, t, T, c.r * s, s, c, P, 530, 10); return null; } });
 
