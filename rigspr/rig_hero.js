@@ -24,7 +24,7 @@
           setSkins() {},
           pose(a, t) { const n = MAP[a] || 'idle'; if (n !== cur) { prev = { anim: cur, t: ct, at: performance.now() }; cur = n; } ct = t || 0; },
           drawImages(g, M) {
-            const w = prev ? Math.min(1, (performance.now() - prev.at) / (/attack/.test(cur) ? 110 : 220)) : 1;     // eased cross-fade: 0.22 s, into an attack 0.11 s
+            const w = prev ? Math.min(1, (performance.now() - prev.at) / 100) : 1;     // 0.1 s cross-fade between moves
             const loop = (m.loops || ['idle', 'walk', 'run']).indexOf(cur) >= 0, d = m.durations[cur] || 1;
             const t = loop ? ct % d : Math.min(ct, d);
             R.pose(cur, t, w < 1 ? { anim: prev.anim, t: prev.t, w } : null); if (w >= 1) prev = null;

@@ -138,40 +138,14 @@
       this.bones.forEach((b, i) => {
         let [x, y, r, sx, sy] = L[i];
         if (M) {
-          const w0 = Math.max(0, Math.min(1, mix.w)), w = w0 * w0 * (3 - 2 * w0), [x0, y0, r0, sx0, sy0] = M[i];   // eased
+          const w = Math.max(0, mix.w), [x0, y0, r0, sx0, sy0] = M[i];
           const dr = ((r - r0 + 180) % 360 + 360) % 360 - 180;
           x = x0 + (x - x0) * w; y = y0 + (y - y0) * w; r = r0 + dr * w; sx = sx0 + (sx - sx0) * w; sy = sy0 + (sy - sy0) * w;
         }
         b.x = x; b.y = y; b.rotation = r; b.scaleX = sx; b.scaleY = sy;
       });
-      this._life();
       this._slots(animName, t);
       this.updateWorld();
-    }
-    // Life layer (owner 2026-12-10: 'move smoother like the other game'): added on top of every move, after the cross-fade.
-    // 1 breathing + body squash from the up/down motion, 2 overlap: head and arms trail the body's turns with a soft
-    // overshoot (springs), the head also leans back against sideways speed. Off with window.RIG_LIFE = false.
-    _life() {
-      if (typeof window === 'undefined' || window.RIG_LIFE === false) return;   // node checks compare with spine-core: no life layer there
-      const B = this.boneByName, root = B.root, torso = B.torso, head = B.head; if (!root || !torso) return;
-      const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
-      let dt = this._lt ? now - this._lt : 0; this._lt = now;
-      const S = this._ls || (this._ls = {});
-      const ang = root.rotation + torso.rotation;
-      if (!(dt > 0) || dt > 0.12) { S.a = ang; S.av = 0; S.y = root.y; S.yv = 0; S.x = root.x; S.vx = 0; dt = 0; }
-      const spring = (k, target, f, z) => { const w = 2 * Math.PI * f; S[k + 'v'] += (w * w * (target - S[k]) - 2 * z * w * S[k + 'v']) * dt; S[k] += S[k + 'v'] * dt; };
-      if (dt) {
-        for (let n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n, i = 0; i < n; i++) { const d0 = dt; dt = h; spring('a', ang, 2.6, 0.45); spring('y', root.y, 3.2, 0.4); dt = d0; }
-        const vx = (root.x - S.x) / dt; S.vx += (vx - S.vx) * Math.min(1, dt * 8); S.x = root.x;
-      }
-      const lim = (v, m) => Math.max(-m, Math.min(m, v));
-      const lag = lim(S.a - ang, 14);                                   // how far the follow-through trails the body turn
-      const sq = lim((root.y - S.y) * 0.004, 0.06);                    // body stretches when rising, squashes when landing
-      const br = Math.sin(now * 2 * Math.PI / 2.6) * 0.016;              // slow breath
-      torso.scaleY *= 1 + sq + br; torso.scaleX *= 1 - (sq + br) * 0.5;
-      if (head) head.rotation += lag * 0.9 + lim(-S.vx * 0.012, 6) + br * 60;
-      for (const n of ['arm_f', 'arm_b']) if (B[n]) B[n].rotation += lag * 0.6;
-      for (const n of ['fore_f', 'fore_b']) if (B[n]) B[n].rotation += lag * 0.35;
     }
     // deltas: bone -> {rot, x, y, sx, sy} added to (multiplied with) the setup pose
     poseDeltas(D) {
