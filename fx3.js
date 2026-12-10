@@ -293,19 +293,20 @@
     // วงดาบพายุ: the game calls 'spin' at the strike (0.18 s); the drawing's own clock starts there too. Back half (above the blade line) on the ground layer, front half above the hero.
     spin: o => { const h = { x: hero().x, y: hero().y }, c = GP('steel'), k = RB(); add(0.32, 2, (p, L) => { const g = V.g, s = V.s, X = SX(h.x), Y = SY(h.y); g.save(); g.beginPath(); if (L === 0) g.rect(-1e4, -1e4, 2e4, 1e4 + Y - 40 * s); else g.rect(-1e4, Y - 40 * s, 2e4, 1e4); g.clip(); g.translate(X, Y); g.scale(s, s); window.GPTFX.spin(g, 0, 0, o.f, 0.18 + p * 0.32, c, k); g.restore(); }); } };
   // effects made in the editor (web/skfx, owner approved 2026-12-11): the whole triple cut plays from tri1; its own contact bursts mark the hits
-  const SKP = { tri: 0.07 };   // id -> editor time at the game's first hit event
+  const SKP = { tri: 0.07, spin: 0 };   // id -> editor time at the game's first hit event
   const skOn = id => window.SKFX && window.SKFX.fx[id] && !/skfx=0/.test(location.search);
   function skPlay(id, o) { const S = window.SKFX, h = { x: hero().x, y: hero().y }, c = GP('steel'), t0 = SKP[id], L = S.fx[id].life - t0, cfg = S.cfg(id);
     add(L, 1, p => { const g = V.g, s = V.s; g.save(); g.translate(SX(h.x), SY(h.y)); g.scale(s, s); S.draw(id, g, 0, 0, o.f, t0 + p * L, c, 1, {}, cfg); g.restore(); }); }
   window.FX3 = {
     has: id => !!E[id] || (PIC && !!P2[id]),
     play(id, o) { o = Object.assign({ f: 1 }, o);
+      if (id === 'spin' && skOn('spin')) { TRI.sp = performance.now(); skPlay('spin', o); return; }
       if (/^tri[123]$/.test(id) && skOn('tri')) { if (id === 'tri1') { TRI.sk = performance.now(); skPlay('tri', o); } return; }
       if (TRIP[id] && triReady()) { TRIP[id](o); return; }
       if (window.__fxcode !== false && !/fxcode=0/.test(location.search) && window.GPTFX && GPT[id]) { GPT[id](o); return; }   // owner 2026-12-11: ChatGPT code effects are the default; ?fxcode=0 = the painted ones
       if (PIC && P2[id]) P2[id](o); else if (E[id]) E[id](o); },
     // every damaging hit: small bloom + streak along the swing; crits and big hits get the glint
-    hit(x, y, z, o) { o = o || {}; if (TRI.sk && performance.now() - TRI.sk < 800) return; if (TRI.n && performance.now() - TRI.at < 80 && triReady()) { triHit(x, y, z, o, TRI.n); return; } const hp = window.FX3.hitPic || 'hr_impact'; if (hp === 'code') { const k = (o.light ? 0.6 : o.big || o.crit ? 1.5 : 1.1) * RB(); impact(x, y, Math.min(z || 40, 60), k, GP(), o.f, o.big || o.crit); return; } if (PIC && img(hp)) { const k = o.light ? 0.6 : o.big || o.crit ? 1 : 0.8; add(0.26, 1, p => pic(hp, p, x, y, Math.min(z || 40, 60), 120 * k, { flip: o.f < 0 })); return; } const big = o.big || o.kind === 'blunt' || o.crit, k = o.light ? 0.75 : big ? 1.25 : 1, c = o.crit ? P.hot : P.bat; impact(x, y, Math.min(z || 40, 60), k, c, o.f, big); },
+    hit(x, y, z, o) { o = o || {}; const SLW = 1 / (window.__slow || 1); if (TRI.sk && performance.now() - TRI.sk < 800 * SLW) return; if (TRI.sp && performance.now() - TRI.sp < 600 * SLW && window.SKFX.spinHit) { const S = window.SKFX, c = GP('steel'), cfg = S.cfg('spin'), q = { x, y }; add(0.9, 1, p => { const g = V.g, s = V.s; g.save(); g.translate(SX(q.x), SY(q.y)); g.scale(s, s); S.spinHit(g, p * 0.9, 0, 0, 1, cfg, c, 470 + (q.x | 0) % 50); g.restore(); }); return; } if (TRI.n && performance.now() - TRI.at < 80 && triReady()) { triHit(x, y, z, o, TRI.n); return; } const hp = window.FX3.hitPic || 'hr_impact'; if (hp === 'code') { const k = (o.light ? 0.6 : o.big || o.crit ? 1.5 : 1.1) * RB(); impact(x, y, Math.min(z || 40, 60), k, GP(), o.f, o.big || o.crit); return; } if (PIC && img(hp)) { const k = o.light ? 0.6 : o.big || o.crit ? 1 : 0.8; add(0.26, 1, p => pic(hp, p, x, y, Math.min(z || 40, 60), 120 * k, { flip: o.f < 0 })); return; } const big = o.big || o.kind === 'blunt' || o.crit, k = o.light ? 0.75 : big ? 1.25 : 1, c = o.crit ? P.hot : P.bat; impact(x, y, Math.min(z || 40, 60), k, c, o.f, big); },
     step(dt) { for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i]; e.t += dt; if (e.t >= e.T) FX.splice(i, 1); } stepParts(dt); },
     draw(g, X, Y, s, layer) { V = { g, X, Y, s }; g.save(); for (const e of FX) if (e.t >= 0 && (e.L === layer || e.L === 2)) { if (e.d(Math.min(1, e.t / e.T), layer) === -1) e.t = e.T; } if (layer) drawParts(); g.restore(); },
     busy: () => FX.length,

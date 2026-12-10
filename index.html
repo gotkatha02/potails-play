@@ -171,7 +171,7 @@
 <script src="rigspr/rig.js"></script>
 <script src="rigspr/rig_hero.js"></script>
 <script src="classfx.js?v=73"></script>
-<script src="skfx/skfx.js?v=2"></script><script src="skfx/effects.js?v=2"></script><script src="fx3.js?v=10"></script>
+<script src="skfx/skfx.js?v=2"></script><script src="skfx/effects.js?v=2"></script><script src="skfx/effects2.js?v=2"></script><script src="fx3.js?v=11"></script>
 <script src="gptfx.js"></script>
 <script src="passive/data.js?v=3"></script>
 <script src="passive/fx.js?v=1"></script>
@@ -746,7 +746,7 @@
       go() { const v = lvK('tri'); act([[0, 'attack1'], [0.22, 'attack2'], [0.44, 'attack3']], 2.4, 0.78, [[0.1, () => { fx('tri1'); hitIn(front(140), 0.6 * v, 0.5, 0, { light: 1, ang: 1 }); }], [0.32, () => { fx('tri2'); hitIn(front(140), 0.6 * v, 0.5, 0, { light: 1, ang: -1 }); }], [0.56, () => { fx('tri3'); hitIn(front(160), 1.1 * v, 1, 0, { ang: 0.1 }); }]]); } },
     { id: 'heart', n: 'ใจนักดาบ', t: 'p', d: () => 'ตีโดนสะสมคอมโบ สูงสุด 10 แต้ม หายถ้าไม่ตีโดน 3 วินาทีหรือกลิ้ง แต้มละดาเมจ +' + (0.9 + 0.1 * L1('heart')).toFixed(1) + '%' },
     { id: 'spin', n: 'วงดาบพายุ', t: 'a', cd: 6, mp: 12, d: () => 'หมุนฟันรอบตัว ' + pc(1.4 * lvK('spin')) + ' โดนกี่ตัวได้คอมโบเท่านั้น',
-      go() { const v = lvK('spin'); act([[0, 'attack2']], 1.6, 0.5, [[0.18, () => { fx('spin'); hitIn((dx, dy) => Math.hypot(dx, dy / 0.7) < 170, 1.4 * v, 1, 1, { ang: 0.1 }); }]], { spin: 1 }); } },
+      go() { const v = lvK('spin'); act([[0, 'attack2']], 1.6, 0.5, [[0.01, () => fx('spin')], [0.18, () => { hitIn((dx, dy) => Math.hypot(dx, dy / 0.7) < 170, 1.4 * v, 1, 1, { ang: 0.1 }); }]], { spin: 1 }); } },
     { id: 'flow', n: 'สายลมระบำ', t: 'b', cd: 25, mp: 15, d: () => '10 วินาที: ตีเร็วขึ้น ' + (10 + L1('flow')) + '% และกลิ้งแล้วคอมโบไม่หาย',
       go() { flowT = 10; fx('flow', { T: 10, on: () => flowT > 0 }); act([[0, 'buff']], 1.4, 0.35, []); pops.push({ x: hero.x, y: hero.y, z: HP * 1.35, t: -0.2, txt: 'จังหวะไหลลื่น', c: '#8fe0ff', big: 1 }); } },
     { id: 'cleave', n: 'ดาบตัดสิน', t: 'a', cd: 8, mp: 15, d: () => 'ฟันหนักครั้งเดียว ' + pc(2.2 * lvK('cleave')) + ' ใช้คอมโบทั้งหมด แต้มละ +8% ลดหลอดสตั้นเยอะ',
