@@ -157,6 +157,35 @@
   #asw .info button:disabled{background:#ddd;color:#888;box-shadow:none;cursor:default}
   #asw .hint{position:absolute;right:3%;bottom:4%;width:36%;color:#8a5a3a;font-size:min(1.1vw,2.1vh);text-align:center}
 </style>
+<style>
+  #mm{position:fixed;right:8px;top:84px;z-index:55;width:132px;height:132px;border-radius:50%;background:#f6ecd6;border:4px solid #5a3a22;box-shadow:0 3px 0 #5a3a22,inset 0 0 0 2px #fff7ea;overflow:hidden}
+  #mmC{width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
+  @media (max-height:460px){#mm{width:104px;height:104px;top:78px}}
+  #bigMap,#setW{position:fixed;inset:0;z-index:70;display:none;background:rgba(30,18,10,.55);font-family:"Mali",system-ui,"Noto Sans Thai",sans-serif}
+  #bigMap.on,#setW.on{display:flex;align-items:center;justify-content:center}
+  .bmF{position:relative;width:min(94vw,150vh);max-height:94vh;overflow:auto;background:#f8ecd0;border:4px solid #5a3a22;border-radius:14px;box-shadow:0 5px 0 #5a3a22;padding:10px 12px;box-sizing:border-box;color:#4a2a14}
+  .bmF h3{margin:4px 0 6px;font-size:18px} .bmF p{margin:6px 0 0;font-size:12px;color:#7a5030}
+  .bmT{display:flex;gap:6px} .bmT button{border:2px solid #5a3a22;background:#efd9b0;border-radius:9px;padding:4px 12px;font:700 14px inherit;font-family:inherit;color:#4a2a14} .bmT button.on{background:#ffd66a}
+  .bmT .bmX{margin-left:auto;background:#e9b0a0}
+  .bmM{position:relative;width:100%;max-height:72vh;margin:auto;border:3px solid #5a3a22;border-radius:8px;overflow:hidden} .bmM img{width:100%;height:100%;display:block}
+  .bmD{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;border:2px solid #123a52;background:#bfefff;border-radius:10px;padding:2px 7px;font:700 12px inherit;font-family:inherit;color:#123a52;cursor:pointer}
+  .bmH{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;border:3px solid #e84a2a;box-shadow:0 0 0 3px rgba(255,255,255,.6)}
+  .bmB{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#ffd34a;border:3px solid #7a1a0a}
+  .bmW{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px} .bmZ{background:#fff7ea;border:2px dashed #c9ad86;border-radius:10px;padding:6px}
+  .bmZ b{display:block;margin-bottom:4px} .bmZ span{display:inline-block;margin:2px;padding:2px 7px;border-radius:8px;background:#d9cdb8;color:#8a7a68;font-size:12px}
+  .bmZ span.seen{background:#cdeebb;color:#2a5a1a} .bmZ span.cur{background:#ffd66a;color:#4a2a14;font-weight:700} .bmZ small{opacity:.7}
+  .bmL{margin-top:8px;border:2px solid #5a3a22;background:#efd9b0;border-radius:9px;padding:4px 10px;font-family:inherit;color:#4a2a14}
+  #setW .ph{width:min(340px,92vw);height:min(640px,92vh);background:#2a2a34;border-radius:34px;padding:12px;box-sizing:border-box;box-shadow:0 6px 0 #14141c,inset 0 0 0 3px #4a4a5a}
+  #setW .scr{width:100%;height:100%;background:#fff7ea;border-radius:24px;overflow-y:auto;padding:10px 14px 16px;box-sizing:border-box;color:#3a2418}
+  #setW .top{display:flex;align-items:center;position:sticky;top:-10px;background:#fff7ea;padding:4px 0 6px;z-index:2} #setW .top b{font-size:19px} #setW .top button{margin-left:auto;border:0;background:#e9b0a0;border-radius:50%;width:30px;height:30px;font:900 14px system-ui;color:#4a1a0a}
+  #setW h4{margin:12px 0 4px;font-size:13px;color:#a06a40}
+  #setW .row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #e0cdb0;font-size:14px} #setW .row>span{flex:1} #setW .row small{display:block;font-size:11px;color:#8a6a50}
+  #setW .tg{width:46px;height:26px;border-radius:13px;border:2px solid #5a3a22;background:#d9cdb8;position:relative;padding:0} #setW .tg i{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+  #setW .tg.on{background:#8fd27a} #setW .tg.on i{left:22px}
+  #setW .seg{display:flex} #setW .seg button{border:2px solid #5a3a22;background:#efe2c8;padding:3px 8px;font-family:inherit;font-size:12px;color:#4a2a14;margin-left:-2px} #setW .seg button:first-child{border-radius:8px 0 0 8px} #setW .seg button:last-child{border-radius:0 8px 8px 0} #setW .seg button.on{background:#ffd66a;font-weight:700}
+  #setW input[type=range]{width:110px} #setW .act{display:block;width:100%;margin:6px 0;border:2px solid #5a3a22;background:#efd9b0;border-radius:10px;padding:8px;font-family:inherit;font-size:14px;color:#4a2a14} #setW .act.red{background:#f3b3a3}
+  body.bs0 #bAtk,body.bs0 .sk,body.bs0 #bRoll,body.bs0 #bTgt,body.bs0 .fl{zoom:.82} body.bs2 #bAtk,body.bs2 .sk,body.bs2 #bRoll,body.bs2 #bTgt,body.bs2 .fl{zoom:1.18}
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -183,6 +212,7 @@
 <div id="win"></div>
 <div id="dead">ล้มแล้ว... กลับจุดเริ่มต้น</div>
 <div id="list"></div>
+<div id="mm"><canvas id="mmC" width="264" height="264"></canvas></div><div id="bigMap"></div><div id="setW"></div>
 <div id="fade"></div>
 <div id="load">กำลังโหลดแมพ...</div>
 <script src="wolfspr/data.js"></script>
@@ -630,7 +660,7 @@
       const nxt = nearMon(340, mons.filter(m => m.aggro)) || nearMon(340); tgt = null; if (nxt) { tgt = nxt; tIn = 0.4; glide = cur ? { x: cur.x, y: cur.y, r: cur.r, t: 0 } : null; } else glide = null;
     }
     if (tgt && Math.hypot(tgt.x - hero.x, tgt.y - hero.y) > 900) release();
-    if (wantAtk && !tgt) { const m = nearMon(340); if (m) lockOn(m); }
+    if (wantAtk && !tgt && SET.lock) { const m = nearMon(340); if (m) lockOn(m); }
     if (!wantAtk || !tgt || chase.stop) { if (!wantAtk) chase.stop = 0; return null; }
     if (Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1;
     if (inReach(tgt)) { chase.d = 1e9; chase.t = 0; return null; }
@@ -1294,7 +1324,7 @@
     const S = barSk(i); if (!S || skill || deadT > 0 || busy || hero.roll || stunned()) return;
     const mp = TRYS ? S.mp : Math.round(S.mp * manaK(i));
     if (cdS[S.id] > 0) return; if (S.can && !S.can()) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: S.cant, c: '#ffd3a0' }); return; } if (rp.mp < mp && rp.pos === 'ritual' && rp.hp > mp * 2 + 1) { rp.hp -= mp * 2; rp.mp += mp; } if (rp.mp < mp) hpMana(mp); if (rp.mp < mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
-    if (S.t === 'a') { if (!tgt) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1; }
+    if (S.t === 'a') { if (!tgt && SET.lock) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1; }
     rp.mp -= mp; cdS[S.id] = S.cd; if (SKON() && rp.pos === 'trick' && !TRYS) showCast(S.id); c2cast(S); withGX(TRYS ? null : lineMod(i), () => S.go()); hpCast(S); hud(); skUi();
   }
   // minions: CFX summons (classfx minion) aimed by the game; they hit through hitMon, monsters do not attack them
@@ -1327,7 +1357,7 @@
       withGX(w.mod, () => { for (const m of mons) { if (m.dead || m.born > 0 || m.ally > 0 || w.hit.has(m)) continue; if (Math.abs(m.x - w.x) < 48 * w.size * CFX.J.area && Math.abs(m.y - w.y) < 62 * w.size * CFX.J.area) { w.hit.add(m); const far = M.far ? (w.td < 102 ? 0.8 : 1 + 0.5 * Math.min(1, w.td / 410)) : 1, [d, c] = skDmg(w.mult * far); hitMon(m, d, c, w.stun);
             if (M.split && !w.kid && !w.split) { w.split = 1; for (const s of [-1, 1]) { const k = Object.assign({}, w, { kid: 1, size: w.size * 0.75, vx: w.f * 620, vy: s * 360, d: 0, hit: new Set([m]) }); waves.push(k); fx('wave', { ref: k }); } } CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, pal: CFX.PAL.wind, light: 1, ang: 1.45 }); addCombo(1); } } });
       if (w.d > wmax) { w.gone = 1; waves.splice(i, 1); } }
-    if (shk > 0) { shk -= dt; cv.style.transform = shk > 0 ? 'translate(' + rnd(-5, 5).toFixed(1) + 'px,' + rnd(-4, 4).toFixed(1) + 'px)' : ''; }
+    if (shk > 0) { shk -= dt; cv.style.transform = shk > 0 && SET.shake ? 'translate(' + rnd(-5, 5).toFixed(1) + 'px,' + rnd(-4, 4).toFixed(1) + 'px)' : ''; }
     if (!skill) return; const k = skill, t0 = k.t; k.t += dt;
     for (const e of k.ev) if (t0 < e[0] && k.t >= e[0]) { withGX(k.mod, e[1]); if (k.mod && k.mod.echo) echoLater(k.mod, e[1]); }
     if (k.spin) hero.face = Math.floor(k.t / 0.07) % 2 ? -k.f0 : k.f0;
@@ -1680,7 +1710,7 @@
       ['pencil', 'แพสซีฟและตำแหน่ง', 'i_pencil', 3, 66, 42, 12, 2, 'bAsc'], ['lunch', 'กล่องข้าว', 'i_lunch', -2, 36, 50, 15, 3, 'bBag'], ['map', 'แผนที่', 'i_map', 4, 62, 55, 17, 3, 'bMaps'],
       ['sticker', 'สมุดสติกเกอร์', 'i_sticker', -7, 37, 64, 18, 4, 'bTree'], ['phone', 'มือถือ', 'i_phone', 8, 70, 65, 18, 4, 'phone']];
     const close = () => { setTimeout(() => tip.style.display = 'none', 380); UI.classList.remove('zip'); setTimeout(() => UI.classList.remove('in'), 120); setTimeout(() => UI.classList.remove('on'), 380); };
-    const go = id => { close(); setTimeout(() => { if (id === 'phone') menuEl.classList.add('on'); else { const b = document.getElementById(id); if (b) b.click(); } }, 200); };
+    const go = id => { close(); setTimeout(() => { if (id === 'phone') window.__set(); else if (id === 'bMaps') window.__bigmap(); else { const b = document.getElementById(id); if (b) b.click(); } }, 200); };
     IT.forEach((it, i) => { const b = document.createElement('button'); b.className = 'it' + (it[8] ? '' : ' off'); b.style.cssText = '--r:' + it[3] + 'deg;--x:' + it[4] + '%;--y:' + it[5] + '%;--h:' + it[6] + '%;--z:' + it[7]; b.style.transitionDelay = (0.15 + i * 0.03) + 's,0s';
       b.innerHTML = '<img src="maps5/ui/bag/' + it[2] + '.webp" alt=""><span>' + it[1] + '</span>';
       b.onclick = () => { if (it[8]) { tip.textContent = it[1]; tip.style.display = 'block'; go(it[8]); } else { tip.textContent = it[1] + ': ยังไม่มีระบบนี้'; tip.style.display = 'block'; clearTimeout(tip.t); tip.t = setTimeout(() => tip.style.display = 'none', 1500); } }; BB.appendChild(b); });
@@ -1690,6 +1720,108 @@
     document.getElementById('bBagO').onclick = () => { win.style.display = 'none'; UI.classList.add('on'); requestAnimationFrame(() => UI.classList.add('in')); setTimeout(() => UI.classList.add('zip'), 250); };
     document.getElementById('bBagO').addEventListener('pointerdown', e => e.stopPropagation());
     window.__bag = () => document.getElementById('bBagO').click(); }
+
+  // ---- minimap, big map and settings (owner 2026-12-11 'ทำมินิแมพ หน้าตั้งค่า') ----
+  const SETK = 'potails_set_v1', mmEsc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const SET = window.SET = Object.assign({ heavy: 1, shake: 1, shadow: 1, names: 1, nums: 1, btn: 1, left: 0, lock: 1, pot: 0, mus: 70, sfx: 70 }, (() => { try { return JSON.parse(localStorage.getItem(SETK)) || {}; } catch (e) { return {}; } })());
+  const setSave = () => { try { localStorage.setItem(SETK, JSON.stringify(SET)); } catch (e) {} };
+  const VISK = 'potails_seen_v1', SEEN = (() => { try { return JSON.parse(localStorage.getItem(VISK)) || {}; } catch (e) { return {}; } })();
+  let mmImg = null, mmKey = '', mmPath = null, mmGoal = null, mmLast = { x: 0, y: 0, a: 0 };
+  const mmC = document.getElementById('mmC'), mmX = mmC.getContext('2d'), MMR = 1500;   // the minimap shows MMR world px round the hero
+  function mmLoad() { if (!L || mmKey === L.key) return; mmKey = L.key; mmImg = new Image(); mmImg.src = 'maps5/' + L.key + '/mini.webp'; mmPath = null;
+    if (!SEEN[L.key]) { SEEN[L.key] = 1; try { localStorage.setItem(VISK, JSON.stringify(SEEN)); } catch (e) {} } }
+  const isBossM = m => m.d && m.d.role === 'บอส', liveM = m => !m.dead && !m.ally;
+  function mmDraw() {
+    if (!L || !hero) return; mmLoad();
+    const D = mmC.width, r = D / 2, z = D / (2 * MMR), dx = hero.x - mmLast.x, dy = hero.y - mmLast.y;
+    if (Math.hypot(dx, dy) > 2) mmLast.a = Math.atan2(dy, dx); else if (!hero.moving) mmLast.a = hero.face > 0 ? 0 : Math.PI; mmLast.x = hero.x; mmLast.y = hero.y;
+    const P = (x, y) => [r + (x - hero.x) * z, r + (y - hero.y) * z];
+    mmX.save(); mmX.clearRect(0, 0, D, D); mmX.beginPath(); mmX.arc(r, r, r - 1, 0, 7); mmX.clip(); mmX.fillStyle = L.bg || '#223'; mmX.fillRect(0, 0, D, D);
+    if (mmImg && mmImg.complete && mmImg.naturalWidth) { const k = mmImg.naturalWidth / L.W, [x0, y0] = P(0, 0); mmX.drawImage(mmImg, x0, y0, L.W * z, L.H * z); }
+    for (const m of mons) if (liveM(m)) { const [x, y] = P(m.x, m.y); if (Math.hypot(x - r, y - r) > r) continue;
+      if (isBossM(m)) { mmX.fillStyle = '#ffd34a'; mmX.strokeStyle = '#7a1a0a'; mmX.lineWidth = 2; mmX.beginPath(); mmX.arc(x, y, 6, 0, 7); mmX.fill(); mmX.stroke(); mmX.fillStyle = '#7a1a0a'; mmX.fillRect(x - 2.5, y - 2, 2, 2); mmX.fillRect(x + 0.5, y - 2, 2, 2); }
+      else { mmX.fillStyle = m.aggro ? '#ff3a2a' : '#e8604a'; mmX.beginPath(); mmX.arc(x, y, m.aggro ? 3.2 : 2.6, 0, 7); mmX.fill(); } }
+    for (const d of doors) { let [x, y] = P((d.x0 + d.x1) / 2, (d.y0 + d.y1) / 2); const q = Math.hypot(x - r, y - r), out = q > r - 9; if (out) { x = r + (x - r) * (r - 9) / q; y = r + (y - r) * (r - 9) / q; }
+      mmX.fillStyle = '#5ad8ff'; mmX.strokeStyle = '#123a52'; mmX.lineWidth = 2; mmX.beginPath(); mmX.roundRect ? mmX.roundRect(x - 5, y - 7, 10, 12, 4) : mmX.rect(x - 5, y - 7, 10, 12); mmX.fill(); mmX.stroke(); }
+    if (mmPath) { mmX.strokeStyle = 'rgba(255,240,140,.9)'; mmX.setLineDash([4, 4]); mmX.lineWidth = 2; mmX.beginPath(); mmPath.forEach((p, i) => { const [x, y] = P(p[0], p[1]); i ? mmX.lineTo(x, y) : mmX.moveTo(x, y); }); mmX.stroke(); mmX.setLineDash([]); }
+    mmX.translate(r, r); mmX.rotate(mmLast.a); mmX.fillStyle = '#fff'; mmX.strokeStyle = '#2a140a'; mmX.lineWidth = 2; mmX.beginPath(); mmX.moveTo(9, 0); mmX.lineTo(-6, -6); mmX.lineTo(-3, 0); mmX.lineTo(-6, 6); mmX.closePath(); mmX.fill(); mmX.stroke();
+    mmX.restore();
+  }
+  setInterval(mmDraw, 100);
+  // walk to a door by itself: breadth-first search on the walk grid (mask + the round blockers), then follow the path; any move key / drag stops it
+  function mmRoute(d) {
+    const k = M.k, w = M.w, h = M.h, G = new Uint8Array(mask);
+    for (const b of blockers) { const r = Math.ceil(b.r / k) + 1, cx = Math.floor(b.x / k), cy = Math.floor(b.y / k); for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const X = cx + x, Y = cy + y; if (X >= 0 && Y >= 0 && X < w && Y < h && Math.hypot(x * k, y * k * 2.2) < b.r) G[Y * w + X] = 1; } }
+    const s = Math.floor(hero.y / k) * w + Math.floor(hero.x / k), tx = (d.x0 + d.x1) / 2, ty = (d.y0 + d.y1) / 2, prev = new Int32Array(w * h).fill(-1);
+    let best = -1, bd = 1e9; const Q = new Int32Array(w * h); let qh = 0, qt = 0; Q[qt++] = s; prev[s] = s; G[s] = 0;
+    while (qh < qt) { const c = Q[qh++], cx = c % w, cy = (c / w) | 0, dd = Math.hypot(cx * k - tx, cy * k - ty); if (dd < bd) { bd = dd; best = c; } if (dd < 24) break;
+      for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = cx + ox, Y = cy + oy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const n = Y * w + X; if (G[n] || prev[n] >= 0) continue; prev[n] = c; Q[qt++] = n; } }
+    if (best < 0) return false; const path = []; for (let c = best; ; c = prev[c]) { path.push([(c % w + 0.5) * k, ((c / w | 0) + 0.5) * k]); if (c === prev[c]) break; }
+    path.reverse(); path.push([tx, ty]); mmPath = path.filter((p, i) => i % 4 === 0 || i === path.length - 1); mmGoal = d; return true;
+  }
+  window.__mmAuto = (vx, vy) => {
+    if (!mmPath) return null; if (Math.abs(vx) + Math.abs(vy) > 0.05 || busy) { mmPath = null; return null; }
+    while (mmPath.length > 1 && Math.hypot(mmPath[0][0] - hero.x, mmPath[0][1] - hero.y) < 28) mmPath.shift();
+    const [x, y] = mmPath[0], L_ = Math.hypot(x - hero.x, y - hero.y); if (L_ < 6) { mmPath = null; return null; } return [(x - hero.x) / L_, (y - hero.y) / L_];
+  };
+  // big map: the whole map, doors named (tap = walk there), the world tab lists every zone (maps not visited yet are greyed)
+  const BM = document.getElementById('bigMap'); let bmTab = 'map';
+  const ZONES = [['โรงเรียน', /^(schoolyard|corridor|classroom|lab|stairs|library|music|rooftop|sports|gym|cafeteria|garden)/], ['ป่า', /^forest/], ['ชานเมือง', /^suburb/], ['ย่านร้านค้า', /^shop/], ['เมือง', /^(city|station)/], ['รถไฟใต้ดิน', /^subway/], ['อื่นๆ', /./]];
+  function bmDraw() {
+    const tabs = '<div class="bmT"><button data-t="map"' + (bmTab === 'map' ? ' class="on"' : '') + '>แมพนี้</button><button data-t="world"' + (bmTab === 'world' ? ' class="on"' : '') + '>แผนที่โลก</button><button data-x="1" class="bmX">✕</button></div>';
+    if (bmTab === 'map') {
+      const pins = doors.map((d, i) => '<button class="bmD" data-d="' + i + '" style="left:' + ((d.x0 + d.x1) / 2 / L.W * 100) + '%;top:' + ((d.y0 + d.y1) / 2 / L.H * 100) + '%">🚪 ' + mmEsc(NAME[d.to] || d.to) + '</button>').join('');
+      const bos = mons.filter(m => liveM(m) && isBossM(m)).map(m => '<i class="bmB" style="left:' + (m.x / L.W * 100) + '%;top:' + (m.y / L.H * 100) + '%"></i>').join('');
+      BM.innerHTML = '<div class="bmF">' + tabs + '<h3>' + mmEsc(L.name) + '</h3><div class="bmM" style="aspect-ratio:' + L.W + '/' + L.H + '"><img src="maps5/' + L.key + '/mini.webp" alt="">' + bos + pins + '<i class="bmH" style="left:' + (hero.x / L.W * 100) + '%;top:' + (hero.y / L.H * 100) + '%"></i></div><p>แตะประตูเพื่อเดินไปเอง · ขยับตัวเมื่อไรก็หยุดเดิน</p></div>';
+    } else {
+      const G = {}; for (const m of LIST) { const z = ZONES.find(Z => Z[1].test(m.key))[0]; (G[z] = G[z] || []).push(m); }
+      BM.innerHTML = '<div class="bmF">' + tabs + '<h3>แผนที่โลก</h3><div class="bmW">' + ZONES.filter(Z => G[Z[0]]).map(Z => '<div class="bmZ"><b>' + Z[0] + '</b>' + G[Z[0]].map(m => '<span class="' + (m.key === L.key ? 'cur' : SEEN[m.key] ? 'seen' : '') + '">' + (SEEN[m.key] || m.key === L.key ? mmEsc(m.name) : '???') + (MLV[m.key] ? ' <small>Lv ' + MLV[m.key] + '</small>' : '') + '</span>').join('') + '</div>').join('') + '</div><p>สีเหลือง = อยู่ตรงนี้ · แมพที่ยังไม่เคยไปขึ้นเป็น ???</p><button class="bmL">รายชื่อแมพทั้งหมด (โหมดทดสอบ)</button></div>';
+    }
+    BM.classList.add('on');
+  }
+  BM.addEventListener('pointerdown', e => e.stopPropagation());
+  BM.addEventListener('click', e => { const t = e.target.closest('[data-t],[data-x],[data-d],.bmL'); if (!t) { if (e.target === BM) BM.classList.remove('on'); return; }
+    if (t.dataset.x) BM.classList.remove('on'); else if (t.dataset.t) { bmTab = t.dataset.t; bmDraw(); } else if (t.classList.contains('bmL')) { BM.classList.remove('on'); listEl.style.display = 'flex'; }
+    else { BM.classList.remove('on'); mmRoute(doors[+t.dataset.d]); } });
+  const bmOpen = () => { bmTab = 'map'; bmDraw(); };
+  mmC.addEventListener('pointerdown', e => { e.stopPropagation(); bmOpen(); });
+  window.__bigmap = bmOpen; window.__mm = () => ({ path: mmPath, key: mmKey });
+  // settings = the phone in the bag
+  const SW = document.getElementById('setW');
+  const SROWS = [['ภาพ'], ['heavy', 'เอฟเฟกต์หนัก', 'หยุดภาพตอนตีโดน และจอมืดลงตอนใช้สกิลใหญ่'], ['shake', 'จอสั่น'], ['shadow', 'เงาของต่างๆ'], ['names', 'ชื่อมอน'], ['nums', 'ตัวเลขดาเมจ'],
+    ['ควบคุม'], ['btn', 'ขนาดปุ่ม', '', ['เล็ก', 'กลาง', 'ใหญ่']], ['left', 'ปุ่มต่อสู้ฝั่งซ้าย', 'สำหรับคนถนัดซ้าย'], ['lock', 'ล็อกเป้าอัตโนมัติ', 'กดโจมตีแล้วเลือกมอนใกล้สุดให้เอง'],
+    ['ยา'], ['pot', 'ดื่มยาเลือดอัตโนมัติ', 'เมื่อเลือดต่ำกว่า', ['ปิด', '30%', '50%']], ['เสียง (ยังไม่มีเสียงในเกม)'], ['mus', 'เพลง', 'range'], ['sfx', 'เสียงเอฟเฟกต์', 'range']];
+  const POTV = [0, 30, 50];
+  function swDraw() {
+    SW.innerHTML = '<div class="ph"><div class="scr"><div class="top"><b>ตั้งค่า</b><button data-x="1">✕</button></div>' + SROWS.map(r => r.length === 1 ? '<h4>' + r[0] + '</h4>' :
+      r[2] === 'range' ? '<label class="row"><span>' + r[1] + '</span><input type="range" min="0" max="100" data-k="' + r[0] + '" value="' + SET[r[0]] + '" disabled></label>' :
+      r[3] ? '<div class="row"><span>' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span><div class="seg">' + r[3].map((t, i) => '<button data-k="' + r[0] + '" data-v="' + i + '"' + ((r[0] === 'pot' ? POTV.indexOf(SET.pot) : SET[r[0]]) === i ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div></div>' :
+      '<div class="row"><span>' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span><button class="tg' + (SET[r[0]] ? ' on' : '') + '" data-k="' + r[0] + '"><i></i></button></div>').join('')
+      + '<h4>อื่นๆ</h4><button class="act" data-a="town">กลับเมือง (ย่านร้านค้า)</button><button class="act" data-a="test">สวิตช์ทดสอบภาพ</button><button class="act red" data-a="reset">ลบเซฟ เริ่มใหม่ทั้งหมด</button></div></div>';
+    SW.classList.add('on');
+  }
+  let resetArm = 0;
+  SW.addEventListener('pointerdown', e => e.stopPropagation());
+  SW.addEventListener('click', e => { const t = e.target.closest('[data-k],[data-x],[data-a]'); if (!t) { if (e.target === SW) SW.classList.remove('on'); return; }
+    if (t.dataset.x) { SW.classList.remove('on'); return; }
+    const a = t.dataset.a;
+    if (a === 'town') { SW.classList.remove('on'); go(LIST.some(m => m.key === 'shopstreet') ? 'shopstreet' : 'schoolyard', 'spawn'); return; }
+    if (a === 'test') { SW.classList.remove('on'); menuEl.classList.add('on'); return; }
+    if (a === 'reset') { if (!resetArm) { resetArm = 1; t.textContent = 'แตะอีกครั้งเพื่อยืนยัน: เซฟจะหายทั้งหมด'; setTimeout(() => { resetArm = 0; if (SW.classList.contains('on')) swDraw(); }, 4000); return; }
+      for (const k of Object.keys(localStorage)) if (/^potails/.test(k)) localStorage.removeItem(k); location.href = location.pathname; return; }
+    const k = t.dataset.k; if (t.dataset.v != null) SET[k] = k === 'pot' ? POTV[+t.dataset.v] : +t.dataset.v; else SET[k] = SET[k] ? 0 : 1;
+    setSave(); setApply(); swDraw(); });
+  const CTRL = ['bAtk', 's0', 's1', 's2', 's3', 'bRoll', 'bTgt', 'f0', 'f1', 'f2'].map(id => document.getElementById(id)).filter(Boolean);
+  function setApply() {
+    document.body.classList.remove('bs0', 'bs1', 'bs2'); document.body.classList.add('bs' + SET.btn);
+    for (const el of CTRL) { el.style.left = el.style.right = el.style.top = el.style.bottom = ''; if (SET.left) { const cs = getComputedStyle(el); el.style.left = cs.right; el.style.right = cs.left === 'auto' ? 'auto' : cs.left; } }
+    if (SET.left) { const t = document.getElementById('bTgt'); t.style.left = '206px'; t.style.right = 'auto'; t.style.top = '84px'; t.style.bottom = 'auto'; }   // mirrored it would sit on the HP bars
+  }
+  setApply();
+  let potT = 0;
+  setInterval(() => { potT -= 0.25; if (!SET.pot || potT > 0 || typeof rp === 'undefined' || deadT > 0) return;
+    if (rp.hp / maxHp() * 100 < SET.pot && !hots.some(h => h.hp > 0)) { const i = FL.findIndex((F, j) => F.hp > 0 && rp.fl[j] > 0); if (i >= 0) { drink(i); potT = 3; } } }, 250);
+  window.__set = () => SW.classList.contains('on') ? SW.classList.remove('on') : swDraw();
 
 
   // ---- monsters (owner 2026-12-06): one standing picture each, moved by code; they wander in their zone and turn to look at the hero ----
@@ -1801,7 +1933,7 @@
     if (m.sg0 && m.sg < m.sg0) { const bw = 40 * dpr; g.fillStyle = 'rgba(40,20,10,.75)'; g.fillRect(x - bw / 2 - 1, by + 7 * s + 2, bw + 2, 4 * dpr); g.fillStyle = '#ffd34a'; g.fillRect(x - bw / 2, by + 7 * s + 3, bw * m.sg / m.sg0, 4 * dpr - 2); }
     if (m.down > 0) stars(x, by - 16 * dpr, s * 1.3);
     g.font = `800 ${Math.round(12 * dpr)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 3 * dpr; g.strokeStyle = '#2a140a';
-    if (m !== tgt && (m.hit > 0 || dimA > 0.1)) return;   // no name tags in the middle of skill effects
+    if (m !== tgt && (m.hit > 0 || dimA > 0.1 || !SET.names)) return;   // no name tags in the middle of skill effects
     const t = 'Lv ' + m.lv + ' ' + m.d.name; g.strokeText(t, x, by - 5 * dpr); g.fillStyle = m.lv > rp.lv + 4 ? '#ff7a6a' : '#fff3d8'; g.fillText(t, x, by - 5 * dpr);
   }
   function drawMon(m, X, Y, s) {
@@ -1843,6 +1975,7 @@
   function update(dt) {
     let vx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), vy = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
     if (joy.on) { const dx = joy.x - joy.x0, dy = joy.y - joy.y0, d = Math.hypot(dx, dy); if (d > 8) { vx = dx / Math.max(d, 50); vy = dy / Math.max(d, 50); } }
+    { const ar = window.__mmAuto && window.__mmAuto(vx, vy); if (ar) { vx = ar[0]; vy = ar[1]; } }
     const m = Math.hypot(vx, vy); if (m > 1) { vx /= m; vy /= m; }
     const wantAtk = (atkHeld || keys[' '] || keys.j) && deadT <= 0;
     if (m < 0.05 && !(skill && skill.act) && !hero.roll && !stunned()) { const cd_ = lockStep(dt, wantAtk); if (cd_ && !hero.atk) { vx = cd_[0]; vy = cd_[1]; } } else lockStep(dt, false);
@@ -1965,14 +2098,14 @@
     // cast shadows: each thing's own outline laid on the ground toward the lower right (the light comes from the back windows / the sun up-left)
     const shA = moodSel === 'night' ? 0.1 : moodSel === 'evening' ? 0.2 : 0.17;
     for (const v of vis) {
-      const d = DEF[v.k]; if (d.sh === 0 || d.wall || d.canopy || d.nocast) continue;
+      const d = DEF[v.k]; if (!SET.shadow || d.sh === 0 || d.wall || d.canopy || d.nocast) continue;
       const i = im(v.k), sl = sil(v.k, i), w = i.width * v.kk * s, h = i.height * v.kk * s, cap = Math.min(1, 260 * s / h);
       g.save(); g.globalAlpha = shA; g.translate(X(v.x), Y(v.y)); if (v.p.f) g.scale(-1, 1);
       g.transform(1, 0, (v.p.f ? 0.5 : -0.5) * cap, -0.26 * cap, 0, 0); g.drawImage(sl, -w / 2, -h * (d.foot || 0.98), w, h); g.restore();
     }
     g.globalAlpha = 1;
     g.globalAlpha = 0.3; g.drawImage(blob, X(hero.x) - 0.3 * HP * s, Y(hero.y) - 0.094 * HP * s, 0.6 * HP * s, 0.19 * HP * s); g.globalAlpha = 1;
-    { const want = !OLDFX && FX3.busy() > 3 ? 0.22 : 0; dimA += (want - dimA) * Math.min(1, (dt || 0.016) * (want ? 12 : 4)); if (dimA > 0.01) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = dimA; g.fillStyle = '#0c1026'; g.fillRect(0, 0, cv.width, cv.height); g.restore(); } }   // the ground goes dim while skill effects play, so their light reads on bright maps
+    { const want = !OLDFX && SET.heavy && FX3.busy() > 3 ? 0.22 : 0; dimA += (want - dimA) * Math.min(1, (dt || 0.016) * (want ? 12 : 4)); if (dimA > 0.01) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = dimA; g.fillStyle = '#0c1026'; g.fillRect(0, 0, cv.width, cv.height); g.restore(); } }   // the ground goes dim while skill effects play, so their light reads on bright maps
     tgtGround(X, Y, s); CFX.draw(g, X, Y, s, 0, HP); FX3.draw(g, X, Y, s, 0);
     // sorted draw
     lightsOn.length = 0;
@@ -2000,7 +2133,7 @@
       const q = pops[n]; q.t += dt * (q.big ? 0.6 : 1); if (q.t > 0.7) { pops.splice(n, 1); continue; }
       const x = X(q.x), y = Y(q.y) - q.z * s;
       if (q.puff) { for (let k = 0; k < 7; k++) { const an = k * 0.9, r = (10 + q.t * 70) * s; g.globalAlpha = (1 - q.t / 0.7) * 0.8; g.fillStyle = '#fff4dc'; g.beginPath(); g.arc(x + Math.cos(an) * r, y + Math.sin(an) * r * 0.6, (9 - q.t * 8) * s, 0, 7); g.fill(); } g.globalAlpha = 1; }
-      else { if (q.t < 0) continue; g.globalAlpha = 1 - q.t / 0.7; g.font = `900 ${Math.round((q.big ? 21 : 16) * dpr)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 4 * dpr; g.strokeStyle = '#4a1a0a'; g.strokeText(q.txt, x, y - q.t * 40 * s); g.fillStyle = q.c || '#ffd34a'; g.fillText(q.txt, x, y - q.t * 40 * s); g.globalAlpha = 1; }
+      else { if (q.t < 0 || (!SET.nums && !q.big && /^[\d-]/.test(q.txt))) continue; g.globalAlpha = 1 - q.t / 0.7; g.font = `900 ${Math.round((q.big ? 21 : 16) * dpr)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 4 * dpr; g.strokeStyle = '#4a1a0a'; g.strokeText(q.txt, x, y - q.t * 40 * s); g.fillStyle = q.c || '#ffd34a'; g.fillText(q.txt, x, y - q.t * 40 * s); g.globalAlpha = 1; }
     }
     drawRpg(X, Y, s); c2draw(g, X, Y, s); tgtDraw(X, Y, s);
     if (layer === 0) drawDoorNames(X, Y, s);
@@ -2100,7 +2233,7 @@
     .then(() => {
       useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1]; skUi(); if (q.get('fxlab')) fxLab(q.get('fxlab'));
       document.getElementById('load').remove(); resize();
-      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000) * (window.__slow || 1); last = now; T += dt; if (CFX.hs > 0 && hsRest <= 0) { CFX.hs = Math.min(CFX.hs, 0.07) - dt; if (CFX.hs <= 0) hsRest = 0.45; } else { if (hsRest > 0) { hsRest -= dt; CFX.hs = 0; } update(dt); } if (window.__nodraw) { requestAnimationFrame(tick); return; } /* hit-stop: short, at most one per 0.45 s, so skills that hit many times do not stutter */ draw(dt); requestAnimationFrame(tick); };
+      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000) * (window.__slow || 1); last = now; T += dt; if (!SET.heavy) CFX.hs = 0; if (CFX.hs > 0 && hsRest <= 0) { CFX.hs = Math.min(CFX.hs, 0.07) - dt; if (CFX.hs <= 0) hsRest = 0.45; } else { if (hsRest > 0) { hsRest -= dt; CFX.hs = 0; } update(dt); } if (window.__nodraw) { requestAnimationFrame(tick); return; } /* hit-stop: short, at most one per 0.45 s, so skills that hit many times do not stutter */ draw(dt); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }).catch(e => { document.getElementById('load').textContent = 'โหลดไม่ได้: ' + e; });
 }
