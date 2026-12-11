@@ -309,6 +309,20 @@
     let t = 0; add(o.ref ? 60 : life, 1, () => { t += 1 / 60; const r = o.ref; if (r && (r.gone || r.dead || t > life)) return -1; if ((o.st && !o.st()) || (o.on && !o.on())) return -1;
       const h = r ? r : SKFOLLOW[id] ? hero() : { x: x0, y: y0 }, ff = r ? (r.f || 1) : SKFOLLOW[id] ? (h.f || f) : f, g = V.g, sc = V.s;
       g.save(); try { g.translate(SX(h.x), SY(h.y)); g.scale(sc, sc); S.draw(id, g, 0, 0, ff, Math.min(t, life), c, 1, oo, cfg); } catch (e) { g.restore(); if (!genPlay.err) { genPlay.err = 1; console.warn('skfx ' + id, e); } return -1; } g.restore(); }); }
+  // class-3 sword trial skills (skfx/effectsT.js): the editor effect draws, this fires the game's damage callbacks at the old classfx.js times
+  function skTimed(id, o, oo, life, ev, follow) { const S = window.SKFX, c = GP('gold'), cfg = S.cfg(id), x0 = o.x, y0 = o.y, f = o.f || 1; let t = 0, k = 0; ev.sort((a, b) => a[0] - b[0]);
+    add(life, 1, () => { t += 1 / 60; while (k < ev.length && ev[k][0] <= t) ev[k++][1](); const h = follow ? hero() : { x: x0, y: y0 }, ff = follow ? (h.f || f) : f, g = V.g, sc = V.s;
+      g.save(); try { g.translate(SX(h.x), SY(h.y)); g.scale(sc, sc); S.draw(id, g, 0, 0, ff, Math.min(t, life), c, 1, oo, cfg); } catch (e) { g.restore(); console.warn('skfx ' + id, e); return -1; } g.restore(); }); }
+  const HS = v => { if (window.CFX) window.CFX.hs = Math.max(window.CFX.hs || 0, v); };
+  const rel = (o, x, y) => [(x - o.x) * (o.f || 1), y - o.y];
+  const SKT = {
+    helixDance: o => { const T = o.T || 1, ev = []; let n = 0; for (let t = 0; t < T; t += 0.13) ev.push([t, () => o.onTick && o.onTick(++n)]); skTimed('helixDance', o, { D: T }, T + 0.3, ev, 1); },
+    shadowDance: o => { const [tx, ty] = rel(o, o.tx, o.ty); skTimed('shadowDance', o, { tx, ty }, 1.1, [[0.36, () => { HS(0.09); o.onHit && o.onHit(193); }]]); },
+    lastDance: o => { const T = o.T || 4, ev = []; let n = 0; for (let t = 0.15; t < T; t += 0.4) ev.push([t, () => o.onTick && o.onTick(++n)]); ev.push([T, () => { HS(0.14); o.onEnd && o.onEnd(o.r || 300); }]); skTimed('lastDance', o, { D: T, r: o.r || 300 }, T + 0.8, ev); },
+    skyLine: o => { skTimed('skyLine', o, { tx: (o.x2 - o.x) * (o.f || 1) }, 1.1, [[0.5, () => { HS(0.1); o.onHit && o.onHit(); }]]); },
+    tenCuts: o => { const T = o.T || 0.5, [tx, ty] = rel(o, o.tx, o.ty), ev = []; for (let i = 0; i < 10; i++) ev.push([i < 9 ? 0.06 + i * (T - 0.12) / 9 : T, () => { if (i === 9) HS(0.12); o.onHit && o.onHit(i); }]); skTimed('tenCuts', o, { D: T, tx, ty }, T + 0.6, ev); },
+    lastBreath: o => { const T = o.T || 1.1, to = o.to || []; skTimed('lastBreath', o, { D: T, list: to.map(m => rel(o, m.x, m.y)) }, T + 0.6, [[T, () => { HS(0.16); to.forEach(m => o.onHit && o.onHit(m)); }]]); },
+  };
   window.FX3 = {
     has: id => !!E[id] || (PIC && !!P2[id]) || !!(skOn(id) && !SKNO[id]),
     play(id, o) { o = Object.assign({ f: 1 }, o);
@@ -323,6 +337,7 @@
       if (id === 'flow' && skOn('flow')) { skPlay('flow', o); return; }
       if (id === 'spin' && skOn('spin')) { TRI.sp = performance.now(); skPlay('spin', o); return; }
       if (/^tri[123]$/.test(id) && skOn('tri')) { if (id === 'tri1') { TRI.sk = performance.now(); TRI.skId = 'tri'; skPlay('tri', o); } return; }
+      if (SKT[id] && skOn(id)) { SKT[id](o); return; }
       if (skOn(id) && !SKNO[id] && !/^tri[123]$/.test(id)) { genPlay(id, o); return; }
       if (TRIP[id] && triReady()) { TRIP[id](o); return; }
       if (window.__fxcode !== false && !/fxcode=0/.test(location.search) && window.GPTFX && GPT[id]) { GPT[id](o); return; }   // owner 2026-12-11: ChatGPT code effects are the default; ?fxcode=0 = the painted ones
