@@ -91,7 +91,7 @@
     return cam; });
   add('c42', 'รักบี้', 'สครัมดัน', 1.2, {}, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, E = pal(P, 'earth', o); fwd(g, x, y, f);
     gather(g, t, 20 * s, -35 * s, 0.2, s, c, E, 4200); const a = cone(g, t, 20 * s, -30 * s, 154 * s, PI / 3, s, c, E, 4201, 0.2, 0.6, 'push');
-    for (let i = 0; i < 3; i++) H.ring(g, 30 * s, 0, t - 0.2 - i * 0.12, { r0: 30 * s, r1: 160 * s, w: 6 * s, life: 0.35, c1: E[0], c2: E[1], sy: 0.62 });
+    for (let i = 0; i < 1; i++) H.ring(g, 30 * s, 0, t - 0.2 - i * 0.12, { r0: 30 * s, r1: 160 * s, w: 6 * s, life: 0.35, c1: E[0], c2: E[1], sy: 0.62 });
     H.smoke(g, 4202, t - 0.2, { n: c.smoke * 1.5, x: 120 * s, y: 0, dir: 0, spread: 0.9, speed: 150 * s, rise: 20 * s, size: 30 * s, life: 0.8, col: '#b58a5a', alpha: 0.4, stagger: 0.4 });
     const ar = H.cl((t - 0.2) / 0.2) * H.cl((1.2 - t) / 0.3); plinth(g, t, 0, 0, 55 * s, s, S.PAL.steel, ar); H.glow(g, 0, -40 * s, 60 * s, S.PAL.steel[0], 0.3 * ar);
     return { shake: c.shake * 0.5 * a, zoom: 0, flash: 0 }; });
@@ -178,7 +178,7 @@
     notes(g, 6502, t, 140 * s, -60 * s, 8, s, Gd, H.cl((t - 0.2) / 0.1) * H.cl((0.9 - t) / 0.3), 200); if (t > 0.2 && t < 0.5) H.distort(g, o.src, 150 * s, -45 * s, 140 * s, 80 * s, c.distort, t); return { shake: c.shake * 0.5 * a, zoom: 0, flash: 0 }; });
   add('c66', 'ดนตรี', 'กลองกระแทก', 1.2, { shake: [15, 0, 25, 'จอสั่น (px)'], zoom: [0.1, 0, 0.2, 'ซูมกระแทก'] }, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, Gd = pal(P, 'gold', o), cam = cam0(Gd); fwd(g, x, y, f); H.obj(g, o, 30 * s, -25 * s, 24 * s, 'กลองใหญ่');
     gather(g, t, 30 * s, -70 * s, 0.25, s, X(c, { embers: 8 }), Gd, 6600); camHit(cam, c, slam(g, t - 0.25, 30 * s, 0, 154 * s, s, c, Gd, 6601, o), 1.5, 1);
-    for (let i = 0; i < 3; i++) H.ring(g, 30 * s, -25 * s, t - 0.25 - i * 0.05, { r0: 20 * s, r1: 140 * s, w: 5 * s, life: 0.35, c1: Gd[0], c2: Gd[1], sy: 1 }); notes(g, 6602, t - 0.25, 30 * s, -60 * s, 6, s, Gd, H.cl(1 - (t - 0.25) / 0.8) * (t > 0.25)); return cam; });
+    for (let i = 0; i < 1; i++) H.ring(g, 30 * s, -25 * s, t - 0.25 - i * 0.05, { r0: 20 * s, r1: 140 * s, w: 5 * s, life: 0.35, c1: Gd[0], c2: Gd[1], sy: 1 }); notes(g, 6602, t - 0.25, 30 * s, -60 * s, 6, s, Gd, H.cl(1 - (t - 0.25) / 0.8) * (t > 0.25)); return cam; });
   add('c67', 'ดนตรี', 'เวทีศักดิ์สิทธิ์', 6.3, { T: [6, 2, 12, 'เวลา (วิ)'] }, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, Gd = pal(P, 'gold', o), T = (o.T || c.T) + 0.3, R = 179 * s; fwd(g, x, y, f);
     slam(g, t, 0, 0, R, s, X(c, { sparks: c.sparks * 0.5, smoke: c.smoke * 0.4 }), Gd, 6700, o); zone(g, t, T, 0, 0, R, s, c, Gd, 6701);
     const a = live(t, T, 0.3, 0.6); g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const u = i * PI / 2 + t * 0.4; const lx = Math.cos(u) * R * 0.85, ly = Math.sin(u) * R * 0.52; const gr = g.createLinearGradient(lx, ly - 220 * s, lx, ly); gr.addColorStop(0, H.rgba(Gd[0], 0)); gr.addColorStop(1, H.rgba(Gd[0], 0.35)); g.fillStyle = gr; g.beginPath(); g.moveTo(lx - 8 * s, ly - 220 * s); g.lineTo(lx + 8 * s, ly - 220 * s); g.lineTo(lx + 30 * s, ly); g.lineTo(lx - 30 * s, ly); g.fill(); } g.restore();   // spotlights
@@ -435,7 +435,7 @@
       camHit(cam, c, fist(g, tt, X1, -45 * s, s, c, last ? R : St, 12510 + i, last ? 1.5 : 0.8), last ? 1.4 : 0.6, last); });
     H.parts(g, 12520, t - 0.7, { n: 14, x: X1, y: -45 * s, dir: 0, spread: 0.8, speed: 300 * s, drag: 1.2, grav: 1200 * s, life: 0.7, size: 3.4 * s, kind: 'ember', c1: '#c0182c', c2: '#ff5a6a', add: false }); return cam; });
   add('c126', 'คอสเพลย์', 'หอนเรียกฝูง', 10, { T: [10, 2, 15, 'เวลา (วิ)'] }, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, Sh = pal(P, 'shadow', o), T = o.T || c.T; fwd(g, x, y, f);
-    if (t < 0.6) { for (let i = 0; i < 3; i++) H.ring(g, 10 * s, -90 * s, t - i * 0.12, { r0: 10 * s, r1: 90 * s, w: 4 * s, life: 0.4, c1: S.PAL.steel[0], c2: S.PAL.steel[1] }); H.glow(g, 10 * s, -95 * s, 50 * s, S.PAL.steel[0], H.cl(1 - t / 0.5)); }
+    if (t < 0.6) { for (let i = 0; i < 1; i++) H.ring(g, 10 * s, -90 * s, t - i * 0.12, { r0: 10 * s, r1: 90 * s, w: 4 * s, life: 0.4, c1: S.PAL.steel[0], c2: S.PAL.steel[1] }); H.glow(g, 10 * s, -95 * s, 50 * s, S.PAL.steel[0], H.cl(1 - t / 0.5)); }
     [[-60, -45], [-60, 45]].forEach((q, i) => { puff(g, t - 0.4, q[0] * s, q[1] * s, 50 * s, s, X(c, { smoke: c.smoke * 0.6 }), '#2a2040', 12600 + i, 0.6); const a = t > 0.5 ? live(t - 0.5, T - 0.5, 0.2, 0.5) : 0;
       g.save(); g.globalAlpha = a; H.glow(g, q[0] * s, (q[1] - 25) * s, 45 * s, Sh[0], 0.4); H.parts(g, 12602 + i, t % 0.8, { n: 6, x: q[0] * s, y: (q[1] - 25) * s, dir: PI, spread: 0.4, speed: 60 * s, drag: 0.5, grav: -20 * s, life: 0.8, size: 4 * s, kind: 'ember', c1: Sh[0], c2: Sh[2], add: false, stagger: 0.8 }); g.restore(); H.obj(g, o, q[0] * s, (q[1] - 25) * s, 20 * s, 'หมาป่าเงา'); });
     if (t > 0.5) { g.save(); g.globalAlpha = live(t - 0.5, T - 0.5); H.parts(g, 12610, t % 0.5, { n: 5, x: 20 * s, y: -30 * s, dir: PI, spread: 0.2, speed: 500 * s, drag: 3, life: 0.25, size: 1.6 * s, kind: 'line', c1: S.PAL.steel[1], stretch: 2, stagger: 0.5 }); g.restore(); } return null; });

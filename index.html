@@ -171,7 +171,7 @@
 <script src="rigspr/rig.js"></script>
 <script src="rigspr/rig_hero.js"></script>
 <script src="classfx.js?v=73"></script>
-<script src="skfx/skfx.js?v=2"></script><script src="skfx/effects.js?v=2"></script><script src="skfx/effects2.js?v=3"></script><script src="skfx/effects3.js?v=1"></script><script src="skfx/effectsT.js?v=1"></script><script src="fx3.js?v=14"></script>
+<script src="skfx/skfx.js?v=2"></script><script src="skfx/effects.js?v=2"></script><script src="skfx/effects2.js?v=4"></script><script src="skfx/effects3.js?v=2"></script><script src="skfx/effectsT.js?v=1"></script><script src="fx3.js?v=15"></script>
 <script src="gptfx.js"></script>
 <script src="passive/data.js?v=3"></script>
 <script src="passive/fx.js?v=1"></script>
@@ -563,7 +563,7 @@
     rollCd = Math.max(0, rollCd - dt);
     for (let i = ghosts.length - 1; i >= 0; i--) if ((ghosts[i].a -= dt * 2.2) <= 0) ghosts.splice(i, 1);
     const R = hero.roll; if (!R) return;
-    R.t += dt; const sp = 3 * 51.2 / R.T, nx = hero.x + R.vx * sp * dt, ny = hero.y + R.vy * sp * dt * 0.85;
+    R.t += dt; const sp = 3 * 51.2 / R.T * (rp.pos === 'vault' ? 1.5 : 1), nx = hero.x + R.vx * sp * dt, ny = hero.y + R.vy * sp * dt * 0.85;
     if (walk(nx, ny)) { hero.x = nx; hero.y = ny; } else if (walk(nx, hero.y)) hero.x = nx; else if (walk(hero.x, ny)) hero.y = ny;
     if ((R.g = (R.g || 0) + dt) > 0.05) { R.g = 0; ghosts.push({ x: hero.x, y: hero.y, f: hero.face, t: hero.t, a: 0.45 }); }
     if (R.t >= R.T + 0.08) hero.roll = null;
@@ -669,7 +669,8 @@
   // 8 skills, job level 1-30 gives 1 skill point a level, every skill has 10 levels, so points never cover all (docs/CLASS_SKILLS_TH.md).
   // No hold-to-charge skills. Effects are code-drawn cartoon shapes (thick outline, flat colour) until painted ones exist. Numbers are a first guess. ----
   const JOB_MAX = 30, jobNeed = l => Math.round(xpNeed(l) * 0.5), pc = x => Math.round(x * 100) + '%', TY = { a: 'กดใช้', p: 'ติดตัว', b: 'บัฟ' };
-  const slv = id => isClubP(id) ? Math.min(10, 1 + Math.floor(rp.jl / 3)) : gemLv(id), lvK = id => 1 + 0.08 * (Math.max(1, slv(id)) - 1), L1 = id => Math.max(1, slv(id));
+  const BALK = {"achain": 0.864, "afan": 0.75, "aflask": 1.026, "amark": 1.129, "apierce": 0.75, "apin": 1.129, "apoison": 1.026, "arain": 0.864, "c100": 0.875, "c101": 1.083, "c102": 1.083, "c103": 1.056, "c104": 1.056, "c105": 0.882, "c106": 0.882, "c107": 1.455, "c108": 1.455, "c110": 0.942, "c111": 0.73, "c112": 0.73, "c113": 1.056, "c114": 1.056, "c115": 0.569, "c116": 0.569, "c118": 2.2, "c119": 0.759, "c120": 0.759, "c122": 1.228, "c123": 1.047, "c125": 0.809, "c126": 0.809, "c127": 1.18, "c128": 1.18, "c41": 1.411, "c42": 1.411, "c43": 1.821, "c44": 1.821, "c45": 0.722, "c46": 0.722, "c47": 0.761, "c48": 0.761, "c57": 0.81, "c58": 0.81, "c59": 0.729, "c60": 0.729, "c61": 0.512, "c62": 0.512, "c64": 2.2, "c65": 0.965, "c66": 0.965, "c67": 0.662, "c68": 0.662, "c69": 0.536, "c73": 1.944, "c75": 1.049, "c77": 0.635, "c78": 0.635, "c79": 1.503, "c80": 1.503, "c81": 0.708, "c82": 0.708, "c83": 1.079, "c86": 1.177, "c87": 0.788, "c88": 0.788, "c89": 1.35, "c90": 1.35, "c91": 1.944, "c92": 1.944, "c93": 0.898, "c95": 0.572, "c97": 1.246, "c98": 1.246, "c99": 0.875, "catch": 1.355, "curve": 1.015, "dash": 1.187, "dbl": 1.187, "finale": 1.523, "fireball": 1.015, "grind": 1.347, "homerun": 1.496, "kflip": 1.523, "lacer": 0.565, "liner": 0.729, "ollie": 1.347, "pcurtain": 0.837, "pduo": 0.784, "pgiant": 0.784, "pitch": 1.496, "pstring": 1.412, "psum": 1.412, "ptroupe": 0.837, "puppet": 1.52, "pweb": 1.52, "reave": 0.565, "shcrush": 1.999, "slong": 1.065, "srail": 0.615, "sramp": 0.615, "sspin": 1.065, "swing": 0.729};   // damage balance per crystal (work/clubs2/bench.py)
+  const slv = id => isClubP(id) ? Math.min(10, 1 + Math.floor(rp.jl / 3)) : gemLv(id), lvK = id => (1 + 0.08 * (Math.max(1, slv(id)) - 1)) * (BALK[id] || 1), L1 = id => Math.max(1, slv(id));
   const FL = [{ n: 'เลือด', hp: 0.4, mp: 0, c: '#e8483a', k: 'z' }, { n: 'มานา', hp: 0, mp: 0.5, c: '#3a8ae8', k: 'x' }, { n: 'ผสม', hp: 0.2, mp: 0.25, c: '#b05ae0', k: 'c' }];
   const OLDFX = new URLSearchParams(location.search).get('fx') === 'old';
   // owner 2026-12-09: every old skill effect is reset; new effects = fx3.js (light by code, objects = his pictures). ?fx=old = the old classfx look
@@ -866,12 +867,14 @@
   // Built from work/clubs2/block.js by work/clubs2/insert.py (edit there). Effects = skfx/effects3.js 'c<card>' played through fx3.js genPlay.
   // Numbers = the cards' level-1 values × lvK (level 10 ≈ ×1.72). Club / position mechanics are simplified (see docs/CLUBS2_BUILT_TH.md).
   var MM = 51.2, C2 = { page: 0, note: 0, clap: 0, stk: 0, stkT: 0, rage: 0, rageT: 0, chi: 0, chiT: 0, sci: 0, el: '', suit: 0, suitK: '', imm: 0, cheer: 0, cheerK: 0, rite: 0, riteK: 0, venom: 0,
-    scrumT: 0, scrumN: 0, shield: 0, shieldT: 0, invis: 0, sure: 0, jug: 0, ehist: '', estk: 0, vaultT: 0, chronoT: 0, lastT: null, lastN: 0, hist: [], histT: 0 };
+    scrumT: 0, scrumN: 0, shield: 0, shieldT: 0, invis: 0, sure: 0, jug: 0, ehist: '', estk: 0, vaultT: 0, chronoT: 0, lastT: null, lastN: 0, hist: [], histT: 0, mag: 8, pumpT: 0, pumped: 0, still: 0, sx: 0, sy: 0, backT: 0, javB: 0, far: 0, psnT: 0, lastClub: '', rgT: 0, chiG: 0, inv: 0, smG: 0 };
   var TB = {}, DEP = [], PUSH = [];
   const tbSet = (k, v, T) => { TB[k] = [v, T]; };
   function tbv(k) { if (!TB) return 0; const b = TB[k]; return (b && b[1] > 0 ? b[0] : 0) + c2pt(k); }
   function c2pt(k) { if (!C2 || !DEP) return 0; let v = 0; const c = rp.club, p = rp.pos;
     if (k === 'dmg') { if (p === 'berserk') v += 2 * C2.rage; if (c === 'weight') v += 4 * C2.stk; if (c === 'cosplay' && C2.suit > 0) v += 2 * C2.imm; if (p === 'vault' && C2.vaultT > 0) v += 20; if (p === 'elem') v += 10 * C2.estk; }
+    if (k === 'critx' && p === 'killer') v += 20; if (k === 'crit' && ((p === 'killer' && C2.psnT) || (p === 'jchamp' && C2.far))) v += p === 'killer' ? 10 : 20; if (k === 'eva' && p === 'joker') v += 10;
+    if (p === 'titan') v += { aoe: 20, 'hp%': 10 }[k] || 0;
     if (C2.suit > 0) { const s = C2.suitK;
       if (s === 'bear') v += { 'hp%': 30, arm: 80, spd: -10 }[k] || 0; else if (s === 'wolf') v += { aspd: 20, spd: 15, crit: 10 }[k] || 0; else if (s === 'bird') v += { eva: 10, 'mp%': 30 }[k] || 0; else v += { aspd: 10, spd: 10 }[k] || 0; }
     if (k === 'crit' && p === 'singer' && DEP.some(z => z.kind === 'stage' && Math.hypot(hero.x - z.x, (hero.y - z.y) / 0.7) < z.r)) v += 10;
@@ -888,18 +891,27 @@
   function c2hit(list, mult, stun, ho, cb) { let n = 0; const k3 = third3();
     if (C2.cheer > 0 && list.length) { mult *= 1 + C2.cheerK; C2.cheer--; }
     if (C2.rite > 0 && list.length) { mult *= 1 + C2.riteK; C2.rite--; }
+    if (C2.pumped && list.length) { mult *= 1.3; C2.pumped = 0; } if (rp.pos === 'tactic' && C2.still >= 1 && list.length) { mult *= 1.2; C2.still = 0; }
+    if (C2.backT > 0) mult *= 1.25; if (C2.javB && list.length && C2.thr) { mult *= 1.25; C2.javB = 0; }
     for (const m of list) { if (!alive(m)) continue; let k = mult * k3;
       if (rp.pos === 'kicker' && m.c2burn > 0) k *= 1.1; if (rp.pos === 'witch' && m.wind > 0) k *= 1.3; if (rp.pos === 'chem') k *= 1 + 0.05 * c2nst(m);
       if (rp.pos === 'muay') { if (C2.lastT === m) C2.lastN = Math.min(5, C2.lastN + 1); else { C2.lastT = m; C2.lastN = 0; } k *= 1 + 0.05 * C2.lastN; }
-      if (C2.sure > 0) tbSet('crit', 3000, 0.05);
-      const [d, c] = skDmg(k); hitMon(m, d, c, stun == null ? 1 : stun); CFX.hit(m.x, m.y, m.d.h * 15, Object.assign({ crit: c, f: hero.face }, ho)); n++; if (n === 1) gemHit(m, k3);
-      if (c && rp.club === 'drama') C2.clap = Math.min(5, C2.clap + 1);
-      if (rp.club === 'kungfu') { C2.chi = Math.min(5, C2.chi + 0.34); C2.chiT = 4; }
-      if (rp.club === 'cosplay' && C2.suit > 0) C2.imm = Math.min(10, C2.imm + 1);
-      if (rp.pos === 'berserk') { C2.rage = Math.min(10, C2.rage + 0.5); C2.rageT = 3; }
-      if (rp.pos === 'ritual' && rp.hp < maxHp() / 2) rp.hp = Math.min(maxHp(), rp.hp + d * 0.03);
+      if (C2.sure > 0) tbSet('crit', 3000, 0.05); C2.psnT = m.c2psn > 0 || m.psn > 0; C2.far = D2(m, hero.x, hero.y) > 307;
+      const [d, c] = skDmg(k); C2.psnT = 0; C2.far = 0; if (rp.club === 'rugby') stagger(m, d * 0.6, 1); hitMon(m, d, c, stun == null ? 1 : stun); CFX.hit(m.x, m.y, m.d.h * 15, Object.assign({ crit: c, f: hero.face }, ho)); n++; if (n === 1) gemHit(m, k3);
+      if (rp.pos === 'invoker' && C2.chi >= 5) { const e = C2.inv++ % 3; if (e === 0) pushM(m, 60, hero.x, hero.y); else if (e === 1) slowM(m, 2); else stunM(m, 0.3); }
+      if (rp.pos === 'smith' && m.c2burn > 0 && !C2.smG) { C2.smG = 1; C2.stk = Math.min(5, C2.stk + 1); C2.stkT = 5; }
       if (cb) cb(m, d, c); }
+    C2.smG = 0;
     if (n && C2.sure > 0) C2.sure = 0; addCombo(n ? 1 : 0); return n; }
+  // every landed hit (basic attacks, skills, minions): club counters
+  function c2mon(m, d, crit) { if (!rp || m.ally || C2.inDot) return; m._c2h = T;
+    if (C2.venom > 0 && (m.c2d || []).filter(q => q.kind === 'poison').length < 10) dot(m, (0.1 + 0.0055 * (L1('c76') - 1)) * (BALK.c76 || 1), 4, 'poison'); const c = rp.club, p = rp.pos;
+    if (crit && c === 'drama') C2.clap = Math.min(5, C2.clap + 1);
+    if (c === 'kungfu' && C2.chiG <= 0) { C2.chiG = 0.35; C2.chi = Math.min(5, C2.chi + 1); C2.chiT = 4; }
+    if (c === 'cosplay' && C2.suit > 0) C2.imm = Math.min(10, C2.imm + 1);
+    if (p === 'berserk' && C2.rgT <= 0) { C2.rgT = 0.3; C2.rage = Math.min(10, C2.rage + 1); C2.rageT = 3; }
+    if (p === 'ritual' && rp.hp < maxHp() / 2) rp.hp = Math.min(maxHp(), rp.hp + d * 0.03); }
+  function c2dodge() { if (rp.club === 'drama') C2.clap = Math.min(5, C2.clap + 1); if (rp.pos === 'joker') rp.mp = Math.min(maxMp(), rp.mp + maxMp() * 0.03); }
   const dmgTxt = (m, txt, c) => pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 34, t: -0.1, txt, c });
   function dot(m, mult, T, kind) { if (!alive(m)) return; (m.c2d || (m.c2d = [])).push({ t: T * (1 + (rp.pos === 'chem' ? 25 : 0) / 100 + (rp.pos === 'smith' && kind === 'fire' ? 0.5 : 0)), k: 1, mult: mult * (1 + pt('dot') / 100), kind });
     if (kind === 'fire') m.c2burn = Math.max(m.c2burn || 0, T); if (kind === 'poison') m.c2psn = Math.max(m.c2psn || 0, T); }
@@ -913,22 +925,29 @@
   const moveHero = (x, y) => { if (walk(x, y)) { hero.x = x; hero.y = y; return 1; } return 0; };
   function dashTo(L, f) { const x0 = hero.x; let len = 0; while (len < L && walk(hero.x + f * (len + 10), hero.y)) len += 10; hero.x = x0 + f * len; return len; }
   // things left on the ground: z = {kind, x, y, r, T, every, fn, end, gone}; dep() caps the count by kind
-  function dep(z, cap) { z.t = 0; z.tick = z.first != null ? z.first : (z.every || 0); z.T *= 1 + (pt('dep') + (rp.pos === 'drummer' || rp.pos === 'tactic' || rp.pos === 'storm' ? 30 : 0)) / 100;
+  function dep(z, cap) { z.t = 0; z.tick = z.first != null ? z.first : (z.every || 0); if (!z.raw) z.T *= 1 + (pt('dep') + (rp.pos === 'drummer' || rp.pos === 'tactic' || rp.pos === 'storm' ? 30 : 0)) / 100;
     if (cap) { const same = DEP.filter(q => q.kind === z.kind); while (same.length >= cap + (rp.pos === 'drummer' || rp.pos === 'stage' ? 1 : 0)) { const q = same.shift(); q.gone = 1; DEP.splice(DEP.indexOf(q), 1); } }
     DEP.push(z); return z; }
+  const after2 = (t, fn) => dep({ kind: 'later', raw: 1, x: 0, y: 0, T: t, end: () => fn(), mod: GX });
   const follow = z => { z.follow = 1; return z; };
   const SUMT = T => T * (1 + (pt('sumT') + (rp.pos === 'tale' ? 30 : 0)) / 100) + (rp.pos === 'cheerpos' ? 2 : 0);
   // club mechanic when a crystal is cast (before its go())
   function c2cast(S) { if (!S.c2) return; const c = rp.club;
     if (C2.suit > 0 && S.id !== 'c121') {}
-    if (rp.pos === 'chrono' && C2.chronoT <= 0 && S.cd) { C2.chronoT = 10; setTimeout(() => { cdS[S.id] = 0; pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.2, txt: 'ย้อนคูลดาวน์!', c: '#6fffd0' }); }, 50); }
-    if (c === 'library') { if (C2.page >= 5) { C2.page = 0; tbSet('dmg', 60, 1.4); pops.push({ x: hero.x, y: hero.y, z: HP * 1.45, t: -0.2, txt: 'บุ๊กมาร์กครบ!', c: '#ffd98a', big: 1 }); } else C2.page++; }
+    if (rp.pos === 'chrono' && C2.chronoT <= 0 && S.cd) { C2.chronoT = 10; after2(0.05, () => { cdS[S.id] = 0; pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.2, txt: 'ย้อนคูลดาวน์!', c: '#6fffd0' }); }, 50); }
+    if (c === 'library' && S.spell) { if (C2.page >= 5) { C2.page = 0; pops.push({ x: hero.x, y: hero.y, z: HP * 1.45, t: -0.2, txt: 'บุ๊กมาร์กครบ! ร่ายซ้ำ', c: '#ffd98a', big: 1 }); const mod = GX, re = () => { if (deadT > 0) return; if (skill || busy) return after2(0.12, re); withGX(mod, () => S.go()); }; after2(0.2, re); } else C2.page++; }
     if (c === 'music') { if (C2.note >= 4) { C2.note = 0; tbSet('dmg', 50, 1.4); heal(0.05); pops.push({ x: hero.x, y: hero.y, z: HP * 1.45, t: -0.2, txt: 'คอร์ดครบ!', c: '#ffc94a', big: 1 }); } else C2.note++; }
     if (c === 'drama' && C2.clap >= 5) { C2.clap = 0; C2.sure = 1; tbSet('aspd', 20, 1.5); pops.push({ x: hero.x, y: hero.y, z: HP * 1.45, t: -0.2, txt: 'เสียงปรบมือ!', c: '#ff7ad0', big: 1 }); }
+    C2.thr = !!S.thr; if (S.ammo && rp.club === 'airgun') { C2.mag -= S.ammo; if (C2.mag <= 0) { C2.mag = 0; C2.pumpT = 0.6; pops.push({ x: hero.x, y: hero.y, z: HP * 1.3, t: 0.1, txt: 'ปั๊ม!', c: '#d6e8ff' }); } }
+    if (c === 'council') { const k = clubOf(S.id); if (k && C2.lastClub && k !== C2.lastClub) { tbSet('dmg', 20, 1.6); pops.push({ x: hero.x, y: hero.y, z: HP * 1.45, t: -0.2, txt: 'ลงมติ!', c: '#ffe08a' }); } C2.lastClub = k; }
     if (c === 'weight' && S.heavy) { C2.stk = Math.min(5, C2.stk + 1); C2.stkT = 5; }
     if (c === 'science' && S.el) { if (C2.sci >= 5) { C2.sci = 0; rp.mp = Math.min(maxMp(), rp.mp + S.mp); tbSet('aoe', 50, 1.5); tbSet('dmg', 30, 1.5); pops.push({ x: hero.x, y: hero.y, z: HP * 1.45, t: -0.2, txt: 'ประจุเต็ม!', c: '#6fffd0', big: 1 }); }
       else if (S.el !== C2.el) C2.sci++; C2.el = S.el; }
     if (rp.pos === 'elem' && S.el) { if (S.el !== C2.ehist) C2.estk = Math.min(3, C2.estk + 1); else C2.estk = 0; C2.ehist = S.el; } }
+  function clubOf(id) { for (const k in CLUBG) if (CLUBG[k].includes(id)) return k; for (const p in POSG) if (POSG[p].includes(id)) for (const k in POS_ALL) if (POS_ALL[k].some(q => q.id === p)) return k; return ''; }
+  // javelins stay in the ground 6 s (max 3): walk over one = mana back + next throw +25% (champion: throw cooldowns −1 s)
+  function jav(x, y) { if (rp.club !== 'javelin') return; dep({ kind: 'jav', raw: 1, x, y, T: 6, fn: z => { if (!z.got && Math.hypot(hero.x - z.x, hero.y - z.y) < 50) { z.got = 1; z.T = 0; rp.mp = Math.min(maxMp(), rp.mp + maxMp() * 0.03); C2.javB = 1;
+      if (rp.pos === 'jchamp') for (const id of ['c105', 'c107', 'c110']) if (cdS[id] > 0) cdS[id] = Math.max(0, cdS[id] - 1); pops.push({ x: hero.x, y: hero.y, z: HP * 1.3, t: 0, txt: 'เก็บแหลน', c: '#ffe0a0' }); } } }, 3); }
   // hero takes damage (after armour): shields, decoys, counters. Returns what is left
   function c2hurt(dmg) { if (C2.invis > 0) return 0;
     if (rp.pos === 'jugg') { C2.jug = Math.min(10, C2.jug + 1); tbSet('arm', 12 * C2.jug, 4); }
@@ -943,16 +962,26 @@
     for (const k in TB) TB[k][1] -= dt;
     if ((C2.rageT -= dt) < 0 && C2.rage > 0) C2.rage = Math.max(0, C2.rage - dt); if ((C2.chiT -= dt) < 0 && C2.chi > 0) C2.chi = Math.max(0, C2.chi - dt * 0.25);
     if ((C2.stkT -= dt) < 0) C2.stk = 0; if (C2.suit > 0 && (C2.suit -= dt) <= 0) { C2.suit = 0; cdS.c121 = 4; } if (C2.suit <= 0 && C2.imm > 0) C2.imm = Math.max(0, C2.imm - dt);
-    for (const k of ['scrumT', 'invis', 'venom', 'vaultT', 'chronoT']) if (C2[k] > 0) C2[k] -= dt;
+    for (const k of ['scrumT', 'invis', 'venom', 'vaultT', 'chronoT', 'backT', 'rgT', 'chiG']) if (C2[k] > 0) C2[k] -= dt;
+    if (C2.pumpT > 0 && (C2.pumpT -= dt) <= 0) { C2.mag = 8; C2.pumped = 1; }
+    if (Math.hypot(hero.x - C2.sx, hero.y - C2.sy) < 2) C2.still += dt; else C2.still = 0; C2.sx = hero.x; C2.sy = hero.y;
     if (C2.shieldT > 0 && (C2.shieldT -= dt) <= 0) C2.shield = 0;
     if ((C2.histT -= dt) <= 0) { C2.histT = 0.1; C2.hist.push({ x: hero.x, y: hero.y, hp: rp.hp }); if (C2.hist.length > 31) C2.hist.shift(); }
     for (let i = PUSH.length - 1; i >= 0; i--) { const p = PUSH[i], m = p.m; p.t -= dt; const nx = m.x + p.vx * dt, ny = m.y + p.vy * dt; if (!m.dead && walk(nx, ny)) { m.x = m.tx = nx; m.y = m.ty = ny; } if (p.t <= 0 || m.dead) PUSH.splice(i, 1); }
-    for (const m of mons) { if (m.dead) { if (m.c2onKill && !m._c2k) { m._c2k = 1; m.c2onKill(m); } continue; }
+    for (const m of mons) { if (m.dead) { if (!m._c2k) { m._c2k = 1; if (m.c2onKill) m.c2onKill(m); if (rp.pos === 'shadowk' && m._c2h > T - 1) { C2.chi = Math.min(5, C2.chi + 1); C2.chiT = 4; } } continue; } m._c2k = 0;
       if (m.slowT > 0) m.slowT -= dt; if (m.vulT > 0) m.vulT -= dt; if (m.missT > 0) m.missT -= dt; if (m.c2burn > 0) m.c2burn -= dt; if (m.c2psn > 0) m.c2psn -= dt;
-      if (m.c2d && m.c2d.length) for (let i = m.c2d.length - 1; i >= 0; i--) { const d = m.c2d[i]; d.t -= dt; d.k -= dt; if (d.k <= 0) { d.k += 1; const [v] = skDmg(d.mult); hitMon(m, v, false, 0.1); if (m.dead) break; } if (d.t <= 0) m.c2d.splice(i, 1); } }
+      if (m.c2d && m.c2d.length) for (let i = m.c2d.length - 1; i >= 0; i--) { const d = m.c2d[i]; d.t -= dt; d.k -= dt; if (d.k <= 0) { d.k += 1; const [v] = skDmg(d.mult); C2.inDot = 1; hitMon(m, v, false, 0.1); C2.inDot = 0; if (m.dead) break; } if (d.t <= 0) m.c2d.splice(i, 1); } }
     for (let i = DEP.length - 1; i >= 0; i--) { const z = DEP[i]; z.t += dt; if (z.follow) { z.x = hero.x; z.y = hero.y; }
       if (z.t >= z.T || deadT > 0) { z.gone = 1; DEP.splice(i, 1); if (z.end) withGX(z.mod, () => z.end(z)); continue; }
       if (z.every) { z.tick -= dt; if (z.tick <= 0) { z.tick += z.every; withGX(z.mod, () => z.fn(z)); } } else if (z.fn) z.fn(z, dt); } }
+  function c2draw(g, X, Y, s) { if (deadT > 0) return; const c = rp.club, p = rp.pos; let n = 0, mx = 0, col = '#ffd98a', ch = '';
+    if (c === 'library') { n = C2.page; mx = 5; col = '#f3e3b8'; ch = '▮'; } else if (c === 'music') { n = C2.note; mx = 4; col = '#ffd34a'; ch = '♪'; } else if (c === 'drama') { n = C2.clap; mx = 5; col = '#ff9ad8'; ch = '✦'; }
+    else if (c === 'weight') { n = C2.stk; mx = 5; col = '#ffb070'; ch = '▲'; } else if (c === 'kungfu') { n = Math.floor(C2.chi); mx = 5; col = '#8ff0c8'; ch = '●'; } else if (c === 'science') { n = C2.sci; mx = 5; col = '#7ff3ff'; ch = '◆'; }
+    else if (c === 'cosplay' && (C2.suit > 0 || C2.imm > 0)) { n = Math.floor(C2.imm); mx = 10; col = '#ffd36a'; ch = '♥'; } else if (c === 'airgun') { n = C2.mag; mx = 8; col = C2.pumpT > 0 ? '#8aa0c0' : '#d6e8ff'; ch = '|'; }
+    if (p === 'berserk') { n = Math.floor(C2.rage); mx = 10; col = '#ff5a4a'; ch = '▮'; }
+    if (!mx) return; const x0 = X(hero.x), y0 = Y(hero.y) - HP * 1.32 * s, w = 11 * dpr;
+    g.save(); g.font = `900 ${Math.round(12 * dpr)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 3 * dpr; g.strokeStyle = 'rgba(30,14,6,.8)';
+    for (let i = 0; i < mx; i++) { const x = x0 + (i - (mx - 1) / 2) * w; g.globalAlpha = i < n ? 1 : 0.28; g.fillStyle = i < n ? col : '#ffffff'; g.strokeText(ch, x, y0); g.fillText(ch, x, y0); } g.restore(); }
   function c2clear() { DEP.length = 0; PUSH.length = 0; C2.suit = 0; C2.shield = 0; }
   const ANIM = { a: [[0, 'attack1']], s: [[0, 'attack2']], h: [[0, 'attack3']], b: [[0, 'buff']], c: [[0, 'buff'], [0.3, 'attack3']] };
   // skill maker: K(id, name, type, cd, mp, pos, desc, anim, dur, events(v) -> [[t, fn]], extra)
@@ -1016,7 +1045,7 @@
     // library (57-64)
     K('c57', 'หน้ากระดาษบินว่อน', 'a', 2, 8, null, v => 'หน้ากระดาษ 3 แผ่นบินหาเป้าคนละตัวใน 8 เมตร แผ่นละ ' + P(0.65 * v), 's', 0.5, v => [[0.02, () => fx('c57')], [0.35, () => { const ex = new Set(); for (let i = 0; i < 3; i++) { const m = nearest(hero.x, hero.y, 410, ex) || [...ex][0]; if (!m) break; ex.add(m); c2hit([m], 0.65 * v, 0.4, { light: 1 }); } }]], { spell: 1 }),
     K('c58', 'หนังสือทับ', 'a', 6, 14, null, v => 'หนังสือยักษ์ตกทับจุดเล็งวง 2.5 เมตร ' + P(1.9 * v), 'b', 0.7, v => { const p = spot(410); return [[0.02, () => fx('c58', { tx: p.x - hero.face * 40, ty: p.y })], [0.5, () => { c2hit(inC(p.x, p.y, 128), 1.9 * v, 2, { big: 1, kind: 'blunt' }); shk = Math.max(shk, 0.2); }]]; }, { spell: 1 }),
-    K('c59', 'เปิดเรื่องอัศวิน', 'b', 18, 22, 'tale', v => 'อัศวินกระดาษ 2 ตัวออกมาสู้ 20 วินาที ตีครั้งละ ' + P(0.65 * v), 'b', 0.6, v => [[0.02, () => fx('c59')], [0.4, () => { minGone('knight'); summon('spirit', 2, SUMT(20), 'knight', 0.65 * v); }]], { spell: 1 }),
+    K('c59', 'เปิดเรื่องอัศวิน', 'b', 18, 22, 'tale', v => 'อัศวินกระดาษ 2 ตัวออกมาสู้ 20 วินาที ตีครั้งละ ' + P(0.65 * v), 'b', 0.6, v => [[0.02, () => fx('c59')], [0.4, () => { minGone('knight'); summon('spirit', 2, SUMT(20), 'knight', 0.65 * v); if (rp.pos === 'tale') after2(SUMT(20), () => { C2.page = Math.min(5, C2.page + 2); }); }]], { spell: 1 }),
     K('c60', 'มังกรกระดาษ', 'b', 16, 20, 'tale', v => 'มังกรกระดาษบินวน 10 วินาที พ่นไฟใส่มอนใกล้สุดทุก 1.5 วินาที ' + P(0.8 * v) + ' + เผา 2 วินาที', 'b', 0.4, v => [[0.05, () => { const T = SUMT(10); fx('c60', { T }); dep(follow({ kind: 'dragon', x: hero.x, y: hero.y, T, every: 1.5, first: 0.8, fn: () => { const m = nearest(hero.x, hero.y, 210); if (m) { fx('fireball', { tx: m.x, ty: m.y }); c2hit([m], 0.8 * v, 0.5, { light: 1 }, mm => dot(mm, 0.15 * v, 2, 'fire')); } }, mod: GX })); }]], { spell: 1, el: 'fire' }),
     { id: 'c61', n: 'หน้าตำราธาตุ', t: 'a', cd: 1.5, mp: 10, pos: 'elem', c2: 1, spell: 1, d: () => 'สลับธาตุทุกครั้ง: ไฟระเบิดวง 2 ม. · น้ำแข็งพุ่งตรง 8 ม. ทะลุ · สายฟ้าเด้ง 3 ตัว ' + P(1.1 * lvK('c61')) + ' (ถัดไป: ' + ['ไฟ', 'น้ำแข็ง', 'สายฟ้า'][(C2.e61 || 0) % 3] + ')',
       get el() { return ['fire', 'ice', 'bolt'][(C2.e61 || 0) % 3]; },
@@ -1034,7 +1063,7 @@
     K('c66', 'กลองกระแทก', 'a', 6, 12, null, v => 'ตีกลองลงพื้น คลื่นวงรอบตัว 3 เมตร ' + P(2.4 * v), 'h', 0.7, v => [[0.02, () => fx('c66')], [0.4, () => { c2hit(inC(hero.x, hero.y, 154), 2.4 * v, 2, { big: 1, kind: 'blunt' }); shk = Math.max(shk, 0.2); }]], { heavy: 1 }),
     K('c67', 'เวทีศักดิ์สิทธิ์', 'b', 12, 16, 'singer', v => 'เวทีแสงวง 3.5 เมตร 6 วินาที มอนบนเวทีโดน ' + P(0.35 * v) + ' ทุก 0.5 วินาที เรายืนบนเวทีฟื้นเลือด 2% ต่อวินาที', 'b', 0.4, v => [[0.05, () => { fx('c67', { T: 6 }); dep({ kind: 'stage', x: hero.x, y: hero.y, r: 179, T: 6, every: 0.5, fn: z => { c2hit(inC(z.x, z.y, 179), 0.35 * v, 0.3, { light: 1 }); if (D2(hero, z.x, z.y) < 179) heal(0.01); }, mod: GX }, 1); }]]),
     K('c68', 'ไฮโน้ตทะลุ', 'a', 7, 16, 'singer', v => 'ลำแสงเสียงตรง 8 เมตร ทะลุทุกตัว ' + P(3.15 * v), 'a', 0.7, v => [[0.02, () => fx('c68')], [0.35, () => c2hit(inLine(410, 61), 3.15 * v, 1.5, {})]]),
-    K('c69', 'ตั้งลำโพง', 'b', 4, 14, 'drummer', v => 'วางลำโพง 10 วินาที คลื่นเสียงวง 3 เมตรทุก 1 วินาที ' + P(0.55 * v) + ' (วางได้ 2 ตัว)', 'b', 0.4, v => [[0.05, () => { const z = dep({ kind: 'spk', x: hero.x + hero.face * 70, y: hero.y, T: 10, every: 1, first: 0.3, fn: z => c2hit(inC(z.x, z.y, 154), 0.55 * v, 0.4, { light: 1 }), mod: GX }, 2); fx('c69', { T: z.T }); }]]),
+    K('c69', 'ตั้งลำโพง', 'b', 4, 14, 'drummer', v => 'วางลำโพง 10 วินาที คลื่นเสียงวง 3 เมตรทุก 1 วินาที ' + P(0.35 * v) + ' (วางได้ 2 ตัว)', 'b', 0.4, v => [[0.05, () => { const z = dep({ kind: 'spk', x: hero.x + hero.face * 70, y: hero.y, T: 10, every: 1, first: 0.3, fn: z => c2hit(inC(z.x, z.y, 154), 0.35 * v, 0.4, { light: 1 }), mod: GX }, 2); fx('c69', { T: z.T }); }]]),
     K('c70', 'กลองชุดจังหวะ', 'b', 16, 18, 'drummer', (v, l) => 'วางกลองชุด 10 วินาที ยืนในวง 5 เมตรตีเร็ว +' + Math.round(15 + 1.1 * (l - 1)) + '% ทุก 3 วินาทีมอนรอบกลองชะงัก', 'b', 0.4, (v, l) => [[0.05, () => { const z = dep({ kind: 'drum', x: hero.x - hero.face * 60, y: hero.y, T: 10, fn: (z, dt) => { if (D2(hero, z.x, z.y) < 256) tbSet('aspd', 15 + 1.1 * (l - 1), 0.3); z.k = (z.k || 0) + dt; if (z.k >= 3) { z.k = 0; for (const m of inC(z.x, z.y, 256)) stunM(m, 0.5); } }, mod: GX }, 1); fx('c70', { T: z.T }); }]]),
     K('c71', 'เพลงปลุกใจ', 'b', 20, 18, 'conductor', (v, l) => 'เพลงปลุกใจ 12 วินาที ดาเมจ +' + Math.round(15 + 1.1 * (l - 1)) + '% เกราะ +' + Math.round(20 + 1.7 * (l - 1)) + '%', 'b', 0.4, (v, l) => [[0.05, () => { tbSet('dmgSong', 1, 12); tbSet('dmg', 15 + 1.1 * (l - 1), 12); tbSet('arm', 4 * (20 + 1.7 * (l - 1)), 12); fx('c71', { T: 12 }); }]]),
     K('c72', 'เพลงกล่อมขวัญ', 'b', 15, 16, 'conductor', (v, l) => 'เพลงกล่อม 5 วินาที ฟื้นเลือด ' + (4 + 0.22 * (l - 1)).toFixed(1) + '% ต่อวินาที และล้างสถานะไม่ดี 1 อย่าง', 'b', 0.4, (v, l) => [[0.05, () => { tbSet('dmgSong', 1, 5); fx('c72', { T: 5 }); const k = Object.keys(hst).sort((a, b) => hst[b] - hst[a])[0]; if (k) { hst[k] = 0; if (k === 'poison') hpoi = 0; }
@@ -1044,8 +1073,8 @@
     K('c74', 'ม่านหายตัว', 'b', 10, 10, null, () => 'หายตัว 1.5 วินาที ถอยหลัง 3 เมตร ตีครั้งแรกหลังโผล่คริติคอลแน่นอน', 'b', 0.3, () => [[0.02, () => { fx('c74'); C2.invis = 1.5; C2.sure = 1; dashTo(154, -hero.face); }]]),
     K('c75', 'แทงจุดตาย', 'a', 5, 12, 'killer', v => 'แทงเป้าเดียว ' + P(4.15 * v) + ' คริง่ายขึ้น 30% เป้าติดพิษแรงขึ้น 40%', 'a', 0.5, v => [[0.02, () => fx('c75')], [0.22, () => { const m = one(110); if (!m) return; tbSet('crit', 30, 0.1); c2hit([m], 4.15 * v * (m.c2psn > 0 || m.psn > 0 ? 1.4 : 1), 2, { big: 1 }); }]]),
     K('c76', 'พิษหลังม่าน', 'b', 16, 12, 'killer', (v, l) => 'ทาพิษ 8 วินาที ตีโดนติดพิษชั้นละ ' + P((0.1 + 0.0055 * (l - 1)) * v) + ' ต่อวินาที ซ้อน 10 ชั้น', 'b', 0.3, () => [[0.02, () => { C2.venom = 8; fx('c76', { T: 8 }); }]]),
-    K('c77', 'กับดักฉากถล่ม', 'a', 3, 12, 'stage', v => 'วางกับดัก มอนเหยียบแล้วถุงทรายตกวง 2.5 เมตร ' + P(2.6 * v) + ' (วางได้ 3 อัน อยู่ 20 วินาที)', 'b', 0.35, v => { const p = spot(205); return [[0.1, () => { fx('c77', { tx: p.x, ty: p.y, trig: 0.4 }); dep({ kind: 'trap', x: p.x, y: p.y, T: 20, fn: z => { if (z.done) return; if (inC(z.x, z.y, 45).length) { z.done = 1; z.T = Math.min(z.T, z.t + 1.6 * (rp.pos === 'stage' ? 0.7 : 1)); fx('c77', { x: z.x - hero.face * 0, tx: z.x, ty: z.y, trig: 0 });
-      setTimeout(() => withGX(z.mod, () => { c2hit(inC(z.x, z.y, 128), 2.6 * v, 3, { big: 1, kind: 'blunt' }); shk = Math.max(shk, 0.18); }), 350); } }, mod: GX }, 3); }]]; }),
+    K('c77', 'กับดักฉากถล่ม', 'a', 3, 12, 'stage', v => 'วางกับดัก มอนเหยียบแล้วถุงทรายตกวง 2.5 เมตร ' + P(2.6 * v) + ' (วางได้ 3 อัน อยู่ 20 วินาที)', 'b', 0.35, v => { const p = spot(205); return [[0.1, () => { fx('c77', { tx: p.x, ty: p.y, trig: 0.4 }); dep({ kind: 'trap', x: p.x, y: p.y, T: 20, fn: z => { if (z.done) return; if (inC(z.x, z.y, 45).length) { z.done = 1; z.T = Math.min(z.T, z.t + 1.6); fx('c77', { x: z.x - hero.face * 0, tx: z.x, ty: z.y, trig: 0 });
+      after2(rp.pos === 'stage' ? 0.25 : 0.35, () => { c2hit(inC(z.x, z.y, 128), 2.6 * v, 3, { big: 1, kind: 'blunt' }); shk = Math.max(shk, 0.18); }); } }, mod: GX }, 3); }]]; }),
     K('c78', 'ระเบิดควันสี', 'a', 10, 12, 'stage', v => 'ระเบิดควันวง 3 เมตร ' + P(1.05 * v) + ' มอนในควัน 4 วินาทีตีพลาดบ่อยขึ้น', 's', 0.6, v => { const p = spot(307); return [[0.02, () => fx('c78', { tx: p.x, ty: p.y, T: 4.5 })], [0.5, () => { c2hit(inC(p.x, p.y, 154), 1.05 * v, 1, {}); dep({ kind: 'smoke', x: p.x, y: p.y, T: 4, every: 0.3, fn: z => { for (const m of inC(z.x, z.y, 154)) m.missT = 0.5; } }); }]]; }),
     K('c79', 'ตัวแสดงแทน', 'b', 12, 14, 'joker', v => 'ทิ้งร่างแสดงแทน 4 วินาที มอนรอบๆ ตีมันแทน หมดเวลาระเบิดวง 2.5 เมตร ' + P(1.9 * v), 'b', 0.3, v => [[0.02, () => { fx('c79', { T: 4 }); dep({ kind: 'decoy', x: hero.x, y: hero.y, hp: maxHp() * 0.2, T: 4, end: z => { c2hit(inC(z.x, z.y, 128), 1.9 * v, 2, { big: 1 }); shk = Math.max(shk, 0.15); }, mod: GX }, 1); }]]),
     K('c80', 'ขโมยบท', 'a', 6, 6, 'joker', (v, l) => 'ตบเป้า ' + P(1.6 * v) + ' มานาคืน 10% ตีเร็ว +' + Math.round(10 + 1.1 * (l - 1)) + '% 5 วินาที', 'a', 0.45, (v, l) => [[0.02, () => fx('c80')], [0.2, () => { const m = one(110); if (!m) return; c2hit([m], 1.6 * v, 1, {}); rp.mp = Math.min(maxMp(), rp.mp + maxMp() * 0.1); tbSet('aspd', 10 + 1.1 * (l - 1), 5); }]]),
@@ -1060,11 +1089,11 @@
       [0.65, () => { c2hit(inCone(128, 100), 1.0 * v, 1.5, { big: 1, kind: 'blunt' }, m => { dot(m, 0.15 * v, 3, 'fire'); if (rp.pos === 'smith') C2.stk = Math.min(5, C2.stk + 1); }); shk = Math.max(shk, 0.15); }]], { heavy: 1, el: 'fire' }),
     K('c88', 'เตาหลอมพกพา', 'b', 16, 16, 'smith', v => 'วางเตาหลอม 10 วินาที มอนรอบเตา 3 เมตรโดน ' + P(0.15 * v) + ' ทุก 0.5 วินาที ยืนใกล้เตาดาเมจ +20%', 'b', 0.4, v => [[0.05, () => { const z = dep({ kind: 'forge', x: hero.x + hero.face * 70, y: hero.y, T: 10, every: 0.5, fn: z => { c2hit(inC(z.x, z.y, 154), 0.15 * v, 0.2, { light: 1 }, m => { if (Math.random() < 0.2) dot(m, 0.1 * v, 2, 'fire'); }); if (D2(hero, z.x, z.y) < 154) tbSet('dmg', 20, 0.6); }, mod: GX }, 1); fx('c88', { T: z.T }); }]], { el: 'fire' }),
     // air gun (89-96)
-    K('c89', 'ยิงรัวสามนัด', 'a', 2, 6, null, v => 'ยิง 3 นัดใส่เป้า นัดละ ' + P(0.5 * v), 'a', 0.45, v => { const m = one(410); return [[0.02, () => fx('c89', m ? { tx: m.x, ty: m.y } : {})], [0.14, () => m && c2hit([m], 0.5 * v, 0.3, { light: 1 })], [0.24, () => m && c2hit([m], 0.5 * v, 0.3, { light: 1 })], [0.34, () => m && c2hit([m], 0.5 * v, 0.3, { light: 1 })]]; }, { proj: 1 }),
-    K('c90', 'ลูกซองลม', 'a', 3, 8, null, v => 'เม็ดกระจาย 5 เม็ดกรวย 4 เมตร เม็ดละ ' + P(0.35 * v) + ' มอนถอย 1 เมตร', 'a', 0.45, v => [[0.02, () => fx('c90')], [0.12, () => { const L = inCone(205, 50); for (const m of L) { const n = Math.max(1, 5 - Math.floor(D2(m, hero.x, hero.y) / 60)); c2hit([m], 0.35 * v * n, 0.6, {}); pushM(m, 51, hero.x, hero.y); } }]], { proj: 1 }),
-    K('c91', 'ลูกเงินตัดเวท', 'a', 6, 12, 'witch', v => 'ลูกเงินเป้าเดียว 10 เมตร ' + P(2.9 * v) + ' ขัดจังหวะท่าง้าง บอส/มอนพิเศษ +50% มอนธรรมดาเลือดไม่ถึง 15% ตายทันที', 'a', 0.5, v => { const m = one(512); return [[0.02, () => fx('c91', m ? { tx: m.x, ty: m.y } : {})], [0.18, () => { if (!m || !alive(m)) return; m.wind = 0; if (!isBoss(m) && m.hp < m.hp0 * 0.15) { dmgTxt(m, 'ปลิด!', '#ff5a5a'); c2hit([m], 99, 1); return; } c2hit([m], 2.9 * v * (isBoss(m) ? 1.5 : 1), 2, { big: 1 }); }]]; }, { proj: 1 }),
-    K('c92', 'ตาข่ายยิง', 'a', 9, 10, 'witch', (v, l) => 'ตาข่ายวง 2 เมตร มอนติดอยู่กับที่ ' + (2 + Math.floor((l - 1) / 9)) + ' วินาที (บอส = ช้าลง)', 'a', 0.5, (v, l) => { const p = spot(358); return [[0.02, () => fx('c92', { tx: p.x, ty: p.y })], [0.35, () => { for (const m of inC(p.x, p.y, 102)) { if (isBoss(m)) slowM(m, 3); else m.down = Math.max(m.down || 0, 2 + Math.floor((l - 1) / 9)); dmgTxt(m, 'ติดตาข่าย', '#d6e8ff'); } }]]; }, { proj: 1 }),
-    K('c93', 'กระสุนคริสตัล', 'a', 3, 10, 'gemling', v => 'กระสุนคริสตัล ' + P(1.35 * v) + ' โดนแล้วแตก 4 ชิ้นรอบเป้า ชิ้นละ ' + P(0.4 * v), 'a', 0.45, v => { const m = one(461); return [[0.02, () => fx('c93', m ? { tx: m.x, ty: m.y } : {})], [0.2, () => { if (!m) return; c2hit([m], 1.35 * v, 1, {}); const ex = new Set([m]); for (let i = 0; i < 4; i++) { const o = nearest(m.x, m.y, 154, ex); if (!o) break; ex.add(o); c2hit([o], 0.4 * v, 0.3, { light: 1 }); } }]]; }, { proj: 1 }),
+    K('c89', 'ยิงรัวสามนัด', 'a', 2, 6, null, v => 'ยิง 3 นัดใส่เป้า นัดละ ' + P(0.5 * v), 'a', 0.45, v => { const m = one(410); return [[0.02, () => fx('c89', m ? { tx: m.x, ty: m.y } : {})], [0.14, () => m && c2hit([m], 0.5 * v, 0.3, { light: 1 })], [0.24, () => m && c2hit([m], 0.5 * v, 0.3, { light: 1 })], [0.34, () => m && c2hit([m], 0.5 * v, 0.3, { light: 1 })]]; }, { proj: 1, ammo: 3, can: () => !(rp.club === 'airgun' && C2.pumpT > 0), cant: 'กำลังปั๊มปืน' }),
+    K('c90', 'ลูกซองลม', 'a', 3, 8, null, v => 'เม็ดกระจาย 5 เม็ดกรวย 4 เมตร เม็ดละ ' + P(0.35 * v) + ' มอนถอย 1 เมตร', 'a', 0.45, v => [[0.02, () => fx('c90')], [0.12, () => { const L = inCone(205, 50); for (const m of L) { const n = Math.max(1, 5 - Math.floor(D2(m, hero.x, hero.y) / 60)); c2hit([m], 0.35 * v * n, 0.6, {}); pushM(m, 51, hero.x, hero.y); } }]], { proj: 1, ammo: 1, can: () => !(rp.club === 'airgun' && C2.pumpT > 0), cant: 'กำลังปั๊มปืน' }),
+    K('c91', 'ลูกเงินตัดเวท', 'a', 6, 12, 'witch', v => 'ลูกเงินเป้าเดียว 10 เมตร ' + P(2.9 * v) + ' ขัดจังหวะท่าง้าง บอส/มอนพิเศษ +50% มอนธรรมดาเลือดไม่ถึง 15% ตายทันที', 'a', 0.5, v => { const m = one(512); return [[0.02, () => fx('c91', m ? { tx: m.x, ty: m.y } : {})], [0.18, () => { if (!m || !alive(m)) return; m.wind = 0; if (!isBoss(m) && m.hp < m.hp0 * 0.15) { dmgTxt(m, 'ปลิด!', '#ff5a5a'); c2hit([m], 99, 1); return; } c2hit([m], 2.9 * v * (isBoss(m) ? 1.5 : 1), 2, { big: 1 }); }]]; }, { proj: 1, ammo: 1, can: () => !(rp.club === 'airgun' && C2.pumpT > 0), cant: 'กำลังปั๊มปืน' }),
+    K('c92', 'ตาข่ายยิง', 'a', 9, 10, 'witch', (v, l) => 'ตาข่ายวง 2 เมตร มอนติดอยู่กับที่ ' + (2 + Math.floor((l - 1) / 9)) + ' วินาที (บอส = ช้าลง)', 'a', 0.5, (v, l) => { const p = spot(358); return [[0.02, () => fx('c92', { tx: p.x, ty: p.y })], [0.35, () => { for (const m of inC(p.x, p.y, 102)) { if (isBoss(m)) slowM(m, 3); else m.down = Math.max(m.down || 0, 2 + Math.floor((l - 1) / 9)); dmgTxt(m, 'ติดตาข่าย', '#d6e8ff'); } }]]; }, { proj: 1, ammo: 1, can: () => !(rp.club === 'airgun' && C2.pumpT > 0), cant: 'กำลังปั๊มปืน' }),
+    K('c93', 'กระสุนคริสตัล', 'a', 3, 10, 'gemling', v => 'กระสุนคริสตัล ' + P(1.35 * v) + ' โดนแล้วแตก 4 ชิ้นรอบเป้า ชิ้นละ ' + P(0.4 * v), 'a', 0.45, v => { const m = one(461); return [[0.02, () => fx('c93', m ? { tx: m.x, ty: m.y } : {})], [0.2, () => { if (!m) return; c2hit([m], 1.35 * v, 1, {}); const ex = new Set([m]); for (let i = 0; i < 4; i++) { const o = nearest(m.x, m.y, 154, ex); if (!o) break; ex.add(o); c2hit([o], 0.4 * v, 0.3, { light: 1 }); } }]]; }, { proj: 1, ammo: 1, can: () => !(rp.club === 'airgun' && C2.pumpT > 0), cant: 'กำลังปั๊มปืน' }),
     K('c94', 'เกราะคริสตัล', 'b', 14, 14, 'gemling', (v, l) => 'คริสตัลคลุมตัว 6 วินาที รับแทน ' + Math.round(15 + 1.1 * (l - 1)) + '% ของเลือด พอแตกเศษกระเด็นวง 2.5 เมตร ' + P(1.0 * v), 'b', 0.3, (v, l) => [[0.02, () => { C2.shield = maxHp() * (15 + 1.1 * (l - 1)) / 100; C2.shieldT = 6; C2.shieldV = 1.0 * v; fx('c94', { T: 6, on: () => C2.shieldT > 0 }); }]]),
     K('c95', 'ตั้งป้อมปืนลม', 'b', 6, 16, 'tactic', v => 'ป้อมปืน 12 วินาที ยิงมอนใกล้สุดใน 8 เมตรทุก 0.5 วินาที นัดละ ' + P(0.6 * v) + ' (วางได้ 2 ป้อม)', 'b', 0.4, v => [[0.05, () => { const z = dep({ kind: 'turret', x: hero.x + hero.face * 60, y: hero.y, T: 12, every: 0.5, first: 0.6, fn: z => { const m = nearest(z.x, z.y, 410); if (m) c2hit([m], 0.6 * v, 0.2, { light: 1 }); }, mod: GX }, 2); fx('c95', { T: z.T }); }]]),
     K('c96', 'กระสอบทรายกำบัง', 'b', 16, 14, 'tactic', () => 'กำแพงกระสอบทราย 8 วินาที ยืนใกล้กำแพงรับดาเมจ −30% คริ +15%', 'b', 0.4, () => [[0.05, () => { const z = dep({ kind: 'bag', x: hero.x + hero.face * 50, y: hero.y, T: 8, fn: z => { if (Math.hypot(hero.x - z.x, hero.y - z.y) < 170) { tbSet('tk', 30, 0.3); tbSet('crit', 15, 0.3); } } }, 1); fx('c96', { T: z.T }); }]]),
@@ -1074,17 +1103,17 @@
     { id: 'c99', n: 'หมัดสามธาตุ', t: 'a', cd: 4, mp: 12, pos: 'invoker', c2: 1, d: () => 'คลื่นหมัดแนวตรง 6 เมตร ' + P(lvK('c99')) + ' +30% ต่อปราณ · ปราณ 1-2 ลมดันถอย · 3-4 น้ำแข็งช้า · 5 สายฟ้าช็อต (ใช้ปราณทั้งหมด ตอนนี้ ' + Math.floor(C2.chi) + ')',
       go() { const v = lvK('c99'), n = Math.floor(C2.chi), e = n >= 5 ? 2 : n >= 3 ? 1 : 0; C2.chi = 0; act(ANIM.a, 1.8, 0.55, [[0.02, () => fx('c99', { el: e })], [0.25, () => { const L = inLine(307, 77); c2hit(L, (1 + 0.3 * n) * v, 1.5, {}, m => { if (e === 0) pushM(m, 100, hero.x, hero.y); else if (e === 1) slowM(m, 3); else stunM(m, 0.6); }); }]]); } },
     K('c100', 'ฝ่ามือฟ้าร้อง', 'a', 5, 12, 'invoker', v => 'ฝ่ามือ ' + P(1.5 * v) + ' สายฟ้าเด้ง 3 ตัวใน 4 เมตร ' + P(0.8 * v), 'a', 0.5, v => [[0.02, () => fx('c100')], [0.2, () => { const m = one(110); if (!m) return; c2hit([m], 1.5 * v, 1, {}, mm => stunM(mm, 0.4)); const ex = new Set([m]); for (let i = 0; i < 3; i++) { const o = nearest(m.x, m.y, 205, ex); if (!o) break; ex.add(o); c2hit([o], 0.8 * v, 0.5, { light: 1 }, oo => slowM(oo, 2)); } }]], { el: 'bolt' }),
-    K('c101', 'ก้าวเงา', 'a', 6, 12, 'shadowk', v => 'วาร์ปไปหลังเป้า (7 เมตร) ตี ' + P(2.75 * v) + ' เงาตีซ้ำ ' + P(0.9 * v), 'a', 0.75, v => { const m = one(358); return [[0.02, () => fx('c101')], [0.12, () => { if (!m) return; const f = m.x > hero.x ? 1 : -1; if (moveHero(m.x + f * 50, m.y) || moveHero(m.x - f * 50, m.y)) hero.face = m.x > hero.x ? 1 : -1; }], [0.2, () => m && c2hit([m], 2.75 * v, 2, { big: 1 })], [0.7, () => m && c2hit([m], 0.9 * v, 0.5, {})]]; }),
+    K('c101', 'ก้าวเงา', 'a', 6, 12, 'shadowk', v => 'วาร์ปไปหลังเป้า (7 เมตร) ตี ' + P(2.75 * v) + ' เงาตีซ้ำ ' + P(0.9 * v), 'a', 0.75, v => { const m = one(358); return [[0.02, () => fx('c101')], [0.12, () => { if (!m) return; const f = m.x > hero.x ? 1 : -1; if (moveHero(m.x + f * 50, m.y) || moveHero(m.x - f * 50, m.y)) { hero.face = m.x > hero.x ? 1 : -1; if (rp.pos === 'shadowk') C2.backT = 0.8; } }], [0.2, () => m && c2hit([m], 2.75 * v, 2, { big: 1 })], [0.7, () => m && c2hit([m], 0.9 * v, 0.5, {})]]; }),
     K('c102', 'ฝ่ามือดูดความมืด', 'a', 8, 10, 'shadowk', v => 'ดูดความมืด 2 วินาที ทุก 0.4 วินาที ' + P(0.55 * v) + ' ดูดเลือด 25% ได้ปราณ +1 ต่อครั้ง', 'a', 0.5, v => { const m = one(110); return [[0.05, () => { if (!m) return; fx('c102', { tx: m.x, ty: m.y }); dep({ kind: 'drain', x: m.x, y: m.y, T: 2, every: 0.4, first: 0.3, fn: z => { if (!alive(m)) { z.T = 0; return; } c2hit([m], 0.55 * v, 0.3, { light: 1 }, (mm, d) => { rp.hp = Math.min(maxHp(), rp.hp + d * 0.25); C2.chi = Math.min(5, C2.chi + 1); C2.chiT = 4; }); }, mod: GX }); }]]; }),
     K('c103', 'เข่าลอย', 'a', 5, 12, 'muay', v => 'กระโดดเข่าใส่เป้า 4 เมตร ' + P(3.5 * v) + ' ได้ปราณ +2', 'h', 0.6, v => { const m = one(205); return [[0.02, () => fx('c103', m ? { tx: m.x, ty: m.y } : {})], [0.25, () => { if (m) moveHero(m.x - (m.x > hero.x ? 40 : -40), m.y); }], [0.3, () => { if (m) c2hit([m], 3.5 * v, 2.5, { big: 1 }); C2.chi = Math.min(5, C2.chi + 2); C2.chiT = 4; shk = Math.max(shk, 0.15); }]]; }),
     K('c104', 'ศอกกลับ', 'a', 7, 12, 'muay', v => 'ศอกกลับใส่เป้า ใช้ปราณทั้งหมด ' + P(2.55 * v) + ' +25% ต่อปราณ มึน 1 วินาที +0.2 ต่อปราณ (ตอนนี้ ' + Math.floor(C2.chi) + ')', 's', 0.5, v => { const n = Math.floor(C2.chi); return [[0.02, () => fx('c104')], [0.22, () => { C2.chi = 0; const m = one(100); if (m) c2hit([m], (2.55 + 0.25 * n) * v, 3, { big: 1 }, mm => stunM(mm, 1 + 0.2 * n)); shk = Math.max(shk, 0.18); CFX.hs = Math.max(CFX.hs, 0.1); }]]; }),
     // javelin (105-112)
-    K('c105', 'พุ่งแหลน', 'a', 3, 10, null, v => 'ขว้างแหลนเส้นตรง 10 เมตร ทะลุทุกตัว ' + P(1.6 * v), 'a', 0.55, v => [[0.02, () => fx('c105')], [0.3, () => { tbSet('crit', rp.pos === 'jchamp' ? 20 : 0, 0.05); c2hit(inLine(512, 51), 1.6 * v, 1, {}); }]], { proj: 1 }),
+    K('c105', 'พุ่งแหลน', 'a', 3, 10, null, v => 'ขว้างแหลนเส้นตรง 10 เมตร ทะลุทุกตัว ' + P(1.6 * v), 'a', 0.55, v => [[0.02, () => fx('c105')], [0.3, () => { const L = inLine(512, 51); c2hit(L, 1.6 * v, 1, {}); const e = L.length ? L[L.length - 1] : null; jav(e ? e.x + hero.face * 40 : hero.x + hero.face * 300, e ? e.y : hero.y); }]], { proj: 1, thr: 1 }),
     K('c106', 'แทงหอกเร็ว', 'a', 2, 6, null, v => 'แทงหอก 2 ครั้งแนว 3 เมตร ครั้งละ ' + P(0.8 * v), [[0, 'attack1'], [0.18, 'attack1']], 0.45, v => [[0.02, () => fx('c106')], [0.1, () => c2hit(inLine(154, 51), 0.8 * v, 0.5, {})], [0.28, () => c2hit(inLine(154, 51), 0.8 * v, 0.5, {})]]),
-    K('c107', 'แหลนแยกสาม', 'a', 4, 12, 'jchamp', v => 'แหลนโดนตัวแรก ' + P(1.15 * v) + ' แล้วแตก 3 แหลนพุ่งต่อ ' + P(0.55 * v), 'a', 0.55, v => { const m = one(410); return [[0.02, () => fx('c107', m ? { tx: m.x, ty: m.y } : {})], [0.3, () => { if (!m) return; c2hit([m], 1.15 * v, 1, {}); const f = m.x >= hero.x ? 1 : -1; c2hit(ALL().filter(o => o !== m && (o.x - m.x) * f > 0 && Math.hypot(o.x - m.x, o.y - m.y) < 307 && Math.abs(o.y - m.y) < Math.abs(o.x - m.x) * 0.8 + 40).slice(0, 3), 0.55 * v, 0.5, { light: 1 }); }]]; }, { proj: 1 }),
+    K('c107', 'แหลนแยกสาม', 'a', 4, 12, 'jchamp', v => 'แหลนโดนตัวแรก ' + P(1.15 * v) + ' แล้วแตก 3 แหลนพุ่งต่อ ' + P(0.55 * v), 'a', 0.55, v => { const m = one(410); return [[0.02, () => fx('c107', m ? { tx: m.x, ty: m.y } : {})], [0.3, () => { if (!m) return; c2hit([m], 1.15 * v, 1, {}); const f = m.x >= hero.x ? 1 : -1; c2hit(ALL().filter(o => o !== m && (o.x - m.x) * f > 0 && Math.hypot(o.x - m.x, o.y - m.y) < 307 && Math.abs(o.y - m.y) < Math.abs(o.x - m.x) * 0.8 + 40).slice(0, 3), 0.55 * v, 0.5, { light: 1 }); jav(m.x + f * 30, m.y); }]]; }, { proj: 1, thr: 1 }),
     K('c108', 'พายุหอก', 'b', 10, 14, 'jchamp', v => 'ควงหอกรอบตัว 3 วินาที ครั้งละ ' + P(0.3 * v) + ' × 12 เดินได้', 'b', 0.3, v => [[0.02, () => { fx('c108', { T: 3 }); dep(follow({ kind: 'spear', x: hero.x, y: hero.y, T: 3, every: 0.25, first: 0.1, fn: () => c2hit(inC(hero.x, hero.y, 128), 0.3 * v, 0.3, { light: 1 }), mod: GX })); }]]),
     K('c109', 'พิธีเลือด', 'b', 12, 0, 'ritual', (v, l) => 'จ่ายเลือด 10% ตีโดน 5 ครั้งถัดไปแรงขึ้น ' + Math.round(50 + 2.2 * (l - 1)) + '% ดูดเลือด 5%', 'b', 0.4, (v, l) => [[0.05, () => { rp.hp = Math.max(1, rp.hp - maxHp() * 0.1); C2.rite = 5; C2.riteK = (50 + 2.2 * (l - 1)) / 100; tbSet('leech', 5, 8); fx('c109'); }]]),
-    K('c110', 'แหลนสาปเลือด', 'a', 6, 12, 'ritual', v => 'แหลนแดงเป้าเดียว ' + P(2.1 * v) + ' เลือดไหล ' + P(0.4 * v) + ' ต่อวินาที 5 วินาที ตายระหว่างนั้นเลือดคืน 8%', 'a', 0.55, v => { const m = one(461); return [[0.02, () => fx('c110', m ? { tx: m.x, ty: m.y } : {})], [0.3, () => { if (!m) return; c2hit([m], 2.1 * v, 1, {}, mm => { mm.bleed = 5; mm.bleedD = 0.4 * v * (1 + pt('dot') / 100); mm.bleedT = 1; mm.c2onKill = () => heal(0.08); }); }]]; }, { proj: 1 }),
+    K('c110', 'แหลนสาปเลือด', 'a', 6, 12, 'ritual', v => 'แหลนแดงเป้าเดียว ' + P(2.1 * v) + ' เลือดไหล ' + P(0.4 * v) + ' ต่อวินาที 5 วินาที ตายระหว่างนั้นเลือดคืน 8%', 'a', 0.55, v => { const m = one(461); return [[0.02, () => fx('c110', m ? { tx: m.x, ty: m.y } : {})], [0.3, () => { if (!m) return; c2hit([m], 2.1 * v, 1, {}, mm => { mm.bleed = 5; mm.bleedD = 0.4 * v * (1 + pt('dot') / 100); mm.bleedT = 1; mm.c2onKill = () => heal(0.08); }); jav(m.x + (m.x > hero.x ? 30 : -30), m.y); }]]; }, { proj: 1, thr: 1 }),
     K('c111', 'ค้ำถ่อข้าม', 'a', 6, 10, 'vault', v => 'ค้ำถ่อกระโดดไกล 6 เมตร ลงแล้วคลื่นวง 2.5 เมตร ' + P(1.75 * v), 'h', 0.75, v => [[0.02, () => fx('c111')], [0.45, () => { const f = hero.face; for (let d = 307; d > 0; d -= 20) if (moveHero(hero.x + f * d, hero.y)) break; }], [0.5, () => { c2hit(inC(hero.x, hero.y, 128), 1.75 * v, 2, { big: 1, kind: 'blunt' }); C2.vaultT = 2; shk = Math.max(shk, 0.18); }]]),
     K('c112', 'ปักถ่อสั่นพื้น', 'a', 8, 14, 'vault', v => 'ปักถ่อลงพื้น คลื่นวง 3 เมตร 3 ครั้ง ครั้งละ ' + P(0.9 * v), 'h', 1.1, v => { const x = hero.x + hero.face * 80, y = hero.y; return [[0.02, () => fx('c112')], [0.35, () => c2hit(inC(x, y, 154), 0.9 * v, 1, { kind: 'blunt' })], [0.65, () => c2hit(inC(x, y, 154), 0.9 * v, 1, { kind: 'blunt' })], [0.95, () => { c2hit(inC(x, y, 154), 0.9 * v, 1.5, { big: 1, kind: 'blunt' }); shk = Math.max(shk, 0.15); }]]; }),
     // science (113-120)
@@ -1121,6 +1150,11 @@
   const C2CLUB = { rugby: ['c41', 'c42'], library: ['c57', 'c58'], music: ['c65', 'c66'], drama: ['c73', 'c74'], weight: ['c81', 'c82'], airgun: ['c89', 'c90'], kungfu: ['c97', 'c98'], javelin: ['c105', 'c106'], science: ['c113', 'c114'], cosplay: ['c121', 'c122'], council: ['c129', 'c130'] };
   const C2POS = {}; for (const S of CS2) if (S.pos) (C2POS[S.pos] || (C2POS[S.pos] = [])).push(S.id);
   const C2STAG = {}; for (const S of CS2) C2STAG[S.id] = S.t === 'b' ? ['buff'] : S.proj ? ['atk', 'proj'] : ['atk'];
+  // balance bench hook (work/clubs2/bench.py): cast a club + position rotation on fixed dummies
+  window.__c2b = { clubs: () => Object.keys(CLUBG).map(k => ({ club: k, pos: (POS_ALL[k] || []).map(p => p.id) })), skills: (club, pos) => [...(POSG[pos] || []), ...(CLUBG[club] || [])],
+    setup(club, pos) { rp.club = club; rp.pos = pos; for (const k in TB) delete TB[k]; c2clear(); for (const r of MIN) r.ref.gone = 1; for (const k in cdS) cdS[k] = 0; Object.assign(C2, { page: 0, note: 0, clap: 0, stk: 0, rage: 0, chi: 0, sci: 0, imm: 0, cheer: 0, rite: 0, venom: 0, mag: 8, pumpT: 0 }); skill = null; },
+    cast(ids) { if (skill || busy) return ''; for (const id of ids) { const S = CS.find(q => q.id === id); if (!S || cdS[id] > 0 || (S.can && !S.can()) || (id === 'c121' && C2.suit > 0)) continue; cdS[id] = S.cd; const m = nearMon(600); if (m) { tgt = m; hero.face = m.x > hero.x ? 1 : -1; } c2cast(S); withGX(null, () => S.go()); return id; } return ''; },
+    busy: () => !!skill };
   Object.assign(CLUBG, C2CLUB); Object.assign(POSG, C2POS);
   // <<< clubs2
   // trial of class-3 skills on real monsters: open with ?try=1 (เทพระบำ) or ?try=2 (ดาบสิ้นลม). The 4 skill buttons become the trial set; nothing is saved, no mana, short cooldowns
@@ -1228,7 +1262,7 @@
   function cast(i) {
     const S = barSk(i); if (!S || skill || deadT > 0 || busy || hero.roll || stunned()) return;
     const mp = TRYS ? S.mp : Math.round(S.mp * manaK(i));
-    if (cdS[S.id] > 0) return; if (S.can && !S.can()) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: S.cant, c: '#ffd3a0' }); return; } if (rp.mp < mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
+    if (cdS[S.id] > 0) return; if (S.can && !S.can()) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: S.cant, c: '#ffd3a0' }); return; } if (rp.mp < mp && rp.pos === 'ritual' && rp.hp > mp * 2 + 1) { rp.hp -= mp * 2; rp.mp += mp; } if (rp.mp < mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
     if (S.t === 'a') { if (!tgt) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1; }
     rp.mp -= mp; cdS[S.id] = S.cd; if (SKON() && rp.pos === 'trick' && !TRYS) showCast(S.id); c2cast(S); withGX(TRYS ? null : lineMod(i), () => S.go()); hud(); skUi();
   }
@@ -1271,7 +1305,7 @@
     if (m.ally > 0) return;
     if (m.down > 0) dmg = Math.round(dmg * 1.25);
     if (m.web > 0) dmg = Math.round(dmg * (1.2 + pt('webK') / 100));
-    if (m.vulT > 0) dmg = Math.round(dmg * (1 + m.vulK)); if (C2 && C2.venom > 0 && !m.ally) dot(m, 0.1 * lvK('c76'), 4, 'poison');
+    if (m.vulT > 0) dmg = Math.round(dmg * (1 + m.vulK)); c2mon(m, dmg, crit);
     if (pt('vuln')) dmg = Math.round(dmg * (1 + pt('vuln') / 100));
     if (m.mark > 0) { dmg = Math.round(dmg * (1 + m.markK + pt('markK') / 100)); if (pt('markMp')) rp.mp = Math.min(maxMp(), rp.mp + maxMp() * pt('markMp') / 100); }
     if (pt('cull') && m.hp - dmg > 0 && m.hp - dmg < m.hp0 * (isBoss(m) ? 0.05 : 0.1)) { dmg = m.hp; pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 44, t: -0.1, txt: 'ปลิด!', c: '#ff5a5a', big: 1 }); }
@@ -1517,7 +1551,7 @@
       // attack: a wind-up the player can read, then the hit lands if the hero is still in reach
       if (m.wind > 0) { m.wind -= dt; if (m.wind <= 0) { const dmg = curve(STAB, m.lv, 1) * m.R.dmg * rnd(0.85, 1.15);
           if (m.R.shoot) { const dd = Math.max(1, dh); const S_ = monStatus(m); shots.push({ x: m.x, y: m.y, vx: (hero.x - m.x) / dd * 380, vy: (hero.y - m.y) / dd * 380, t: 0, dmg, st: S_ && Math.random() < S_[1] ? S_[0] : null }); }
-          else if (c2decoy(m, dmg)) {} else if (dh < m.R.reach + 25) { if (Math.random() < evade() + (m.missT > 0 ? 0.3 : 0)) pops.push({ x: hero.x, y: hero.y, z: HP * 1.05, t: 0, txt: 'หลบ', c: '#bfe8ff' }); else { const S_ = monStatus(m); hurtHero(dmg, S_ && Math.random() < S_[1] ? S_[0] : null); } } } }
+          else if (c2decoy(m, dmg)) {} else if (dh < m.R.reach + 25) { if (Math.random() < evade() + (m.missT > 0 ? 0.3 : 0)) { c2dodge(); pops.push({ x: hero.x, y: hero.y, z: HP * 1.05, t: 0, txt: 'หลบ', c: '#bfe8ff' }); } else { const S_ = monStatus(m); hurtHero(dmg, S_ && Math.random() < S_[1] ? S_[0] : null); } } } }
       else if (m.aggro && deadT <= 0 && m.acd <= 0 && dh < m.R.reach + (m.R.shoot ? 60 : 0) && !(m.atk > 0) && !(m.born > 0)) {
         m.wind = m.d.role === 'บอส' ? 0.8 : m.d.role === 'พิเศษ' ? 0.65 : 0.45; m.acd = m.wind + rnd(1.1, 2.2); m.face = hero.x > m.x ? 1 : -1;
         if (m.d.anim) m.atk = m.d.anim.attack[0] / m.d.anim.attack[1];
@@ -1730,7 +1764,7 @@
       if (q.puff) { for (let k = 0; k < 7; k++) { const an = k * 0.9, r = (10 + q.t * 70) * s; g.globalAlpha = (1 - q.t / 0.7) * 0.8; g.fillStyle = '#fff4dc'; g.beginPath(); g.arc(x + Math.cos(an) * r, y + Math.sin(an) * r * 0.6, (9 - q.t * 8) * s, 0, 7); g.fill(); } g.globalAlpha = 1; }
       else { if (q.t < 0) continue; g.globalAlpha = 1 - q.t / 0.7; g.font = `900 ${Math.round((q.big ? 21 : 16) * dpr)}px system-ui`; g.textAlign = 'center'; g.lineWidth = 4 * dpr; g.strokeStyle = '#4a1a0a'; g.strokeText(q.txt, x, y - q.t * 40 * s); g.fillStyle = q.c || '#ffd34a'; g.fillText(q.txt, x, y - q.t * 40 * s); g.globalAlpha = 1; }
     }
-    drawRpg(X, Y, s); tgtDraw(X, Y, s);
+    drawRpg(X, Y, s); c2draw(g, X, Y, s); tgtDraw(X, Y, s);
     if (layer === 0) drawDoorNames(X, Y, s);
     if (layer === 2) return;
     if (layer === 0) {
@@ -1828,7 +1862,7 @@
     .then(() => {
       useMap(first); hero.x = L.spawn[0]; hero.y = L.spawn[1]; skUi(); if (q.get('fxlab')) fxLab(q.get('fxlab'));
       document.getElementById('load').remove(); resize();
-      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000) * (window.__slow || 1); last = now; T += dt; if (CFX.hs > 0 && hsRest <= 0) { CFX.hs = Math.min(CFX.hs, 0.07) - dt; if (CFX.hs <= 0) hsRest = 0.45; } else { if (hsRest > 0) { hsRest -= dt; CFX.hs = 0; } update(dt); } /* hit-stop: short, at most one per 0.45 s, so skills that hit many times do not stutter */ draw(dt); requestAnimationFrame(tick); };
+      const tick = now => { const dt = Math.min(0.05, (now - last) / 1000) * (window.__slow || 1); last = now; T += dt; if (CFX.hs > 0 && hsRest <= 0) { CFX.hs = Math.min(CFX.hs, 0.07) - dt; if (CFX.hs <= 0) hsRest = 0.45; } else { if (hsRest > 0) { hsRest -= dt; CFX.hs = 0; } update(dt); } if (window.__nodraw) { requestAnimationFrame(tick); return; } /* hit-stop: short, at most one per 0.45 s, so skills that hit many times do not stutter */ draw(dt); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }).catch(e => { document.getElementById('load').textContent = 'โหลดไม่ได้: ' + e; });
 }

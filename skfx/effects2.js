@@ -41,7 +41,7 @@
     H.smoke(g, seed + 7, t, { n: c.smoke * 1.8, x, y, dir: 0, spread: PI, speed: r * 0.9, rise: 55 * s, size: 44 * s, life: 1.1, col: c.smokeCol, alpha: 0.45, stagger: 0.06 });
     if (t < 0.4) H.distort(g, o.src, x, y - 20 * s, r * (0.5 + 1.2 * t), r * 0.62 * (0.5 + 1.2 * t), c.distort * (1 - t / 0.4), t);
     H.glow(g, x, y, r * 1.1 * c.glow, P[0], 0.7 * f, 0.62); H.glow(g, x, y - 20 * s, r * 0.45, P[1], H.cl(1 - t / 0.12));
-    for (let i = 0; i < 2; i++) H.ring(g, x, y, t - i * 0.1, { r0: r * 0.15, r1: r * (1 + 0.3 * i) * c.wave, w: (12 - 4 * i) * s, life: 0.45 + i * 0.1, c1: P[0], c2: P[1], sy: 0.62 });
+    for (let i = 0; i < 1; i++) H.ring(g, x, y, t - i * 0.1, { r0: r * 0.15, r1: r * (1 + 0.3 * i) * c.wave, w: (12 - 4 * i) * s, life: 0.45 + i * 0.1, c1: P[0], c2: P[1], sy: 0.62 });
     H.parts(g, seed, t, { n: c.sparks * 1.4, x, y: y - 6 * s, dir: -PI / 2, spread: 1.3, speed: 700 * s, drag: 2.6, grav: 900 * s, life: 0.75, size: 3 * s, kind: 'spark', c1: P[0], c2: P[1], stretch: 1.2 });
     H.parts(g, seed + 1, t, { n: c.shards * 1.5, x, y, dir: 0, spread: PI, speed: r * 2.2, drag: 3, grav: 300 * s, life: 0.7, size: 5 * s, kind: 'shard', c1: P[1], c2: P[0], sy: 0.62 });
     H.parts(g, seed + 2, t, { n: c.embers, x, y: y - 10 * s, dir: -PI / 2, spread: 1.8, speed: 150 * s, drag: 1.4, grav: -60 * s, life: 1.1, size: 3 * s, kind: 'ember', c1: P[0], c2: P[1] });
@@ -99,7 +99,7 @@
   // shout: rings expanding to r round the hero
   function shout(g, t, r, s, c, P, seed, o) {
     if (t < 0) return 0; const f = H.cl(1 - t / 0.25);
-    for (let i = 0; i < 4; i++) { H.ring(g, 0, -45 * s, t - i * 0.08, { r0: 15 * s, r1: r * (0.22 + 0.06 * i), w: 5 * s, life: 0.4, c1: P[0], c2: P[1] }); H.ring(g, 0, 0, t - i * 0.06, { r0: 20 * s, r1: r * (1 + 0.1 * i) * c.wave, w: 5 * s, life: 0.55, c1: P[0], c2: P[1], sy: 0.62 }); }
+    for (let i = 0; i < 1; i++) { H.ring(g, 0, -45 * s, t - i * 0.08, { r0: 15 * s, r1: r * (0.22 + 0.06 * i), w: 5 * s, life: 0.4, c1: P[0], c2: P[1] }); H.ring(g, 0, 0, t - i * 0.06, { r0: 20 * s, r1: r * (1 + 0.1 * i) * c.wave, w: 5 * s, life: 0.55, c1: P[0], c2: P[1], sy: 0.62 }); }
     if (t < 0.45) H.distort(g, o.src, 0, -20 * s, r * (0.3 + 1.6 * t), r * 0.62 * (0.3 + 1.6 * t), c.distort * (1 - t / 0.45), t);
     H.parts(g, seed, t, { n: c.lines * 2.5, x: 0, y: -45 * s, dir: 0, spread: PI, speed: 1000 * s, drag: 3, life: 0.35, size: 2 * s, kind: 'line', c1: P[1], c2: P[0], stretch: 1.6 });
     H.glow(g, 0, -50 * s, 90 * s * c.glow, P[0], 0.8 * f); return f;
