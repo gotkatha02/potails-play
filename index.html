@@ -1518,7 +1518,7 @@
     const B = document.createElement('button'); B.id = 'bAsc'; B.className = 'btn'; B.textContent = 'แพสซีฟฮีโร่'; B.onclick = () => { W.classList.add('on'); sel = null; draw(); }; document.getElementById('menu').appendChild(B);
     addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P') { if (W.classList.contains('on')) W.classList.remove('on'); else B.click(); } else if (e.key === 'Escape' && W.classList.contains('on')) W.classList.remove('on'); });
     const C = 500, esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), wrapT = (t, n) => { const w = []; let l = ''; for (const ch of t) { l += ch; if (l.length >= n && /[\s·]/.test(ch)) { w.push(l.trim()); l = ''; } } if (l.trim()) w.push(l.trim()); return w.slice(0, 2); };
-    const P2 = (r, a) => [C + r * Math.cos(a), C + r * Math.sin(a)], im = (n, x, y, w, rot, op) => '<image href="' + IMG + n + '.webp" x="' + (x - w / 2) + '" y="' + (y - w / 2) + '" width="' + w + '" height="' + w + '"' + (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '') + (op != null ? ' opacity="' + op + '"' : '') + '/>';
+    const P2 = (r, a) => [C + r * Math.cos(a), C + r * Math.sin(a)], im = (n, x, y, w, rot, op) => '<image href="' + (n.includes('/') ? n : IMG + n) + '.webp" x="' + (x - w / 2) + '" y="' + (y - w / 2) + '" width="' + w + '" height="' + w + '"' + (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '') + (op != null ? ' opacity="' + op + '"' : '') + '/>';
     // sticker per node: hero passive [tier1, 2a, 2b, 3a, 3b, 4a, 4b]; position nodes by their main stat
     const HICO = { wolf: ['n_paw', 'n_star', 'n_dash', 'n_paw', 's_bleed', 'n_crystal', 'n_heart'], dragonkid: ['n_fire', 's_fire', 'n_heart', 'n_bolt', 'n_crystal', 'n_fire', 'n_star'] };
     const SICO = { dmg: 's_atk', arm: 's_def', eva: 's_speed', hp: 's_life', 'hp%': 's_life', mp: 's_mana', 'mp%': 's_mana', crit: 's_crit', aspd: 's_speed', spd: 's_speed', leech: 'n_heart', killHeal: 'n_bandage', cull: 's_bleed', grit: 'n_shield', mdmg: 'n_paw' };
@@ -1532,7 +1532,7 @@
       : '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#b8927a" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/>');
     function node(id, x, y, r, ico, on, lock, tag, tagC, label, big) { let h = '<g class="nd" data-n="' + id + '">'; const rot = ((id.charCodeAt(id.length - 1) * 37) % 15) - 7;
       if (on) h += '<circle cx="' + x + '" cy="' + y + '" r="' + r * 1.15 + '" fill="#ffd34a" opacity=".6" filter="url(#gl)"/>';
-      if (big) h += im('k_rosette', x, y + r * .12, r * 2.5, 0, lock ? .45 : 1) + im(ico, x, y - r * .08, r * 1.15, rot, lock ? .4 : 1);
+      if (big === 2) h += im(ico, x, y, r * 2.55, 0, lock ? .45 : 1); else if (big) h += im('k_rosette', x, y + r * .12, r * 2.5, 0, lock ? .45 : 1) + im(ico, x, y - r * .08, r * 1.15, rot, lock ? .4 : 1);
       else { h += im(on ? 'slot_on' : 'slot', x, y, r * 2.15, 0, lock ? .5 : 1); h += on ? im(ico, x, y, r * 1.9, rot) : im(ico, x, y, r * 1.35, 0, lock ? .18 : .38); }
       if (sel === id) h += '<circle cx="' + x + '" cy="' + y + '" r="' + r * 1.25 + '" fill="none" stroke="#e2849a" stroke-width="5" stroke-dasharray="12 8"><animateTransform attributeName="transform" type="rotate" from="0 ' + x + ' ' + y + '" to="360 ' + x + ' ' + y + '" dur="8s" repeatCount="indefinite"/></circle>';
       if (tag) h += '<circle cx="' + (x + r * .82) + '" cy="' + (y - r * .8) + '" r="17" fill="' + (lock ? '#ccc' : tagC) + '" stroke="#3a1c10" stroke-width="3"/><text x="' + (x + r * .82) + '" y="' + (y - r * .8 + 8) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#3a1c10">' + esc(tag) + '</text>';
@@ -1540,24 +1540,24 @@
       wrapT(label, 12).forEach((l, i) => { h += '<text x="' + x + '" y="' + (y + r * (big ? 1.45 : 1.18) + 28 + i * 28) + '" text-anchor="middle" font-size="27" font-weight="700" fill="' + (lock ? '#a8968a' : '#3a1c10') + '" stroke="#fff7ea" stroke-width="7" paint-order="stroke">' + esc(l) + '</text>'; });
       return h + '</g>'; }
     function heroTab() { const D = hpDef(); if (!D) return { svg: '<text x="500" y="500" text-anchor="middle" font-size="30">ฮีโร่ตัวนี้ยังไม่มีแพสซีฟ</text>', info: '<h4>ยังไม่มีแพสซีฟ</h4>' };
-      const ch = (rp.hpc || {})[HID()] || {}, ic = HICO[HID()] || []; let lines = '', nodes = ''; const OY = 770, pos = { c: [C, OY] };   // start low in the circle, the two paths climb up
+      const ch = (rp.hpc || {})[HID()] || {}, HP0 = 'maps5/ui/hp/' + HID() + '_', ic = HICO[HID()] ? [HP0 + 'm', HP0 + '2a', HP0 + '2b', HP0 + '3a', HP0 + '3b', HP0 + '4a', HP0 + '4b'] : []; let lines = '', nodes = ''; const OY = 770, pos = { c: [C, OY] };   // start low in the circle, the two paths climb up
       for (let t = 2; t <= 4; t++) for (const p of ['a', 'b']) { const r = [0, 0, 220, 410, 590][t], a = (p === 'a' ? 233 + (t - 2) * 11 : 307 - (t - 2) * 11) * Math.PI / 180; pos[t + p] = [C + r * Math.cos(a), OY + r * Math.sin(a)]; }
       lines += link(pos.c, pos['2a'], ch[2] === 'a' && rp.lv >= HPLV[1]) + link(pos.c, pos['2b'], ch[2] === 'b' && rp.lv >= HPLV[1]);
       for (let t = 2; t < 4; t++) for (const p of ['a', 'b']) for (const q of ['a', 'b']) lines += link(pos[t + p], pos[(t + 1) + q], ch[t] === p && ch[t + 1] === q && rp.lv >= HPLV[t]);
-      nodes += node('h1', C, OY, 66, ic[0] || 'n_star', true, false, '', '', D.n, 1);
+      nodes += node('h1', C, OY, 70, ic[0] || 'n_star', true, false, '', '', D.n, ic[0] ? 2 : 1);
       for (let t = 2; t <= 4; t++) for (const p of ['a', 'b']) { const o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1]; nodes += node('h' + t + p, pos[t + p][0], pos[t + p][1], 56, ic[(t - 2) * 2 + (p === 'a' ? 1 : 2)] || 'n_star', ch[t] === p && !lock, lock, p === 'a' ? 'ก' : 'ข', p === 'a' ? '#ffb27a' : '#8fd0ff', o[0]); }
       let info = '<h4>' + esc(D.n) + '</h4><small>ค่าถนัด ' + esc(D.st) + '</small>แตะสติกเกอร์เพื่อดูรายละเอียด ขั้น 2-4 เลือกทาง ก หรือ ข ขั้นละ 1 ทาง';
-      if (sel === 'h1') info = '<h4>ขั้น 1 · ' + esc(D.n) + '</h4><small>ได้ตั้งแต่ Lv 1</small>' + esc(D.t[0][0]);
+      if (sel === 'h1') info = (ic[0] ? '<img src="' + HP0 + '1.webp" style="float:right;width:28%;margin:-4% 0 2% 3%" alt="">' : '') + '<h4>ขั้น 1 · ' + esc(D.n) + '</h4><small>ได้ตั้งแต่ Lv 1</small>' + esc(D.t[0][0]);
       else if (sel && sel[0] === 'h') { const t = +sel[1], p = sel[2], o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1], on = ch[t] === p; info = '<h4>ขั้น ' + t + ' ทาง ' + (p === 'a' ? 'ก' : 'ข') + ' · ' + esc(o[0]) + '</h4><small>ต้องการ Lv ' + HPLV[t - 1] + (lock ? ' · ยังไม่ถึง' : '') + '</small>' + esc(o[1]) + '<button data-act="hp" ' + (lock ? 'disabled' : '') + '>' + (on ? 'แกะสติกเกอร์ออก' : 'ติดสติกเกอร์ทางนี้') + '</button>'; }
       const nx = HPLV.find(l => l > rp.lv); return { svg: lines + nodes, info, pts: 'Lv ' + rp.lv + (nx ? ' · ขั้นถัดไป Lv ' + nx : ' · ครบทุกขั้น') }; }
     function posTab() { const P = POS.find(x => x.id === rp.pos), used = (rp.pn || []).length * 2, left = posPts() - used; let lines = '', nodes = '', info = '';
-      if (!P) { POS.forEach((o, i) => { const a = (-90 + i * 120) * Math.PI / 180, [x, y] = P2(270, a); lines += link([C, C], [x, y], false); nodes += node('p' + i, x, y, 62, ['n_star', 'n_shield', 'n_bolt'][i], false, rp.lv < 30, '' + (i + 1), '#f6b93b', o.n, 1); });
+      if (!P) { POS.forEach((o, i) => { const a = (-90 + i * 120) * Math.PI / 180, [x, y] = P2(270, a); lines += link([C, C], [x, y], false); nodes += node('p' + i, x, y, 66, 'maps5/ui/hp/' + o.id, false, rp.lv < 30, '' + (i + 1), '#f6b93b', o.n, 2); });
         nodes += node('pc', C, C, 52, 'i_ribbon', true, false, '', '', CLUB_N[myClub()] || '', 1);
         info = '<h4>เลือกตำแหน่ง</h4><small>' + (rp.lv < 30 ? 'เลือกได้ตอน Lv 30 (ตอนนี้ Lv ' + rp.lv + ')' : 'เลือก 1 ใน 3 เปลี่ยนทีหลังได้') + '</small>แตะสติกเกอร์เพื่อดูรายละเอียด';
         if (sel && sel[0] === 'p' && sel !== 'pc') { const o = POS[+sel[1]]; info = '<h4>' + esc(o.n) + '</h4><small>ตำแหน่งของ' + esc(CLUB_N[myClub()] || '') + '</small>' + esc(o.d) + '<button data-act="pos" ' + (rp.lv < 30 ? 'disabled' : '') + '>เลือกตำแหน่งนี้</button>'; }
         return { svg: lines + nodes, info, pts: 'ตำแหน่ง · Lv ' + rp.lv }; }
       const n = P.p.length; P.p.forEach((q, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180, [x, y] = P2(310, a), on = (rp.pn || []).includes(q[0]); lines += link([C, C], [x, y], on); nodes += node('q' + i, x, y, 58, qIco(q), on, false, '' + (i + 1), '#f6b93b', q[1]); });
-      nodes += node('pc', C, C, 60, 'i_ribbon', true, false, '', '', P.n, 1);
+      nodes += node('pc', C, C, 66, 'maps5/ui/hp/' + P.id, true, false, '', '', P.n, 2);
       info = '<h4>' + esc(P.n) + '</h4><small>ได้ 2 แต้มตอน Lv 30 45 60 80 · ติดสติกเกอร์ดวงละ 2 แต้ม</small>' + esc(P.d || '') + '<button data-act="repos">เปลี่ยนตำแหน่ง</button>';
       if (sel && sel[0] === 'q') { const q = P.p[+sel[1]], on = (rp.pn || []).includes(q[0]); info = '<h4>' + esc(q[1]) + '</h4><small>' + (on ? 'ติดแล้ว' : 'ใช้ 2 แต้ม · เหลือ ' + left) + '</small>' + esc(q[2]) + '<button data-act="pn" ' + (!on && left < 2 ? 'disabled' : '') + '>' + (on ? 'แกะสติกเกอร์ออก' : 'ติดสติกเกอร์') + '</button>'; }
       return { svg: lines + nodes, info, pts: left + ' แต้ม' }; }
