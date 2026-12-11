@@ -138,6 +138,21 @@
   #boss .bar{height:14px;border:2px solid #4a2a14;border-radius:8px;background:rgba(40,20,10,.75);overflow:hidden;margin-top:3px;position:relative}
   #boss .bar i{display:block;height:100%;background:linear-gradient(#ff7a5a,#c8281a);transition:width .12s} #boss .bar u{position:absolute;inset:0;font:800 10px system-ui;line-height:14px;text-decoration:none}
   #dead{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(30,0,0,.45);color:#fff;font:900 30px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 3px 0 #4a1a0a;z-index:40}
+
+  /* hero passive + position tree (owner 2026-12-11 'ทำ ui สวยๆแบบ poe'): dark star sky, gold rings, glowing paths */
+  #asw{position:fixed;inset:0;z-index:9000;display:none;background:radial-gradient(ellipse at 50% 45%,#2a2140 0%,#120e1e 55%,#07060c 100%);color:#f3e6c4;font:600 14px system-ui,"Noto Sans Thai",sans-serif;user-select:none}
+  #asw.on{display:block} #asw .top{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:10px 14px;z-index:3}
+  #asw .tab{background:linear-gradient(#3b2d1c,#24190f);color:#e9cf93;border:2px solid #8a6a32;border-radius:10px;padding:7px 14px;font:inherit;cursor:pointer}
+  #asw .tab.on{background:linear-gradient(#f6d77a,#c08a2c);color:#2a1a08;border-color:#ffe9a6;box-shadow:0 0 12px #f5c55a88}
+  #asw .pts{margin-left:auto;color:#ffe3a0;text-shadow:0 0 8px #f0b44088} #asw .x{background:#5a2020;color:#ffd9c8;border:2px solid #b86048;border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer}
+  #asw svg{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(96vw,86vh);height:min(96vw,86vh)}
+  #asw .nd{cursor:pointer} #asw .nd:hover circle.fr{stroke:#fff3c4}
+  #asw .info{position:absolute;right:14px;bottom:14px;width:min(340px,40vw);background:linear-gradient(#2b2012f0,#160f08f0);border:2px solid #9a7636;border-radius:12px;padding:12px 14px;line-height:1.45;box-shadow:0 0 18px #000a}
+  #asw .info h4{margin:0 0 4px;color:#ffd77a;font-size:16px} #asw .info small{color:#c9b48a;display:block;margin-bottom:6px}
+  #asw .info button{margin-top:8px;width:100%;background:linear-gradient(#f6d77a,#c08a2c);color:#2a1a08;border:2px solid #ffe9a6;border-radius:9px;padding:7px;font:inherit;cursor:pointer}
+  #asw .info button:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+  #asw .hint{position:absolute;left:14px;bottom:14px;color:#bfae8c;font-size:12px;max-width:44vw}
+  @media (max-height:480px){#asw svg{left:40%;top:54%;width:min(70vw,84vh);height:min(70vw,84vh)} #asw .info{width:38vw;font-size:12px;padding:8px 10px} #asw .info h4{font-size:14px} #asw .hint{display:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -415,7 +430,7 @@
   ptLoad(); posLoad();   // after rp exists
   rp.hp = maxHp(); rp.mp = maxMp(); let hurtT = 0, calmT = 9, deadT = 0, saveT = 0;
   const shots = [], drops = [];
-  const saveRp = () => { try { localStorage.setItem(SAVE, JSON.stringify({ lv: rp.lv, xp: rp.xp, pts: rp.pts, mats: rp.mats, at: rp.at, fl: rp.fl, flk: rp.flk, jl: rp.jl, jx: rp.jx, sk: rp.sk, bar: rp.bar, gems: rp.gems, ln: rp.ln, gseq: rp.gseq, ext: rp.ext, staple: rp.staple, club: rp.club, pos: rp.pos, pn: rp.pn })); } catch (e) {} };
+  const saveRp = () => { try { localStorage.setItem(SAVE, JSON.stringify({ lv: rp.lv, xp: rp.xp, pts: rp.pts, mats: rp.mats, at: rp.at, fl: rp.fl, flk: rp.flk, jl: rp.jl, jx: rp.jx, sk: rp.sk, bar: rp.bar, gems: rp.gems, ln: rp.ln, gseq: rp.gseq, ext: rp.ext, staple: rp.staple, club: rp.club, pos: rp.pos, pn: rp.pn, hpc: rp.hpc })); } catch (e) {} };
   function hud() {
     const mx = maxHp(), z = MAT[ZONE(L ? L.key : '')];
     document.getElementById('lvTxt').textContent = 'Lv ' + rp.lv + ' · เลือด ' + Math.ceil(rp.hp) + '/' + mx + '';
@@ -1431,10 +1446,12 @@
       D.t.forEach((T, i) => { const lv = HPLV[i], ok = rp.lv >= lv; h += '<div class="row"><span class="n">ขั้น ' + (i + 1) + (ok ? '' : ' · Lv ' + lv) + '</span><span class="d">';
         if (i === 0) h += (ok ? '★ ' : '') + T[0]; else h += 'เลือก 1 ทาง';
         h += '</span></div>'; if (i) h += T.map((o, j) => { const p = j ? 'b' : 'a', on = ch[i + 1] === p; return '<button data-hp="' + (i + 1) + p + '" ' + (ok ? '' : 'disabled ') + 'style="margin:3px 0;display:block;width:100%;height:auto;white-space:normal;text-align:left;padding:6px 10px;line-height:1.35;' + (on ? 'background:#ffd36a;font-weight:bold' : '') + '">' + (on ? '★ ' : '') + (j ? 'ข ' : 'ก ') + o[0] + ': ' + o[1] + '</button>'; }).join(''); }); } }
+    h += '<p><button data-asc>เปิดต้นไม้แพสซีฟและตำแหน่ง</button></p>';
     if (document.getElementById('bHero')) h += '<p><button data-hero>เปลี่ยนฮีโร่ (หน้าตา)</button></p>';
     win.innerHTML = h; win.style.display = 'block';
   }
   win.addEventListener('click', e => { const t = e.target.closest('button'); if (!t || win.dataset.w !== 'club') return;
+    if (t.dataset.asc != null) { win.style.display = 'none'; document.getElementById('bAsc').click(); return; }
     if (t.dataset.hero != null) { win.style.display = 'none'; document.getElementById('bHero').click(); return; }
     const a = rp.hp / maxHp();
     if (t.dataset.club) { rp.club = t.dataset.club; rp.pos = null; rp.pn = []; for (const r of MIN) r.ref.gone = 1; c2clear(); ptLoad(); }
@@ -1493,11 +1510,74 @@
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#0d0f17'; document.body.appendChild(f); };
   addEventListener('message', e => { if (e.data === 'ptree-close') { const f = document.getElementById('ptF'); if (f) f.remove(); const a = rp.hp / maxHp(), b = rp.mp / maxMp(); ptLoad(); rp.hp = a * maxHp(); rp.mp = b * maxMp(); hud(); } });
   document.getElementById('bBag').onclick = () => winBag();
+  // ---- hero passive + position tree window (owner 2026-12-11): PoE-style circle, opened from the pencil box / student card / key P
+  { const W = document.createElement('div'); W.id = 'asw'; document.body.appendChild(W); let tab = 'hero', sel = null;
+    const B = document.createElement('button'); B.id = 'bAsc'; B.className = 'btn'; B.textContent = 'แพสซีฟฮีโร่'; B.onclick = () => { W.classList.add('on'); sel = null; draw(); }; document.getElementById('menu').appendChild(B);
+    addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P') { if (W.classList.contains('on')) W.classList.remove('on'); else B.click(); } else if (e.key === 'Escape' && W.classList.contains('on')) W.classList.remove('on'); });
+    const C = 500, esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), wrapT = (t, n) => { const w = []; let l = ''; for (const ch of t) { l += ch; if (l.length >= n && /[\s·]/.test(ch)) { w.push(l.trim()); l = ''; } } if (l.trim()) w.push(l.trim()); return w.slice(0, 2); };
+    const P2 = (r, a) => [C + r * Math.cos(a), C + r * Math.sin(a)];
+    function ring() { let h = '<defs><radialGradient id="ag" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a2c5c"/><stop offset=".7" stop-color="#1b1430"/><stop offset="1" stop-color="#0c0916"/></radialGradient>'
+      + '<radialGradient id="gA" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd89a"/><stop offset=".5" stop-color="#f08a2c"/><stop offset="1" stop-color="#7a2a0a"/></radialGradient>'
+      + '<radialGradient id="gB" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c8ecff"/><stop offset=".5" stop-color="#3a9ae8"/><stop offset="1" stop-color="#0e2e6a"/></radialGradient>'
+      + '<radialGradient id="gC" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#e6b23a"/><stop offset="1" stop-color="#6a4410"/></radialGradient>'
+      + '<radialGradient id="gO" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#5a5468"/><stop offset="1" stop-color="#1c1a24"/></radialGradient>'
+      + '<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>';
+      h += '<circle cx="500" cy="500" r="470" fill="url(#ag)"/><circle cx="500" cy="500" r="470" fill="none" stroke="#8a6a32" stroke-width="10"/><circle cx="500" cy="500" r="458" fill="none" stroke="#e8c26a" stroke-width="2"/><circle cx="500" cy="500" r="482" fill="none" stroke="#e8c26a" stroke-width="2"/>';
+      for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, [x1, y1] = P2(458, a), [x2, y2] = P2(i % 4 ? 446 : 436, a); h += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#c9a258" stroke-width="' + (i % 4 ? 1.5 : 3) + '"/>'; }
+      for (let i = 0; i < 70; i++) { const a = (i * 137.5) * Math.PI / 180, r = 40 + (i * 53) % 400; const [x, y] = P2(r, a); h += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 5 ? 1.2 : 2) + '" fill="#fff" opacity="' + (0.2 + (i % 4) * 0.12) + '"/>'; }
+      for (const r of [150, 260, 370]) h += '<circle cx="500" cy="500" r="' + r + '" fill="none" stroke="#c9a258" stroke-opacity=".18" stroke-width="2" stroke-dasharray="4 10"/>';
+      return h; }
+    const link = (a, b, on) => (on ? '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#ffcf6a" stroke-width="14" opacity=".55" filter="url(#gl)"/>' : '') + '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + (on ? '#ffe29a' : '#6a5a7a') + '" stroke-width="' + (on ? 6 : 3) + '"' + (on ? '' : ' stroke-dasharray="8 8"') + '/>';
+    function node(id, x, y, r, g, on, lock, num, label, big) { let h = '<g class="nd" data-n="' + id + '">';
+      if (on) h += '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 16) + '" fill="' + (g === 'gB' ? '#4ab0ff' : '#ffb84a') + '" opacity=".55" filter="url(#gl)"/>';
+      if (sel === id) h += '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 12) + '" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"><animateTransform attributeName="transform" type="rotate" from="0 ' + x + ' ' + y + '" to="360 ' + x + ' ' + y + '" dur="6s" repeatCount="indefinite"/></circle>';
+      h += '<circle class="fr" cx="' + x + '" cy="' + y + '" r="' + (r + 6) + '" fill="#2a1d0e" stroke="' + (on ? '#ffe9a6' : lock ? '#5a4a3a' : '#b89048') + '" stroke-width="' + (big ? 7 : 5) + '"/>';
+      h += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#' + (lock ? 'gO' : on ? g : 'gO') + ')" stroke="#000" stroke-opacity=".4" stroke-width="2"/>';
+      if (!lock && !on) h += '<circle cx="' + x + '" cy="' + y + '" r="' + (r - 4) + '" fill="url(#' + g + ')" opacity=".35"/>';
+      h += '<ellipse cx="' + (x - r * .3) + '" cy="' + (y - r * .38) + '" rx="' + r * .32 + '" ry="' + r * .16 + '" fill="#fff" opacity=".35"/>';
+      h += '<text x="' + x + '" y="' + (y + r * .3) + '" text-anchor="middle" font-size="' + r * .9 + '" font-weight="800" fill="' + (lock ? '#8a7a6a' : '#fff8e0') + '" stroke="#000" stroke-opacity=".5" stroke-width="3" paint-order="stroke">' + esc(num) + '</text>';
+      if (lock) h += '<text x="' + (x + r * .7) + '" y="' + (y - r * .6) + '" font-size="22">🔒</text>';
+      wrapT(label, 12).forEach((l, i) => { h += '<text x="' + x + '" y="' + (y + r + 26 + i * 22) + '" text-anchor="middle" font-size="19" font-weight="700" fill="' + (on ? '#ffe29a' : lock ? '#7a6a5a' : '#e3d2b0') + '" stroke="#0c0916" stroke-width="5" paint-order="stroke">' + esc(l) + '</text>'; });
+      return h + '</g>'; }
+    function heroTab() { const D = hpDef(); if (!D) return { svg: '<text x="500" y="500" text-anchor="middle" fill="#e3d2b0" font-size="26">ฮีโร่ตัวนี้ยังไม่มีแพสซีฟ</text>', info: '' };
+      const ch = (rp.hpc || {})[HID()] || {}; let lines = '', nodes = ''; const OY = 790, pos = { c: [C, OY] };   // start low in the circle, the two paths climb up
+      for (let t = 2; t <= 4; t++) for (const p of ['a', 'b']) { const r = [0, 0, 220, 410, 590][t], a = (p === 'a' ? 233 + (t - 2) * 11 : 307 - (t - 2) * 11) * Math.PI / 180; pos[t + p] = [C + r * Math.cos(a), OY + r * Math.sin(a)]; }
+      lines += link(pos.c, pos['2a'], ch[2] === 'a' && rp.lv >= HPLV[1]) + link(pos.c, pos['2b'], ch[2] === 'b' && rp.lv >= HPLV[1]);
+      for (let t = 2; t < 4; t++) for (const p of ['a', 'b']) for (const q of ['a', 'b']) lines += link(pos[t + p], pos[(t + 1) + q], ch[t] === p && ch[t + 1] === q && rp.lv >= HPLV[t]);
+      nodes += node('h1', C, OY, 62, 'gC', rp.lv >= 1, false, '1', D.n, 1);
+      for (let t = 2; t <= 4; t++) for (const p of ['a', 'b']) { const o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1]; nodes += node('h' + t + p, pos[t + p][0], pos[t + p][1], 40, p === 'a' ? 'gA' : 'gB', ch[t] === p && !lock, lock, (p === 'a' ? 'ก' : 'ข'), o[0]); }
+      let info = '<h4>' + esc(D.n) + '</h4><small>ค่าถนัด ' + esc(D.st) + '</small>เลือกจุดเพื่อดูรายละเอียด ขั้น 2-4 เลือกทาง ก หรือ ข ขั้นละ 1 ทาง';
+      if (sel === 'h1') info = '<h4>ขั้น 1 · ' + esc(D.n) + '</h4><small>ได้ตั้งแต่ Lv 1</small>' + esc(D.t[0][0]);
+      else if (sel && sel[0] === 'h') { const t = +sel[1], p = sel[2], o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1], on = ch[t] === p; info = '<h4>ขั้น ' + t + ' ทาง ' + (p === 'a' ? 'ก' : 'ข') + ' · ' + esc(o[0]) + '</h4><small>ต้องการ Lv ' + HPLV[t - 1] + (lock ? ' · ยังไม่ถึง' : '') + '</small>' + esc(o[1]) + '<button data-act="hp" ' + (lock ? 'disabled' : '') + '>' + (on ? 'ถอดทางนี้' : 'เลือกทางนี้') + '</button>'; }
+      return { svg: lines + nodes, info, pts: 'Lv ' + rp.lv + ' · ขั้นถัดไป ' + (HPLV.find(l => l > rp.lv) ? 'Lv ' + HPLV.find(l => l > rp.lv) : 'ครบแล้ว') }; }
+    function posTab() { const P = POS.find(x => x.id === rp.pos), used = (rp.pn || []).length * 2, left = posPts() - used; let lines = '', nodes = '', info = '';
+      if (!P) { POS.forEach((o, i) => { const a = (-90 + i * 120) * Math.PI / 180, [x, y] = P2(250, a); lines += link([C, C], [x, y], false); nodes += node('p' + i, x, y, 70, ['gA', 'gB', 'gC'][i], false, rp.lv < 30, '' + (i + 1), o.n, 1); });
+        nodes += node('pc', C, C, 54, 'gC', true, false, '★', CLUB_N[myClub()] || '', 1);
+        info = '<h4>เลือกตำแหน่ง</h4><small>' + (rp.lv < 30 ? 'เลือกได้ตอน Lv 30 (ตอนนี้ Lv ' + rp.lv + ')' : 'เลือก 1 ใน 3 เปลี่ยนทีหลังได้') + '</small>แตะวงเพื่อดูรายละเอียด';
+        if (sel && sel[0] === 'p' && sel !== 'pc') { const o = POS[+sel[1]]; info = '<h4>' + esc(o.n) + '</h4><small>ตำแหน่งของ' + esc(CLUB_N[myClub()] || '') + '</small>' + esc(o.d) + '<button data-act="pos" ' + (rp.lv < 30 ? 'disabled' : '') + '>เลือกตำแหน่งนี้</button>'; }
+        return { svg: lines + nodes, info, pts: 'ตำแหน่ง · Lv ' + rp.lv }; }
+      const n = P.p.length; P.p.forEach((q, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180, [x, y] = P2(300, a), on = (rp.pn || []).includes(q[0]); lines += link([C, C], [x, y], on); nodes += node('q' + i, x, y, 46, i % 2 ? 'gB' : 'gA', on, false, '' + (i + 1), q[1]); });
+      nodes += node('pc', C, C, 66, 'gC', true, false, '★', P.n, 1);
+      info = '<h4>' + esc(P.n) + '</h4><small>แต้มตำแหน่งเหลือ ' + left + ' จาก ' + posPts() + ' · ได้ 2 แต้มตอน Lv 30 45 60 80 · จุดละ 2 แต้ม</small>' + esc(P.d || '') + '<button data-act="repos">เปลี่ยนตำแหน่ง</button>';
+      if (sel && sel[0] === 'q') { const q = P.p[+sel[1]], on = (rp.pn || []).includes(q[0]); info = '<h4>' + esc(q[1]) + '</h4><small>' + (on ? 'รับแล้ว' : 'ใช้ 2 แต้ม · เหลือ ' + left) + '</small>' + esc(q[2]) + '<button data-act="pn" ' + (!on && left < 2 ? 'disabled' : '') + '>' + (on ? 'ถอด' : 'รับ') + '</button>'; }
+      return { svg: lines + nodes, info, pts: 'แต้มเหลือ ' + left + ' / ' + posPts() }; }
+    function draw() { const R = tab === 'hero' ? heroTab() : posTab(); const D = hpDef();
+      W.innerHTML = '<div class="top"><button class="tab' + (tab === 'hero' ? ' on' : '') + '" data-tab="hero">แพสซีฟฮีโร่' + (D ? ' · ' + esc(D.n) : '') + '</button><button class="tab' + (tab === 'pos' ? ' on' : '') + '" data-tab="pos">ตำแหน่ง</button><span class="pts">' + esc(R.pts || '') + '</span><button class="x" data-x>✕</button></div>'
+        + '<svg viewBox="0 0 1000 1000">' + ring() + R.svg + '</svg><div class="info">' + R.info + '</div><div class="hint">' + (tab === 'hero' ? 'ฮีโร่ = แพสซีฟประจำตัว · ชมรม = คลาส · ตำแหน่ง = สายพิเศษ' : 'ตำแหน่งเปลี่ยนตามชมรมที่อยู่') + '</div>'; }
+    W.addEventListener('click', e => { const t = e.target.closest('[data-tab],[data-x],[data-n],[data-act]'); if (!t) return; e.stopPropagation();
+      if (t.dataset.x != null) { W.classList.remove('on'); return; } if (t.dataset.tab) { tab = t.dataset.tab; sel = null; draw(); return; } if (t.dataset.n) { sel = t.dataset.n; draw(); return; }
+      const a = rp.hp / maxHp(), act = t.dataset.act;
+      if (act === 'hp') { const T = +sel[1], P = sel[2], H = HID(); rp.hpc = rp.hpc || {}; const Cc = rp.hpc[H] = rp.hpc[H] || {}; Cc[T] = Cc[T] === P ? undefined : P; HPX.heat = 0; }
+      else if (act === 'pos') { rp.pos = POS[+sel[1]].id; rp.pn = []; sel = null; }
+      else if (act === 'repos') { rp.pos = null; rp.pn = []; sel = null; }
+      else if (act === 'pn') { const q = POS.find(x => x.id === rp.pos).p[+sel[1]][0], i = (rp.pn = rp.pn || []).indexOf(q); if (i >= 0) rp.pn.splice(i, 1); else if (posPts() - rp.pn.length * 2 >= 2) rp.pn.push(q); }
+      posLoad(); clubGrant(); rp.hp = a * maxHp(); saveRp(); hud(); draw(); });
+    W.addEventListener('pointerdown', e => e.stopPropagation()); }
   // school bag menu: each thing opens a real window (B / Esc still work as before)
   { const UI = document.getElementById('bagUI'), BB = document.getElementById('bagB'), tip = document.getElementById('bagTip');
     // [id, label, picture, turn, x %, y %, height %, z, what it opens]
     const IT = [['report', 'สมุดพก', 'i_report', 4, 40, 27, 23, 1, 'bChar'], ['notes', 'สมุดคริสตัล', 'i_notes', 7, 68, 28, 23, 1, 'bSkill'], ['card', 'บัตรนักเรียน', 'i_card', -8, 33, 38, 15, 2, 'bClub'],
-      ['pencil', 'กล่องดินสอ', 'i_pencil', 3, 66, 42, 12, 2, ''], ['lunch', 'กล่องข้าว', 'i_lunch', -2, 36, 50, 15, 3, 'bBag'], ['map', 'แผนที่', 'i_map', 4, 62, 55, 17, 3, 'bMaps'],
+      ['pencil', 'แพสซีฟและตำแหน่ง', 'i_pencil', 3, 66, 42, 12, 2, 'bAsc'], ['lunch', 'กล่องข้าว', 'i_lunch', -2, 36, 50, 15, 3, 'bBag'], ['map', 'แผนที่', 'i_map', 4, 62, 55, 17, 3, 'bMaps'],
       ['sticker', 'สมุดสติกเกอร์', 'i_sticker', -7, 37, 64, 18, 4, 'bTree'], ['phone', 'มือถือ', 'i_phone', 8, 70, 65, 18, 4, 'phone']];
     const close = () => { setTimeout(() => tip.style.display = 'none', 380); UI.classList.remove('zip'); setTimeout(() => UI.classList.remove('in'), 120); setTimeout(() => UI.classList.remove('on'), 380); };
     const go = id => { close(); setTimeout(() => { if (id === 'phone') menuEl.classList.add('on'); else { const b = document.getElementById(id); if (b) b.click(); } }, 200); };
