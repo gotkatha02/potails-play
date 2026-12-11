@@ -139,20 +139,23 @@
   #boss .bar i{display:block;height:100%;background:linear-gradient(#ff7a5a,#c8281a);transition:width .12s} #boss .bar u{position:absolute;inset:0;font:800 10px system-ui;line-height:14px;text-decoration:none}
   #dead{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(30,0,0,.45);color:#fff;font:900 30px system-ui,"Noto Sans Thai",sans-serif;text-shadow:0 3px 0 #4a1a0a;z-index:40}
 
-  /* hero passive + position tree (owner 2026-12-11 'ทำ ui สวยๆแบบ poe'): dark star sky, gold rings, glowing paths */
-  #asw{position:fixed;inset:0;z-index:9000;display:none;background:radial-gradient(ellipse at 50% 45%,#2a2140 0%,#120e1e 55%,#07060c 100%);color:#f3e6c4;font:600 14px system-ui,"Noto Sans Thai",sans-serif;user-select:none}
-  #asw.on{display:block} #asw .top{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:10px 14px;z-index:3}
-  #asw .tab{background:linear-gradient(#3b2d1c,#24190f);color:#e9cf93;border:2px solid #8a6a32;border-radius:10px;padding:7px 14px;font:inherit;cursor:pointer}
-  #asw .tab.on{background:linear-gradient(#f6d77a,#c08a2c);color:#2a1a08;border-color:#ffe9a6;box-shadow:0 0 12px #f5c55a88}
-  #asw .pts{margin-left:auto;color:#ffe3a0;text-shadow:0 0 8px #f0b44088} #asw .x{background:#5a2020;color:#ffd9c8;border:2px solid #b86048;border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer}
-  #asw svg{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(96vw,86vh);height:min(96vw,86vh)}
-  #asw .nd{cursor:pointer} #asw .nd:hover circle.fr{stroke:#fff3c4}
-  #asw .info{position:absolute;right:14px;bottom:14px;width:min(340px,40vw);background:linear-gradient(#2b2012f0,#160f08f0);border:2px solid #9a7636;border-radius:12px;padding:12px 14px;line-height:1.45;box-shadow:0 0 18px #000a}
-  #asw .info h4{margin:0 0 4px;color:#ffd77a;font-size:16px} #asw .info small{color:#c9b48a;display:block;margin-bottom:6px}
-  #asw .info button{margin-top:8px;width:100%;background:linear-gradient(#f6d77a,#c08a2c);color:#2a1a08;border:2px solid #ffe9a6;border-radius:9px;padding:7px;font:inherit;cursor:pointer}
-  #asw .info button:disabled{filter:grayscale(1) brightness(.6);cursor:default}
-  #asw .hint{position:absolute;left:14px;bottom:14px;color:#bfae8c;font-size:12px;max-width:44vw}
-  @media (max-height:480px){#asw svg{left:40%;top:54%;width:min(70vw,84vh);height:min(70vw,84vh)} #asw .info{width:38vw;font-size:12px;padding:8px 10px} #asw .info h4{font-size:14px} #asw .hint{display:none}}
+  /* hero passive + position page (owner 2026-12-11 'ให้เข้ากับธีมเกม'): a page of the pink sticker book (passive/img), stickers on a pencil circle */
+  #asw{position:fixed;inset:0;z-index:9000;display:none;background:#9ccf7a conic-gradient(#93c872 25%,#9ccf7a 0 50%,#93c872 0 75%,#9ccf7a 0) 0 0/90px 90px;color:#3a1c10;font:600 14px Mali,"Noto Sans Thai",system-ui,sans-serif;user-select:none}
+  #asw.on{display:block} #asw .fr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(99vw,99vh*1.777);aspect-ratio:1672/941;background:url(passive/img/frame_land.webp) center/100% 100% no-repeat}
+  #asw .hole{position:absolute;left:8.07%;top:16.58%;width:86.43%;height:75.56%;border-radius:2% / 3.5%;background:#fff7ea url(passive/img/paper.webp) 0 0/220px;overflow:hidden}
+  #asw .head{position:absolute;left:8.5%;top:4.5%;width:74.5%;height:11%;display:flex;align-items:center;gap:.7%;font-size:min(1.7vw,3.1vh)}
+  #asw .tab{height:72%;border:3px solid #3a1c10;border-radius:20px;background:#fff7ea;color:#3a1c10;font:700 1em Mali,"Noto Sans Thai",sans-serif;padding:0 1.1em;cursor:pointer;white-space:nowrap}
+  #asw .tab.on{background:#f6b93b;box-shadow:0 3px 0 #3a1c10}
+  #asw .pts{margin-left:auto;height:72%;display:flex;align-items:center;gap:.3em;background:#fff7ea;border:3px solid #3a1c10;border-radius:20px;padding:0 .9em 0 .3em;white-space:nowrap}
+  #asw .pts img{height:120%} #asw .x{position:absolute;right:13.2%;top:3%;width:5.4%;aspect-ratio:1;border:0;background:url(passive/img/b_close.webp) center/contain no-repeat;cursor:pointer}
+  #asw svg{position:absolute;left:1%;top:1%;height:98%;aspect-ratio:1}
+  #asw .nd{cursor:pointer}
+  #asw .info{position:absolute;right:3%;top:9%;width:36%;max-height:84%;overflow:auto;background:#fff3b0;border:3px solid #3a1c10;border-radius:6px 6px 22px 6px;padding:5% 4% 4%;line-height:1.45;transform:rotate(1.2deg);box-shadow:4px 5px 0 #3a1c1033;font-size:min(1.45vw,2.7vh)}
+  #asw .info:before{content:'';position:absolute;left:50%;top:-14px;width:34%;height:24px;transform:translateX(-50%) rotate(-3deg);background:#f6a7b9cc;border:2px dashed #fff}
+  #asw .info h4{margin:0 0 .3em;font-size:1.25em} #asw .info small{display:block;color:#8a5a3a;margin-bottom:.5em}
+  #asw .info button{margin-top:.7em;width:100%;background:#f6b93b;color:#3a1c10;border:3px solid #3a1c10;border-radius:16px;padding:.45em;font:700 1em Mali,"Noto Sans Thai",sans-serif;cursor:pointer;box-shadow:0 3px 0 #3a1c10}
+  #asw .info button:disabled{background:#ddd;color:#888;box-shadow:none;cursor:default}
+  #asw .hint{position:absolute;right:3%;bottom:4%;width:36%;color:#8a5a3a;font-size:min(1.1vw,2.1vh);text-align:center}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -1510,60 +1513,57 @@
     f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#0d0f17'; document.body.appendChild(f); };
   addEventListener('message', e => { if (e.data === 'ptree-close') { const f = document.getElementById('ptF'); if (f) f.remove(); const a = rp.hp / maxHp(), b = rp.mp / maxMp(); ptLoad(); rp.hp = a * maxHp(); rp.mp = b * maxMp(); hud(); } });
   document.getElementById('bBag').onclick = () => winBag();
-  // ---- hero passive + position tree window (owner 2026-12-11): PoE-style circle, opened from the pencil box / student card / key P
-  { const W = document.createElement('div'); W.id = 'asw'; document.body.appendChild(W); let tab = 'hero', sel = null;
+  // ---- hero passive + position page (owner 2026-12-11): a sticker-book page; pencil circle, empty sticker slots, chosen paths = stuck stickers + gold ink. Opened from the pencil box / student card / key P
+  { const W = document.createElement('div'); W.id = 'asw'; document.body.appendChild(W); let tab = 'hero', sel = null; const IMG = 'passive/img/';
     const B = document.createElement('button'); B.id = 'bAsc'; B.className = 'btn'; B.textContent = 'แพสซีฟฮีโร่'; B.onclick = () => { W.classList.add('on'); sel = null; draw(); }; document.getElementById('menu').appendChild(B);
     addEventListener('keydown', e => { if (e.key === 'p' || e.key === 'P') { if (W.classList.contains('on')) W.classList.remove('on'); else B.click(); } else if (e.key === 'Escape' && W.classList.contains('on')) W.classList.remove('on'); });
     const C = 500, esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), wrapT = (t, n) => { const w = []; let l = ''; for (const ch of t) { l += ch; if (l.length >= n && /[\s·]/.test(ch)) { w.push(l.trim()); l = ''; } } if (l.trim()) w.push(l.trim()); return w.slice(0, 2); };
-    const P2 = (r, a) => [C + r * Math.cos(a), C + r * Math.sin(a)];
-    function ring() { let h = '<defs><radialGradient id="ag" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3a2c5c"/><stop offset=".7" stop-color="#1b1430"/><stop offset="1" stop-color="#0c0916"/></radialGradient>'
-      + '<radialGradient id="gA" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd89a"/><stop offset=".5" stop-color="#f08a2c"/><stop offset="1" stop-color="#7a2a0a"/></radialGradient>'
-      + '<radialGradient id="gB" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c8ecff"/><stop offset=".5" stop-color="#3a9ae8"/><stop offset="1" stop-color="#0e2e6a"/></radialGradient>'
-      + '<radialGradient id="gC" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#e6b23a"/><stop offset="1" stop-color="#6a4410"/></radialGradient>'
-      + '<radialGradient id="gO" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#5a5468"/><stop offset="1" stop-color="#1c1a24"/></radialGradient>'
-      + '<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>';
-      h += '<circle cx="500" cy="500" r="470" fill="url(#ag)"/><circle cx="500" cy="500" r="470" fill="none" stroke="#8a6a32" stroke-width="10"/><circle cx="500" cy="500" r="458" fill="none" stroke="#e8c26a" stroke-width="2"/><circle cx="500" cy="500" r="482" fill="none" stroke="#e8c26a" stroke-width="2"/>';
-      for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, [x1, y1] = P2(458, a), [x2, y2] = P2(i % 4 ? 446 : 436, a); h += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#c9a258" stroke-width="' + (i % 4 ? 1.5 : 3) + '"/>'; }
-      for (let i = 0; i < 70; i++) { const a = (i * 137.5) * Math.PI / 180, r = 40 + (i * 53) % 400; const [x, y] = P2(r, a); h += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 5 ? 1.2 : 2) + '" fill="#fff" opacity="' + (0.2 + (i % 4) * 0.12) + '"/>'; }
-      for (const r of [150, 260, 370]) h += '<circle cx="500" cy="500" r="' + r + '" fill="none" stroke="#c9a258" stroke-opacity=".18" stroke-width="2" stroke-dasharray="4 10"/>';
+    const P2 = (r, a) => [C + r * Math.cos(a), C + r * Math.sin(a)], im = (n, x, y, w, rot, op) => '<image href="' + IMG + n + '.webp" x="' + (x - w / 2) + '" y="' + (y - w / 2) + '" width="' + w + '" height="' + w + '"' + (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '') + (op != null ? ' opacity="' + op + '"' : '') + '/>';
+    // sticker per node: hero passive [tier1, 2a, 2b, 3a, 3b, 4a, 4b]; position nodes by their main stat
+    const HICO = { wolf: ['n_paw', 'n_star', 'n_dash', 'n_paw', 's_bleed', 'n_crystal', 'n_heart'], dragonkid: ['n_fire', 's_fire', 'n_heart', 'n_bolt', 'n_crystal', 'n_fire', 'n_star'] };
+    const SICO = { dmg: 's_atk', arm: 's_def', eva: 's_speed', hp: 's_life', 'hp%': 's_life', mp: 's_mana', 'mp%': 's_mana', crit: 's_crit', aspd: 's_speed', spd: 's_speed', leech: 'n_heart', killHeal: 'n_bandage', cull: 's_bleed', grit: 'n_shield', mdmg: 'n_paw' };
+    const qIco = q => { for (const k in q[3] || {}) if (SICO[k]) return SICO[k]; return 'n_star'; };
+    function page() { let h = '<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>';
+      h += '<circle cx="500" cy="500" r="460" fill="#fffaf0" opacity=".55"/><circle cx="500" cy="500" r="460" fill="none" stroke="#3a1c10" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/><circle cx="500" cy="500" r="446" fill="none" stroke="#e2849a" stroke-width="3" opacity=".6"/>';
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, [x, y] = P2(458, a); h += '<path d="M' + x + ' ' + (y - 9) + 'l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#f6b93b" stroke="#3a1c10" stroke-width="2" transform="rotate(' + i * 30 + ' ' + x + ' ' + y + ')"/>'; }
+      for (const r of [220, 410]) h += '<circle cx="500" cy="500" r="' + r + '" fill="none" stroke="#c9a07a" stroke-width="2" stroke-dasharray="3 12" opacity=".6"/>';
       return h; }
-    const link = (a, b, on) => (on ? '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#ffcf6a" stroke-width="14" opacity=".55" filter="url(#gl)"/>' : '') + '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + (on ? '#ffe29a' : '#6a5a7a') + '" stroke-width="' + (on ? 6 : 3) + '"' + (on ? '' : ' stroke-dasharray="8 8"') + '/>';
-    function node(id, x, y, r, g, on, lock, num, label, big) { let h = '<g class="nd" data-n="' + id + '">';
-      if (on) h += '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 16) + '" fill="' + (g === 'gB' ? '#4ab0ff' : '#ffb84a') + '" opacity=".55" filter="url(#gl)"/>';
-      if (sel === id) h += '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 12) + '" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"><animateTransform attributeName="transform" type="rotate" from="0 ' + x + ' ' + y + '" to="360 ' + x + ' ' + y + '" dur="6s" repeatCount="indefinite"/></circle>';
-      h += '<circle class="fr" cx="' + x + '" cy="' + y + '" r="' + (r + 6) + '" fill="#2a1d0e" stroke="' + (on ? '#ffe9a6' : lock ? '#5a4a3a' : '#b89048') + '" stroke-width="' + (big ? 7 : 5) + '"/>';
-      h += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#' + (lock ? 'gO' : on ? g : 'gO') + ')" stroke="#000" stroke-opacity=".4" stroke-width="2"/>';
-      if (!lock && !on) h += '<circle cx="' + x + '" cy="' + y + '" r="' + (r - 4) + '" fill="url(#' + g + ')" opacity=".35"/>';
-      h += '<ellipse cx="' + (x - r * .3) + '" cy="' + (y - r * .38) + '" rx="' + r * .32 + '" ry="' + r * .16 + '" fill="#fff" opacity=".35"/>';
-      h += '<text x="' + x + '" y="' + (y + r * .3) + '" text-anchor="middle" font-size="' + r * .9 + '" font-weight="800" fill="' + (lock ? '#8a7a6a' : '#fff8e0') + '" stroke="#000" stroke-opacity=".5" stroke-width="3" paint-order="stroke">' + esc(num) + '</text>';
-      if (lock) h += '<text x="' + (x + r * .7) + '" y="' + (y - r * .6) + '" font-size="22">🔒</text>';
-      wrapT(label, 12).forEach((l, i) => { h += '<text x="' + x + '" y="' + (y + r + 26 + i * 22) + '" text-anchor="middle" font-size="19" font-weight="700" fill="' + (on ? '#ffe29a' : lock ? '#7a6a5a' : '#e3d2b0') + '" stroke="#0c0916" stroke-width="5" paint-order="stroke">' + esc(l) + '</text>'; });
+    const link = (a, b, on) => (on ? '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#ffd34a" stroke-width="22" opacity=".55" filter="url(#gl)"/><line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#3a1c10" stroke-width="13" stroke-linecap="round"/><line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#f6b93b" stroke-width="7" stroke-linecap="round"/>'
+      : '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#b8927a" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/>');
+    function node(id, x, y, r, ico, on, lock, tag, tagC, label, big) { let h = '<g class="nd" data-n="' + id + '">'; const rot = ((id.charCodeAt(id.length - 1) * 37) % 15) - 7;
+      if (on) h += '<circle cx="' + x + '" cy="' + y + '" r="' + r * 1.15 + '" fill="#ffd34a" opacity=".6" filter="url(#gl)"/>';
+      if (big) h += im('k_rosette', x, y + r * .12, r * 2.5, 0, lock ? .45 : 1) + im(ico, x, y - r * .08, r * 1.15, rot, lock ? .4 : 1);
+      else { h += im(on ? 'slot_on' : 'slot', x, y, r * 2.15, 0, lock ? .5 : 1); h += on ? im(ico, x, y, r * 1.9, rot) : im(ico, x, y, r * 1.35, 0, lock ? .18 : .38); }
+      if (sel === id) h += '<circle cx="' + x + '" cy="' + y + '" r="' + r * 1.25 + '" fill="none" stroke="#e2849a" stroke-width="5" stroke-dasharray="12 8"><animateTransform attributeName="transform" type="rotate" from="0 ' + x + ' ' + y + '" to="360 ' + x + ' ' + y + '" dur="8s" repeatCount="indefinite"/></circle>';
+      if (tag) h += '<circle cx="' + (x + r * .82) + '" cy="' + (y - r * .8) + '" r="17" fill="' + (lock ? '#ccc' : tagC) + '" stroke="#3a1c10" stroke-width="3"/><text x="' + (x + r * .82) + '" y="' + (y - r * .8 + 8) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#3a1c10">' + esc(tag) + '</text>';
+      if (lock) h += '<text x="' + (x - r * .9) + '" y="' + (y - r * .55) + '" font-size="26">🔒</text>';
+      wrapT(label, 12).forEach((l, i) => { h += '<text x="' + x + '" y="' + (y + r * (big ? 1.45 : 1.18) + 28 + i * 28) + '" text-anchor="middle" font-size="27" font-weight="700" fill="' + (lock ? '#a8968a' : '#3a1c10') + '" stroke="#fff7ea" stroke-width="7" paint-order="stroke">' + esc(l) + '</text>'; });
       return h + '</g>'; }
-    function heroTab() { const D = hpDef(); if (!D) return { svg: '<text x="500" y="500" text-anchor="middle" fill="#e3d2b0" font-size="26">ฮีโร่ตัวนี้ยังไม่มีแพสซีฟ</text>', info: '' };
-      const ch = (rp.hpc || {})[HID()] || {}; let lines = '', nodes = ''; const OY = 790, pos = { c: [C, OY] };   // start low in the circle, the two paths climb up
+    function heroTab() { const D = hpDef(); if (!D) return { svg: '<text x="500" y="500" text-anchor="middle" font-size="30">ฮีโร่ตัวนี้ยังไม่มีแพสซีฟ</text>', info: '<h4>ยังไม่มีแพสซีฟ</h4>' };
+      const ch = (rp.hpc || {})[HID()] || {}, ic = HICO[HID()] || []; let lines = '', nodes = ''; const OY = 770, pos = { c: [C, OY] };   // start low in the circle, the two paths climb up
       for (let t = 2; t <= 4; t++) for (const p of ['a', 'b']) { const r = [0, 0, 220, 410, 590][t], a = (p === 'a' ? 233 + (t - 2) * 11 : 307 - (t - 2) * 11) * Math.PI / 180; pos[t + p] = [C + r * Math.cos(a), OY + r * Math.sin(a)]; }
       lines += link(pos.c, pos['2a'], ch[2] === 'a' && rp.lv >= HPLV[1]) + link(pos.c, pos['2b'], ch[2] === 'b' && rp.lv >= HPLV[1]);
       for (let t = 2; t < 4; t++) for (const p of ['a', 'b']) for (const q of ['a', 'b']) lines += link(pos[t + p], pos[(t + 1) + q], ch[t] === p && ch[t + 1] === q && rp.lv >= HPLV[t]);
-      nodes += node('h1', C, OY, 62, 'gC', rp.lv >= 1, false, '1', D.n, 1);
-      for (let t = 2; t <= 4; t++) for (const p of ['a', 'b']) { const o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1]; nodes += node('h' + t + p, pos[t + p][0], pos[t + p][1], 40, p === 'a' ? 'gA' : 'gB', ch[t] === p && !lock, lock, (p === 'a' ? 'ก' : 'ข'), o[0]); }
-      let info = '<h4>' + esc(D.n) + '</h4><small>ค่าถนัด ' + esc(D.st) + '</small>เลือกจุดเพื่อดูรายละเอียด ขั้น 2-4 เลือกทาง ก หรือ ข ขั้นละ 1 ทาง';
+      nodes += node('h1', C, OY, 66, ic[0] || 'n_star', true, false, '', '', D.n, 1);
+      for (let t = 2; t <= 4; t++) for (const p of ['a', 'b']) { const o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1]; nodes += node('h' + t + p, pos[t + p][0], pos[t + p][1], 56, ic[(t - 2) * 2 + (p === 'a' ? 1 : 2)] || 'n_star', ch[t] === p && !lock, lock, p === 'a' ? 'ก' : 'ข', p === 'a' ? '#ffb27a' : '#8fd0ff', o[0]); }
+      let info = '<h4>' + esc(D.n) + '</h4><small>ค่าถนัด ' + esc(D.st) + '</small>แตะสติกเกอร์เพื่อดูรายละเอียด ขั้น 2-4 เลือกทาง ก หรือ ข ขั้นละ 1 ทาง';
       if (sel === 'h1') info = '<h4>ขั้น 1 · ' + esc(D.n) + '</h4><small>ได้ตั้งแต่ Lv 1</small>' + esc(D.t[0][0]);
-      else if (sel && sel[0] === 'h') { const t = +sel[1], p = sel[2], o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1], on = ch[t] === p; info = '<h4>ขั้น ' + t + ' ทาง ' + (p === 'a' ? 'ก' : 'ข') + ' · ' + esc(o[0]) + '</h4><small>ต้องการ Lv ' + HPLV[t - 1] + (lock ? ' · ยังไม่ถึง' : '') + '</small>' + esc(o[1]) + '<button data-act="hp" ' + (lock ? 'disabled' : '') + '>' + (on ? 'ถอดทางนี้' : 'เลือกทางนี้') + '</button>'; }
-      return { svg: lines + nodes, info, pts: 'Lv ' + rp.lv + ' · ขั้นถัดไป ' + (HPLV.find(l => l > rp.lv) ? 'Lv ' + HPLV.find(l => l > rp.lv) : 'ครบแล้ว') }; }
+      else if (sel && sel[0] === 'h') { const t = +sel[1], p = sel[2], o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1], on = ch[t] === p; info = '<h4>ขั้น ' + t + ' ทาง ' + (p === 'a' ? 'ก' : 'ข') + ' · ' + esc(o[0]) + '</h4><small>ต้องการ Lv ' + HPLV[t - 1] + (lock ? ' · ยังไม่ถึง' : '') + '</small>' + esc(o[1]) + '<button data-act="hp" ' + (lock ? 'disabled' : '') + '>' + (on ? 'แกะสติกเกอร์ออก' : 'ติดสติกเกอร์ทางนี้') + '</button>'; }
+      const nx = HPLV.find(l => l > rp.lv); return { svg: lines + nodes, info, pts: 'Lv ' + rp.lv + (nx ? ' · ขั้นถัดไป Lv ' + nx : ' · ครบทุกขั้น') }; }
     function posTab() { const P = POS.find(x => x.id === rp.pos), used = (rp.pn || []).length * 2, left = posPts() - used; let lines = '', nodes = '', info = '';
-      if (!P) { POS.forEach((o, i) => { const a = (-90 + i * 120) * Math.PI / 180, [x, y] = P2(250, a); lines += link([C, C], [x, y], false); nodes += node('p' + i, x, y, 70, ['gA', 'gB', 'gC'][i], false, rp.lv < 30, '' + (i + 1), o.n, 1); });
-        nodes += node('pc', C, C, 54, 'gC', true, false, '★', CLUB_N[myClub()] || '', 1);
-        info = '<h4>เลือกตำแหน่ง</h4><small>' + (rp.lv < 30 ? 'เลือกได้ตอน Lv 30 (ตอนนี้ Lv ' + rp.lv + ')' : 'เลือก 1 ใน 3 เปลี่ยนทีหลังได้') + '</small>แตะวงเพื่อดูรายละเอียด';
+      if (!P) { POS.forEach((o, i) => { const a = (-90 + i * 120) * Math.PI / 180, [x, y] = P2(270, a); lines += link([C, C], [x, y], false); nodes += node('p' + i, x, y, 62, ['n_star', 'n_shield', 'n_bolt'][i], false, rp.lv < 30, '' + (i + 1), '#f6b93b', o.n, 1); });
+        nodes += node('pc', C, C, 52, 'i_ribbon', true, false, '', '', CLUB_N[myClub()] || '', 1);
+        info = '<h4>เลือกตำแหน่ง</h4><small>' + (rp.lv < 30 ? 'เลือกได้ตอน Lv 30 (ตอนนี้ Lv ' + rp.lv + ')' : 'เลือก 1 ใน 3 เปลี่ยนทีหลังได้') + '</small>แตะสติกเกอร์เพื่อดูรายละเอียด';
         if (sel && sel[0] === 'p' && sel !== 'pc') { const o = POS[+sel[1]]; info = '<h4>' + esc(o.n) + '</h4><small>ตำแหน่งของ' + esc(CLUB_N[myClub()] || '') + '</small>' + esc(o.d) + '<button data-act="pos" ' + (rp.lv < 30 ? 'disabled' : '') + '>เลือกตำแหน่งนี้</button>'; }
         return { svg: lines + nodes, info, pts: 'ตำแหน่ง · Lv ' + rp.lv }; }
-      const n = P.p.length; P.p.forEach((q, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180, [x, y] = P2(300, a), on = (rp.pn || []).includes(q[0]); lines += link([C, C], [x, y], on); nodes += node('q' + i, x, y, 46, i % 2 ? 'gB' : 'gA', on, false, '' + (i + 1), q[1]); });
-      nodes += node('pc', C, C, 66, 'gC', true, false, '★', P.n, 1);
-      info = '<h4>' + esc(P.n) + '</h4><small>แต้มตำแหน่งเหลือ ' + left + ' จาก ' + posPts() + ' · ได้ 2 แต้มตอน Lv 30 45 60 80 · จุดละ 2 แต้ม</small>' + esc(P.d || '') + '<button data-act="repos">เปลี่ยนตำแหน่ง</button>';
-      if (sel && sel[0] === 'q') { const q = P.p[+sel[1]], on = (rp.pn || []).includes(q[0]); info = '<h4>' + esc(q[1]) + '</h4><small>' + (on ? 'รับแล้ว' : 'ใช้ 2 แต้ม · เหลือ ' + left) + '</small>' + esc(q[2]) + '<button data-act="pn" ' + (!on && left < 2 ? 'disabled' : '') + '>' + (on ? 'ถอด' : 'รับ') + '</button>'; }
-      return { svg: lines + nodes, info, pts: 'แต้มเหลือ ' + left + ' / ' + posPts() }; }
+      const n = P.p.length; P.p.forEach((q, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180, [x, y] = P2(310, a), on = (rp.pn || []).includes(q[0]); lines += link([C, C], [x, y], on); nodes += node('q' + i, x, y, 58, qIco(q), on, false, '' + (i + 1), '#f6b93b', q[1]); });
+      nodes += node('pc', C, C, 60, 'i_ribbon', true, false, '', '', P.n, 1);
+      info = '<h4>' + esc(P.n) + '</h4><small>ได้ 2 แต้มตอน Lv 30 45 60 80 · ติดสติกเกอร์ดวงละ 2 แต้ม</small>' + esc(P.d || '') + '<button data-act="repos">เปลี่ยนตำแหน่ง</button>';
+      if (sel && sel[0] === 'q') { const q = P.p[+sel[1]], on = (rp.pn || []).includes(q[0]); info = '<h4>' + esc(q[1]) + '</h4><small>' + (on ? 'ติดแล้ว' : 'ใช้ 2 แต้ม · เหลือ ' + left) + '</small>' + esc(q[2]) + '<button data-act="pn" ' + (!on && left < 2 ? 'disabled' : '') + '>' + (on ? 'แกะสติกเกอร์ออก' : 'ติดสติกเกอร์') + '</button>'; }
+      return { svg: lines + nodes, info, pts: left + ' แต้ม' }; }
     function draw() { const R = tab === 'hero' ? heroTab() : posTab(); const D = hpDef();
-      W.innerHTML = '<div class="top"><button class="tab' + (tab === 'hero' ? ' on' : '') + '" data-tab="hero">แพสซีฟฮีโร่' + (D ? ' · ' + esc(D.n) : '') + '</button><button class="tab' + (tab === 'pos' ? ' on' : '') + '" data-tab="pos">ตำแหน่ง</button><span class="pts">' + esc(R.pts || '') + '</span><button class="x" data-x>✕</button></div>'
-        + '<svg viewBox="0 0 1000 1000">' + ring() + R.svg + '</svg><div class="info">' + R.info + '</div><div class="hint">' + (tab === 'hero' ? 'ฮีโร่ = แพสซีฟประจำตัว · ชมรม = คลาส · ตำแหน่ง = สายพิเศษ' : 'ตำแหน่งเปลี่ยนตามชมรมที่อยู่') + '</div>'; }
+      W.innerHTML = '<div class="fr"><div class="head"><button class="tab' + (tab === 'hero' ? ' on' : '') + '" data-tab="hero">แพสซีฟฮีโร่' + (D ? ' · ' + esc(D.n) : '') + '</button><button class="tab' + (tab === 'pos' ? ' on' : '') + '" data-tab="pos">ตำแหน่ง</button><span class="pts"><img src="' + IMG + 'i_star.webp" alt="">' + esc(R.pts || '') + '</span></div><button class="x" data-x aria-label="ปิด"></button>'
+        + '<div class="hole"><svg viewBox="0 0 1000 1000">' + page() + R.svg + '</svg><div class="info">' + R.info + '</div><div class="hint">' + (tab === 'hero' ? 'ฮีโร่ = แพสซีฟประจำตัว · ชมรม = คลาส · ตำแหน่ง = สายพิเศษ' : 'ตำแหน่งเปลี่ยนตามชมรมที่อยู่') + '</div></div></div>'; }
     W.addEventListener('click', e => { const t = e.target.closest('[data-tab],[data-x],[data-n],[data-act]'); if (!t) return; e.stopPropagation();
       if (t.dataset.x != null) { W.classList.remove('on'); return; } if (t.dataset.tab) { tab = t.dataset.tab; sel = null; draw(); return; } if (t.dataset.n) { sel = t.dataset.n; draw(); return; }
       const a = rp.hp / maxHp(), act = t.dataset.act;
