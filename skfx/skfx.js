@@ -102,6 +102,10 @@
     for (let sy = Y - RY; sy < Y + RY; sy += step) { const e = 1 - Math.abs(sy - Y) / RY, dx = Math.sin(sy * 0.09 + t * 30) * amp * m.a * e;
       g.drawImage(src, X - RX, sy, RX * 2, step, X - RX + dx, sy, RX * 2, step); } g.restore(); };
   // where an OBJECT goes (ball, board, banner, glove, rail, ramp, puppet, arrow, bottle): drawn only in the editor (o.demo) as a dashed marker; the game draws the generated picture there later
-  H.obj = (g, o, x, y, r, label) => { if (!o.demo) return; g.save(); g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+  // object pictures by label (Codex 2026-12-11, skfx/pic/obj_*.webp): [file, height in radii, anchor 'b' = bottom on y + r, 'c' = centre]
+  const OBJP = { 'ป้อมปืน': ['turret', 3.4, 'b'], 'กระสอบทราย': ['sandbag', 1.9, 'b'], 'ลำโพง': ['speaker', 3.2, 'b'], 'กลองชุด': ['drum', 3.0, 'b'], 'เตาหลอม': ['forge', 3.0, 'b'], 'ร่างแทน': ['decoy', 4.2, 'b'], 'มังกรกระดาษ': ['dragon', 2.6, 'c'], 'หนังสือยักษ์': ['book', 2.6, 'c'], 'แผ่นน้ำหนัก': ['plate', 2.6, 'c'], 'เสาประตูไฟ': ['goalpost', 4.0, 'b'], 'นาฬิกา': ['clock', 6.0, 'c'] }, OIM = {};
+  const OBASE = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src || '').replace(/skfx\.js.*$/, '') + 'pic/obj_';
+  const objPic = n => { let i = OIM[n]; if (!i) { if (typeof Image === 'undefined') return null; i = OIM[n] = new Image(); i.src = OBASE + n + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
+  H.obj = (g, o, x, y, r, label) => { const op = OBJP[label], im = op && objPic(op[0]); if (im) { const h = r * op[1], w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, x - w / 2, op[2] === 'b' ? y + r - h : y - h / 2, w, h); return; } if (!o.demo) return; g.save(); g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
     g.setLineDash([]); g.font = '10px sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.translate(x, y - r - 4); if (g.getTransform().a < 0) g.scale(-1, 1); g.fillText(label, 0, 0); g.restore(); };
 })();

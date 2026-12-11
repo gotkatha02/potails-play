@@ -121,7 +121,7 @@
   add('c48', 'รักบี้', 'ปักเสาประตูไฟ', 8, { T: [8, 2, 15, 'เวลา (วิ)'], range: [358, 150, 500, 'ระยะยิง 7 ม.'] }, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, F = pal(P, 'fire', o), T = o.T || c.T, a = live(t, T, 0.3, 0.6), px = 60 * s; fwd(g, x, y, f);
     slam(g, t - 0.3, px, 0, 90 * s, s, X(c, { smoke: c.smoke * 0.6 }), F, 4800, o);
     g.save(); g.globalAlpha = a; zone(g, t, T, px, 0, c.range * s, s, X(c, { embers: c.embers * 0.4 }), F, 4801);
-    H.parts(g, 4802, t % 1, { n: c.embers * 1.4, x: px, y: -120 * s, dir: -PI / 2, spread: 0.6, speed: 90 * s, drag: 0.8, grav: -50 * s, life: 1, size: 3.4 * s, kind: 'ember', c1: F[0], c2: F[1], stagger: 1 }); H.glow(g, px, -110 * s, 70 * s * c.glow, F[0], 0.6); g.restore();
+    H.parts(g, 4802, t % 1, { n: c.embers * 1.4, x: px, y: -120 * s, dir: -PI / 2, spread: 0.6, speed: 90 * s, drag: 0.8, grav: -50 * s, life: 1, size: 3.4 * s, kind: 'ember', c1: F[0], c2: F[1], stagger: 1 }); H.glow(g, px, -110 * s, 70 * s * c.glow, F[0], 0.6); g.restore(); if (t > 0.3 && t < T) { g.save(); g.globalAlpha = a; H.obj(g, o, px, -30 * s, 30 * s, 'เสาประตูไฟ'); g.restore(); }
     H.obj(g, o, px, -80 * s, 26 * s, 'เสาประตู');
     const sh = t % 1, n = Math.floor(t); if (t >= 1 && t < T) { const tg = [[190, 0], [250, 60], [235, -60]][n % 3]; tracer(g, sh, px, -120 * s, tg[0] * s, (tg[1] - 40) * s, 9 * s, s, X(c, { sparks: 6 }), F, 4803 + n, 0.12); burst(g, sh - 0.12, tg[0] * s, (tg[1] - 40) * s, tg[1] * s, s, X(c, { smoke: 2, sparks: 10, shards: 3 }), F, 4810 + n, 0.6, o); }
     return null; });

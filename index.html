@@ -172,8 +172,8 @@
 <script src="wolfspr/hero.js"></script>
 <script src="rigspr/rig.js"></script>
 <script src="rigspr/rig_hero.js"></script>
-<script src="classfx.js?v=73"></script>
-<script src="skfx/skfx.js?v=2"></script><script src="skfx/effects.js?v=2"></script><script src="skfx/effects2.js?v=4"></script><script src="skfx/effects3.js?v=3"></script><script src="skfx/effectsT.js?v=1"></script><script src="fx3.js?v=16"></script>
+<script src="classfx.js?v=74"></script>
+<script src="skfx/skfx.js?v=3"></script><script src="skfx/effects.js?v=2"></script><script src="skfx/effects2.js?v=4"></script><script src="skfx/effects3.js?v=4"></script><script src="skfx/effectsT.js?v=1"></script><script src="fx3.js?v=16"></script>
 <script src="gptfx.js"></script>
 <script src="passive/data.js?v=3"></script>
 <script src="passive/fx.js?v=1"></script>
@@ -1276,9 +1276,10 @@
   }
   // minions: CFX summons (classfx minion) aimed by the game; they hit through hitMon, monsters do not attack them
   const MIN = [];
-  CFX.skin = { imp: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 62, ay: 1 }, spirit: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 72, ay: 1 }, beast: { p: 'pp_giant', i: [0, 1, 2, 3], a: [8, 10], h: 96, ay: 1 } };   // wooden puppets (owner's tiny puppet sheet)
+  CFX.skin = { imp: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 62, ay: 1 }, spirit: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 72, ay: 1 }, beast: { p: 'pp_giant', i: [0, 1, 2, 3], a: [8, 10], h: 96, ay: 1 },
+    knight: { p: 'sum_knight', i: [0, 1, 2, 3], a: [9, 10], h: 74, ay: 1 }, senior: { p: 'sum_senior', i: [0, 1, 2, 3], a: [9, 10], h: 80, ay: 1 }, wolfp: { p: 'sum_wolf', i: [0, 1, 2, 3], a: [9, 10], h: 56, ay: 1 }, pgiant: { p: 'sum_giant', i: [0, 1, 2, 3], a: [9, 10], h: 112, ay: 1 }, ptroupe: { p: 'sum_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 60, ay: 1 } };   // own summon sheets (Codex 2026-12-11, work/icons5/cut2.py): skin by summon tag   // wooden puppets (owner's tiny puppet sheet)
   function summon(kind, n, T, tag, mult) { const now = CFX.now(); for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1, row = Math.floor(i / 2);
-      const rec = { kind, tag, T: now + T, mult }; rec.ref = CFX.play(kind === 'beast' ? 'beastCall' : kind === 'imp' ? 'impCall' : 'spiritCall', { x: hero.x, y: hero.y, f: hero.face, bond: 1, slot: [34 + row * 26, side * (18 + row * 10)], onHit: tg => minHit(tg, rec) }); MIN.push(rec); } fx('summon'); }
+      const rec = { kind, tag, T: now + T, mult }; rec.ref = CFX.play(kind === 'beast' ? 'beastCall' : kind === 'imp' ? 'impCall' : 'spiritCall', { x: hero.x, y: hero.y, f: hero.face, bond: 1, slot: [34 + row * 26, side * (18 + row * 10)], onHit: tg => minHit(tg, rec) }); if (rec.ref && CFX.skin[tag]) rec.ref.skin = tag; MIN.push(rec); } fx('summon'); }
   function minHit(tg, rec) { if (!alive(tg)) return; const [d, c] = skDmg(rec.mult * (1 + pt('mdmg') / 100)); const keep = tgt; hitMon(tg, d, c, rec.kind === 'beast' ? 1 : 0.3); tgt = keep; }
   const minGone = tag => { for (const r of MIN) if (r.tag === tag) r.ref.gone = 1; };
   function minStep() { const now = CFX.now(); for (let i = MIN.length - 1; i >= 0; i--) { const r = MIN[i], ref = r.ref;
@@ -1400,7 +1401,7 @@
   let gSel = null;
   const gCol = g => SUPS[g.id] ? SUPS[g.id].c : (STAG[g.id] || []).includes('buff') ? '#5cc878' : '#ff7a52';
   const SKPIC = new Set(["achain", "afan", "aflask", "amark", "apierce", "apin", "apoison", "arain", "banner", "c100", "c101", "c102", "c103", "c104", "c105", "c106", "c107", "c108", "c109", "c110", "c111", "c112", "c113", "c114", "c115", "c116", "c117", "c118", "c119", "c120", "c121", "c122", "c123", "c124", "c125", "c126", "c127", "c128", "c129", "c130", "c41", "c42", "c43", "c44", "c45", "c46", "c47", "c48", "c57", "c58", "c59", "c60", "c62", "c63", "c64", "c65", "c66", "c67", "c68", "c69", "c70", "c71", "c72", "c73", "c74", "c75", "c76", "c77", "c78", "c79", "c80", "c81", "c82", "c83", "c84", "c85", "c86", "c87", "c88", "c89", "c90", "c91", "c92", "c93", "c94", "c95", "c96", "c97", "c98", "c99", "catch", "cleave", "cry", "curve", "dash", "dbl", "finale", "fireball", "flow", "grind", "homerun", "kflip", "lacer", "liner", "ollie", "pgiant", "pitch", "pstring", "psum", "ptroupe", "puppet", "pweb", "reave", "shcrush", "slong", "spin", "srail", "sramp", "sspin", "swing", "taunt", "tri", "wave", "wind"]);   // skill crystal pictures web/maps5/ui/nb/sk_<id>.webp (owner's 6 + Codex sheets work/icons5)
-  const SPPIC = new Set(["big", "boom", "cull", "echo", "fast", "leech", "multi", "pick", "third"]);
+  const SPPIC = new Set(["big", "bnc", "boom", "cull", "echo", "far", "fast", "leech", "multi", "pick", "prc", "ret", "split", "third"]);
   const gCr = (g, sz) => isSup(g) && SPPIC.has(g.id) ? '<img class="sp" alt="" src="maps5/ui/nb/sp_' + g.id + '.webp">' : SKPIC.has(g.id) ? '<img class="sp skg" alt="" src="maps5/ui/nb/sk_' + g.id + '.webp">' : '<i class="cr' + (sz ? ' ' + sz : '') + '" style="--c:' + gCol(g) + '"></i>';
   const gKind = g => isSup(g) ? 'เสริม' : (STAG[g.id] || []).includes('buff') ? 'บัฟ' : 'สกิล';
   function canPut(g, i, j) {
