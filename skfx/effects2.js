@@ -302,7 +302,7 @@
 
   S.add('swing', { name: 'ทอร์นาโดไม้ตี', life: 1.2, defaults: J(Object.assign({}, CUT), { shake: [12, 0, 25, 'จอสั่น (px)'] }),
     draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size, cam = cam0(P); fwd(g, x, y, face); H.obj(g, o, 40 * s, -40 * s, 20 * s, 'ไม้ตี');
-      ringCut(g, t, 240, 0.62, 90, s, c, P, 680, 1); slam(g, t - c.sweep * 2.2, 0, 0, c.R * 1.04 * s, s, c, P, 685, o);
+      ringCut(g, t, 240, 0.62, 90, s, c, P, 680, 1); slam(g, t - c.sweep * 2.2, 0, 0, 240 * 1.04 * s, s, c, P, 685, o);
       return camHit(cam, c, t > c.sweep * 2.2 ? H.cl(1 - (t - c.sweep * 2.2) / 0.25) : 0, 1, 1); } });
 
   S.add('curve', { name: 'ลูกเลี้ยว', life: 0.6, defaults: J({}),
@@ -397,7 +397,7 @@
 
   S.add('sspin', { name: 'ลูกข่างล้อ', life: 3, defaults: J({ T: [3, 1, 6, 'เวลา (วิ)'], r: [170, 80, 350, 'รัศมี'], every: [0.3, 0.1, 1, 'ตีทุก (วิ)'] }),
     draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size, T = o.T || c.T, R = c.r * s, a = Math.min(1, t * 6, (T - t) * 3); fwd(g, x, y, face);
-      g.save(); g.globalAlpha = a; for (let i = 0; i < 2; i++) { const a0 = t * 16 + i * PI; g.save(); g.globalAlpha *= 0.75; H.slash(g, { cx: 0, cy: -20 * s, r: R, w: 22 * s * c.width, a0, a1: a0 + 1.8, tilt: 0, sy: 0.5, P, glow: c.glow, core: c.core * 0.7, pop: 1 }, 1, 0); g.restore();
+      g.save(); g.globalAlpha = a; for (let i = 0; i < 2; i++) { const a0 = t * 16 + i * PI; g.save(); g.globalAlpha *= 0.75; H.slash(g, { cx: 0, cy: -20 * s, r: R, w: 22 * s * (c.width || 1), a0, a1: a0 + 1.8, tilt: 0, sy: 0.5, P, glow: c.glow, core: (c.core ?? 1) * 0.7, pop: 1 }, 1, 0); g.restore();
         const lx = Math.cos(a0 + 2.2) * R, ly = -20 * s + Math.sin(a0 + 2.2) * R * 0.5; H.parts(g, 850 + i, t % 0.3, { n: c.sparks * 0.4, x: lx, y: ly, dir: a0 + 2.2 + PI / 2, spread: 0.6, speed: 380 * s, drag: 4, grav: 400 * s, life: 0.3, size: 2.2 * s, kind: 'spark', c1: S.PAL.fire[0], c2: S.PAL.fire[1], stagger: 0.3 }); }
       H.ring(g, 0, 0, (t % c.every) / c.every, { r0: R * 0.3, r1: R, w: 4 * s, life: 1, c1: P[0], c2: P[1], sy: 0.62 }); g.restore(); H.obj(g, o, 0, -10 * s, 20 * s, 'กระดาน');
       const f = H.cl(1 - (t % c.every) / 0.12); return { shake: c.shake * 0.25 * f * a, zoom: 0, flash: 0 }; } });
