@@ -301,7 +301,7 @@
     camHit(cam, c, burst(g, t - T, 0, -40 * s, 0, s, X(c, { shards: c.shards * 2.5 }), I, 9401, 1.3, o), 1.3, 1); return cam; });
   add('c95', 'ยิงปืนลม', 'ตั้งป้อมปืนลม', 12, { T: [12, 2, 20, 'เวลา (วิ)'] }, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, T = o.T || c.T, px = 60 * s, a = live(t, T, 0.3, 0.6); fwd(g, x, y, f);
     slam(g, t - 0.3, px, 0, 60 * s, s, X(c, { sparks: 8, smoke: 4 }), P, 9500, o); g.save(); g.globalAlpha = a; plinth(g, t, px, 0, 32 * s, s, P, 1); g.restore(); H.obj(g, o, px, -25 * s, 22 * s, 'ป้อมปืน');
-    const n = Math.floor((t - 0.3) / 0.5); if (n >= 0 && t < T) { const tg = [[220, 0], [270, 50], [250, -50]][n % 3]; shot(g, (t - 0.3) - n * 0.5, px + 20 * s, -35 * s, tg[0] * s, (tg[1] - 40) * s, s, X(c, { sparks: 4 }), P, 9501 + n, 4);
+    const n = Math.floor((t - 0.3) / 0.5); if (n >= 0 && t < T && !o.ns) { const tg = [[220, 0], [270, 50], [250, -50]][n % 3]; shot(g, (t - 0.3) - n * 0.5, px + 20 * s, -35 * s, tg[0] * s, (tg[1] - 40) * s, s, X(c, { sparks: 4 }), P, 9501 + n, 4);
       burst(g, (t - 0.3) - n * 0.5 - 0.06, tg[0] * s, (tg[1] - 40) * s, tg[1] * s, s, X(c, { smoke: 1, sparks: 8, shards: 2, embers: 2 }), P, 9520 + n, 0.45, o, 0); } return null; });
   add('c96', 'ยิงปืนลม', 'กระสอบทรายกำบัง', 8, { T: [8, 2, 15, 'เวลา (วิ)'] }, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, E = pal(P, 'earth', o), St = S.PAL.steel, T = o.T || c.T, a = live(t, T, 0.35, 0.6), wx = 60 * s; fwd(g, x, y, f);
     for (let i = 0; i < 4; i++) slam(g, t - 0.1 - i * 0.06, wx, (-60 + i * 40) * s, 50 * s, s, X(c, { sparks: 6, smoke: 4, shards: 3 }), E, 9600 + i * 7, o);
@@ -459,4 +459,12 @@
     camHit(cam, c, burst(g, t - 0.35, X1, Y1, ty(o, s), s, X(c, { smoke: 2 }), Rd, 13001, 0.9, o), 0.8); if (t > 0.35) { const a = live(t - 0.35, 2.2, 0.1, 0.4); H.obj(g, o, X1, Y1, 12 * s, 'ใบสั่ง');
       g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; g.strokeStyle = H.rgba(Rd[0], 0.7); g.lineWidth = 3 * s; for (let i = 0; i < 4; i++) { const u = i * PI / 2 + PI / 4; g.beginPath(); g.moveTo(X1 + Math.cos(u) * 34 * s, Y1 + 15 * s + Math.sin(u) * 30 * s); g.lineTo(X1 + Math.cos(u) * 50 * s, Y1 + 15 * s + Math.sin(u) * 44 * s); g.stroke(); }
       g.restore(); plinth(g, t, X1, ty(o, s), 40 * s, s, Rd, a); H.glow(g, X1, Y1 + 20 * s, 50 * s, Rd[0], 0.3 * a); } return cam; });
+  // air-gun pellets as real projectiles in the game (owner 2026-12-11): the pellet follows the game ball (genPlay ref), the muzzle flash stays at the hero
+  add('bbshot', 'ยิงปืนลม', 'เม็ดบีบีที่บินจริง', 0.8, { tail: [70, 10, 200, 'หางแสง'] }, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, px = (o.px != null ? o.px : 40 + 1500 * t) * s, py = ((o.py != null ? o.py : 0) - 42) * s, a = o.ang || 0; fwd(g, x, y, f);
+    trail(g, t, px, py, a, c.tail * s, 4 * s, s, X(c, { embers: 2 }), P, 14000); H.glow(g, px, py, 16 * s, P[0], 0.6); H.glow(g, px, py, 6 * s, '#ffffff', 0.95); return null; });
+  add('bbmuz', 'ยิงปืนลม', 'ปากกระบอก', 0.4, { shake: [3, 0, 25, 'จอสั่น (px)'] }, (g, x, y, f, t, P, k, o, c) => { const s = k * c.size, cam = cam0(P), n = o.n || 1, sp = o.big ? 1.4 : 1; fwd(g, x, y, f); H.obj(g, o, 30 * s, -45 * s, 12 * s, 'ปืนลม');
+    for (let i = 0; i < n; i++) { const tt = t - i * 0.1; if (tt < 0) continue; H.glow(g, 44 * s, -45 * s, 26 * s * sp, P[0], H.cl(1 - tt / 0.12)); H.star(g, 44 * s, -45 * s, 22 * s * sp, P[1], H.cl(1 - tt / 0.1), 0);
+      H.smoke(g, 14010 + i, tt, { n: 3, x: 48 * s, y: -45 * s, dir: 0, spread: 0.5, speed: 70 * s, rise: 18 * s, size: 14 * s * sp, life: 0.5, col: '#d0d6e0', alpha: 0.35 });
+      H.parts(g, 14020 + i, tt, { n: 1, x: 30 * s, y: -45 * s, dir: -2.2, spread: 0.2, speed: 220 * s, drag: 1, grav: 900 * s, life: 0.45, size: 3 * s, kind: 'shard', c1: '#ffd34a', add: false }); }
+    if (cam && t < 0.08) cam.shake = c.shake; return cam; });
 })();
