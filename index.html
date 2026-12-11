@@ -63,6 +63,7 @@
   #win .sock.big{width:84px;border-style:solid;border-color:#c9ad86;background:#fff7e6}
   #win .sock b{display:block;line-height:1.3;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} #win .sock b.e{color:#b89a72;font-weight:700} #win .sock em{font-style:normal;font-size:9px;color:#9a7050}
   #win .sock.ok{border:2px solid #3ab0ff;background:#e6f6ff;animation:gglow 0.9s ease-in-out infinite alternate} #win .sock.sel,#win .gb.sel{border:3px solid #ff9a2a;background:#fff0d0}
+  #win .sock.gx{border:2px solid #7fd8ff;background:#eaf8ff;box-shadow:0 0 8px #7fd8ff99} #win .sock.gx b.e{color:#3a9ad0}
   #win .sock.lock{border-style:dotted;opacity:.7;font-size:9px} #win .sock.lock.can{opacity:1;border:2px solid #e0a020;background:#fff3c8} #win .gl{overflow-x:auto;overflow-y:hidden}
   @media (max-width:560px){#win .sock{width:50px;height:58px;font-size:9px} #win .sock.big{width:64px} #win .ink{flex-basis:6px}}
   #win .sock.off{opacity:.45} #win .sock.off::after{content:'ใช้ไม่ได้';position:absolute;bottom:2px;font-size:9px;color:#b03a2a}
@@ -88,6 +89,7 @@
   #win[data-w=skill] .sock{border:0;background:url(maps5/ui/nb/sock.webp) center/contain no-repeat;border-radius:0;width:52px;height:62px;animation:none;box-shadow:none} #win[data-w=skill] .ink{flex-basis:6px}
   #win[data-w=skill] .sock img.sp{width:44px;height:44px;display:block;margin:0 auto -2px}
   #win[data-w=skill] .sock.ok{background-image:url(maps5/ui/nb/sock_on.webp)} #win[data-w=skill] .sock.has{background:none}
+  #win[data-w=skill] .sock.gx{filter:hue-rotate(170deg) saturate(1.6) drop-shadow(0 0 6px #7fd8ff)} #win[data-w=skill] .sock.gx b.e{color:#2a8ac0;font-weight:900} #win[data-w=skill] .sock.gx.has{filter:drop-shadow(0 0 6px #7fd8ff)}
   #win[data-w=skill] .sock.has.ok img.sp,#win[data-w=skill] .gb.ok img.sp{filter:drop-shadow(0 0 5px #ffd36a)}
   #win[data-w=skill] .sock.off{background-image:url(maps5/ui/nb/sock_off.webp);opacity:.8} #win[data-w=skill] .sock.off img.sp{opacity:.35}
   #win[data-w=skill] .sock.sel img.sp,#win[data-w=skill] .gb.sel img.sp,#win[data-w=skill] .sock.sel i.cr,#win[data-w=skill] .gb.sel i.cr{filter:drop-shadow(0 0 4px #ffcf3a) drop-shadow(0 0 4px #ffcf3a)}
@@ -880,7 +882,7 @@
     if (k === 'crit' && p === 'singer' && DEP.some(z => z.kind === 'stage' && Math.hypot(hero.x - z.x, (hero.y - z.y) / 0.7) < z.r)) v += 10;
     if (k === 'tk' && p === 'conductor' && (TB.dmgSong && TB.dmgSong[1] > 0)) v += 10;
     return v; }
-  const ALL = () => mons.filter(alive), D2 = (m, x, y) => Math.hypot(m.x - x, (m.y - y) / 0.7), AO = () => CFX.J.area * (1 + pt('aoe') / 100);
+  const ALL = () => mons.filter(alive), D2 = (m, x, y) => Math.hypot(m.x - x, (m.y - y) / 0.7), AO = () => CFX.J.area * (1 + pt('aoe') / 100) * (GX && GX.big ? 1.4 : 1);
   const inC = (x, y, r) => ALL().filter(m => D2(m, x, y) < r * AO());
   const inCone = (r, deg) => ALL().filter(m => { const dx = (m.x - hero.x) * hero.face, dy = (m.y - hero.y) / 0.7, d = Math.hypot(dx, dy); return d < r * AO() && (d < 30 || Math.abs(Math.atan2(dy, dx)) < deg * Math.PI / 360 + 0.12); });
   const inLine = (L, w) => ALL().filter(m => { const dx = (m.x - hero.x) * hero.face; return dx > -20 && dx < L * AO() && Math.abs(m.y - hero.y) < w / 2 + 34; });
@@ -1201,7 +1203,7 @@
   const gNeed = lv => Math.round(30 * Math.pow(lv, 1.6));
   function gemInit() {
     if (!Array.isArray(rp.ext)) rp.ext = [0, 0, 0, 0]; rp.staple = rp.staple || 0;
-    if (Array.isArray(rp.gems) && Array.isArray(rp.ln)) { rp.ln.forEach((L, i) => { while (L.length < 5) L.push(-1); for (let j = supOpen(i) + 1; j < 5; j++) L[j] = -1; }); return; }   // closed sockets give their crystal back to the box
+    if (Array.isArray(rp.gems) && Array.isArray(rp.ln)) { rp.ln.forEach((L, i) => { while (L.length < 6) L.push(-1); for (let j = supOpen(i) + 1; j < 6; j++) L[j] = -1; }); return; }   // closed sockets give their crystal back to the box
     rp.gems = []; rp.gseq = 0; rp.ln = [0, 1, 2, 3].map(() => [-1, -1, -1, -1, -1]);
     const add = (id, lv) => { rp.gems.push({ u: ++rp.gseq, id, lv: lv || 1, xp: 0 }); return rp.gseq; };
     for (const id of GSTART) add(id, Math.max(1, (rp.sk || {})[id] || 0));
@@ -1213,7 +1215,8 @@
   function gemLv(id) { if (!rp.gems) return 0; let v = 0; for (const L of rp.ln) { const g = gemOf(L[0]); if (g && g.id === id) v = Math.max(v, g.lv); } return v; }
   const lineSk = i => { const g = gemOf(rp.ln[i][0]); return g ? CS.find(S => S.id === g.id) : null; };
   // support sockets per line (owner 2026-12-09): 1 at the start, 2 from Lv 10, then a golden staple (rare drop) opens one more, up to 4
-  const SUP_MAX = 4, supLv = () => rp.lv >= 10 ? 2 : 1, supOpen = i => Math.min(SUP_MAX, supLv() + ((rp.ext || [])[i] || 0));
+  const SUP_MAX = 4, supLv = () => rp.lv >= 10 ? 2 : 1, supBase = i => Math.min(SUP_MAX, supLv() + ((rp.ext || [])[i] || 0)), GUNSK = ['c89', 'c90', 'c91', 'c92', 'c93', 'c94', 'c95', 'c96'],
+    gemB = i => rp.pos === 'gemling' && rp.ln && rp.ln[i] && lineSk(i) && GUNSK.includes(lineSk(i).id) ? 1 : 0, supOpen = i => supBase(i) + gemB(i);   // Gemling: every airgun skill line gets one more support socket, past the cap
   const lineSups = i => { const S = lineSk(i); return rp.ln[i].slice(1, 1 + supOpen(i)).map(gemOf).filter(g => g && S && supFits(g.id, S.id)); };
   const supFits = (sid, kid) => (STAG[kid] || []).includes(SUPS[sid].need);
   const manaK = i => lineSups(i).reduce((a, g) => a * SUPS[g.id].mana, 1);
@@ -1400,7 +1403,7 @@
   }
   function gemClick(t) {
     const done = () => { saveRp(); skLast = ''; skUi(); winSkill(); };
-    if (t.dataset.ext != null) { const i = +t.dataset.ext; if (rp.staple > 0 && supOpen(i) < SUP_MAX && rp.lv >= 10) { rp.staple--; rp.ext[i]++; } return done(); }
+    if (t.dataset.ext != null) { const i = +t.dataset.ext; if (rp.staple > 0 && supBase(i) < SUP_MAX && rp.lv >= 10) { rp.staple--; rp.ext[i]++; } return done(); }
     if (t.dataset.g === 'rm') { const p = gemAt(gSel); if (p) rp.ln[p[0]][p[1]] = -1; gSel = null; return done(); }
     if (t.dataset.g != null) { const u = +t.dataset.g; gSel = gSel === u ? null : u; return winSkill(); }
     const [i, j] = t.dataset.sk.split(':').map(Number), cur = rp.ln[i][j];
@@ -1417,8 +1420,8 @@
       h += '<div class="gl"><span class="gtab" style="--tb:url(maps5/ui/nb/tab' + (i + 1) + '.webp)">' + (i + 1) + '</span>';
       const op = supOpen(i); for (let j = 0; j <= op; j++) { const u = rp.ln[i][j], g = u >= 0 ? gemOf(u) : null, ok = sel && sel.u !== u && canPut(sel, i, j), off = g && j && (!S || !supFits(g.id, S.id));
         if (j) h += '<span class="ink' + (g && !off ? ' on' : '') + '"></span>';
-        h += '<button data-sk="' + i + ':' + j + '" class="sock' + (j ? '' : ' big') + (g && j ? ' has' : '') + (ok ? ' ok' : '') + (g && g.u === gSel ? ' sel' : '') + (off ? ' off' : '') + '">' + (g ? gCr(g, j ? '' : 'l') + '<b>' + gName(g) + '</b><em>Lv ' + g.lv + '</em>' : '<b class="e">' + (j ? 'ช่องเสริม' : 'ช่องสกิล') + '</b>') + '</button>'; }
-      if (op < SUP_MAX) h += '<span class="ink"></span>' + (rp.lv < 10 ? '<span class="sock lock" title="เปิดตอน Lv 10"><b class="e">🔒</b><em>Lv 10</em></span>' : '<button data-ext="' + i + '" class="sock lock' + (rp.staple ? ' can' : '') + '" title="ใช้ลวดเย็บกระดาษทอง 1 อัน"><b class="e">' + (rp.staple ? '+' : '🔒') + '</b><em>ลวดเย็บ</em></button>');
+        h += '<button data-sk="' + i + ':' + j + '" class="sock' + (j ? '' : ' big') + (g && j ? ' has' : '') + (ok ? ' ok' : '') + (g && g.u === gSel ? ' sel' : '') + (off ? ' off' : '') + (j > supBase(i) ? ' gx" title="ช่องฝังในตัว (นักฝังคริสตัล)' : '') + '">' + (g ? gCr(g, j ? '' : 'l') + '<b>' + gName(g) + '</b><em>Lv ' + g.lv + '</em>' : '<b class="e">' + (j ? (j > supBase(i) ? 'ช่องฝัง' : 'ช่องเสริม') : 'ช่องสกิล') + '</b>') + '</button>'; }
+      if (supBase(i) < SUP_MAX) h += '<span class="ink"></span>' + (rp.lv < 10 ? '<span class="sock lock" title="เปิดตอน Lv 10"><b class="e">🔒</b><em>Lv 10</em></span>' : '<button data-ext="' + i + '" class="sock lock' + (rp.staple ? ' can' : '') + '" title="ใช้ลวดเย็บกระดาษทอง 1 อัน"><b class="e">' + (rp.staple ? '+' : '🔒') + '</b><em>ลวดเย็บ</em></button>');
       h += '<span class="gm">' + (S ? '<img src="maps5/ui/nb/ic_mana.webp" alt="มานา">' + Math.round(S.mp * manaK(i)) + '<br><img src="maps5/ui/nb/ic_cd.webp" alt="คูลดาวน์">' + S.cd + ' วิ' : '') + '</span></div>'; }
     h += '</div>';
     if (sel) { const S = !isSup(sel) && CS.find(S => S.id === sel.id), at = gemAt(sel.u);
