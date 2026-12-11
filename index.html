@@ -1568,7 +1568,8 @@
     // sticker per node: hero passive [tier1, 2a, 2b, 3a, 3b, 4a, 4b]; position nodes by their main stat
     const HICO = { wolf: ['n_paw', 'n_star', 'n_dash', 'n_paw', 's_bleed', 'n_crystal', 'n_heart'], dragonkid: ['n_fire', 's_fire', 'n_heart', 'n_bolt', 'n_crystal', 'n_fire', 'n_star'], batgirl: ['n_heart', 'n_shield', 'n_drop', 's_spell', 's_bleed', 'n_star', 'n_crystal'], otter: ['n_drop', 'n_frost', 'n_shield', 'n_dash', 'n_drop', 's_area', 'n_heart'] }, HART = new Set(['wolf', 'dragonkid', 'batgirl', 'otter']);
     const SICO = { dmg: 's_atk', arm: 's_def', eva: 's_speed', hp: 's_life', 'hp%': 's_life', mp: 's_mana', 'mp%': 's_mana', crit: 's_crit', aspd: 's_speed', spd: 's_speed', leech: 'n_heart', killHeal: 'n_bandage', cull: 's_bleed', grit: 'n_shield', mdmg: 'n_paw' };
-    const qIco = q => { for (const k in q[3] || {}) if (SICO[k]) return SICO[k]; return 'n_star'; };
+    const QART = new Set([]);   // positions whose 6 node stickers are cut (work/hpicons/cut.py pos_<id>); the others borrow passive-tree stickers
+    const qIco = (q, P) => { if (P && QART.has(P.id)) return 'maps5/ui/hp/' + P.id + '_' + q[0]; for (const k in q[3] || {}) if (SICO[k]) return SICO[k]; return 'n_star'; };
     function page(bg) { let h = '<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>';
       if (bg) return h + '<image href="maps5/ui/hp/' + bg + '.webp" x="0" y="0" width="1000" height="1000"/><circle cx="500" cy="500" r="395" fill="#fff7ea" opacity=".22"/>';
       h += '<circle cx="500" cy="500" r="460" fill="#fffaf0" opacity=".55"/><circle cx="500" cy="500" r="460" fill="none" stroke="#3a1c10" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/><circle cx="500" cy="500" r="446" fill="none" stroke="#e2849a" stroke-width="3" opacity=".6"/>';
@@ -1617,7 +1618,7 @@
         info = '<h4>เลือกตำแหน่ง</h4><small>' + (rp.lv < 30 ? 'เลือกได้ตอน Lv 30 (ตอนนี้ Lv ' + rp.lv + ')' : 'เลือก 1 ใน 3 เปลี่ยนทีหลังได้') + '</small>แตะสติกเกอร์เพื่อดูรายละเอียด';
         if (sel && sel[0] === 'p' && sel !== 'pc') { const o = POS[+sel[1]]; info = '<h4>' + esc(o.n) + '</h4><small>ตำแหน่งของ' + esc(CLUB_N[myClub()] || '') + '</small>' + esc(o.d) + '<button data-act="pos" ' + (rp.lv < 30 ? 'disabled' : '') + '>เลือกตำแหน่งนี้</button>'; }
         return { svg: lines + nodes, info, pts: 'ตำแหน่ง · Lv ' + rp.lv }; }
-      const n = P.p.length; P.p.forEach((q, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180, [x, y] = P2(420, a), on = (rp.pn || []).includes(q[0]); lines += link([C, C], [x, y], on); nodes += node('q' + i, x, y, 56, qIco(q), on, false, '' + (i + 1), '#f6b93b', q[1], 0, 1); });
+      const n = P.p.length; P.p.forEach((q, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180, [x, y] = P2(420, a), on = (rp.pn || []).includes(q[0]); lines += link([C, C], [x, y], on); nodes += node('q' + i, x, y, 56, qIco(q, P), on, false, '' + (i + 1), '#f6b93b', q[1], 0, 1); });
       nodes += node('pc', C, C, 66, 'maps5/ui/hp/' + P.id, true, false, '', '', P.n, 2);
       info = '<h4>' + esc(P.n) + '</h4><small>ได้ 2 แต้มตอน Lv 30 45 60 80 · ติดสติกเกอร์ดวงละ 2 แต้ม</small>' + esc(P.d || '') + '<button data-act="repos">เปลี่ยนตำแหน่ง</button>';
       if (sel && sel[0] === 'q') { const q = P.p[+sel[1]], on = (rp.pn || []).includes(q[0]); info = '<h4>' + esc(q[1]) + '</h4><small>' + (on ? 'ติดแล้ว' : 'ใช้ 2 แต้ม · เหลือ ' + left) + '</small>' + esc(q[2]) + '<button data-act="pn" ' + (!on && left < 2 ? 'disabled' : '') + '>' + (on ? 'แกะสติกเกอร์ออก' : 'ติดสติกเกอร์') + '</button>'; }
