@@ -405,7 +405,7 @@
   let flaskT = 0, arrowN = 0; const AZ = [];   // archery: flask buff, arrow counter, zones (arrow rain, poison pools)
   let rushT = 0, bannerT = 0, bannerX = 0, bannerY = 0, cryT = 0, ripoT = 0, reaveN = 0, reaveT = 0;
   const inBanner = () => bannerT > 0 && Math.hypot(hero.x - bannerX, hero.y - bannerY) < 300;
-  const pt = k => (PT[k] || 0) + (PS[k] || 0) + (k === 'aspd' && flaskT > 0 ? 20 + L1('aflask') : 0) + (k === 'aspd' && rushT > 0 ? PS.killRush || 0 : 0) + (k === 'aspd' && inBanner() ? 10 : 0) + (k === 'dmg' && inBanner() ? 20 + 2 * L1('banner') : 0) + (k === 'arm' && cryT > 0 ? 100 : 0) + (k === 'dmg' && PS.grit && rp.hp < maxHp() / 2 ? PS.grit : 0) + ((k === 'aspd' || k === 'spd') && skN && SKON() ? 2 * skN : 0) + (k === 'spd' && RAILS.length && onRail() ? 30 + (PS.railSpd || 0) : 0) + tbv(k);
+  const pt = k => (PT[k] || 0) + (PS[k] || 0) + (window.__hpPt ? window.__hpPt(k) : 0) + (k === 'aspd' && flaskT > 0 ? 20 + L1('aflask') : 0) + (k === 'aspd' && rushT > 0 ? PS.killRush || 0 : 0) + (k === 'aspd' && inBanner() ? 10 : 0) + (k === 'dmg' && inBanner() ? 20 + 2 * L1('banner') : 0) + (k === 'arm' && cryT > 0 ? 100 : 0) + (k === 'dmg' && PS.grit && rp.hp < maxHp() / 2 ? PS.grit : 0) + ((k === 'aspd' || k === 'spd') && skN && SKON() ? 2 * skN : 0) + (k === 'spd' && RAILS.length && onRail() ? 30 + (PS.railSpd || 0) : 0) + tbv(k);
   const A10 = k => Math.floor((((rp.at || {})[k] || 5) + pt(k)) / 10), attrCost = v => v < 40 ? 1 : v < 70 ? 2 : 3;
   const dmgMul = () => (1 + 0.03 * A10('str')) * (1 + pt('dmg') / 100) * comboMul(), aspd = () => (1 + 0.015 * A10('agi')) * (1 + pt('aspd') / 100) * (flowT > 0 ? 1.1 + 0.01 * slv('flow') : 1), evade = () => Math.min(0.6, 0.02 * A10('agi') * (1 + pt('eva') / 100)), taken = () => Math.max(0.5, 1 - 0.02 * A10('vit')) / (1 + pt('arm') / 400);
   const critC = () => (0.05 + 0.01 * A10('luk')) * (1 + pt('crit') / 100), dropMul = () => 1 + 0.01 * A10('luk');
@@ -1272,15 +1272,15 @@
     const mp = TRYS ? S.mp : Math.round(S.mp * manaK(i));
     if (cdS[S.id] > 0) return; if (S.can && !S.can()) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: S.cant, c: '#ffd3a0' }); return; } if (rp.mp < mp && rp.pos === 'ritual' && rp.hp > mp * 2 + 1) { rp.hp -= mp * 2; rp.mp += mp; } if (rp.mp < mp) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.2, t: 0, txt: 'มานาไม่พอ', c: '#9ad0ff' }); return; }
     if (S.t === 'a') { if (!tgt) { const m = nearMon(340); if (m) lockOn(m); } if (tgt && Math.abs(tgt.x - hero.x) > 4) hero.face = tgt.x > hero.x ? 1 : -1; }
-    rp.mp -= mp; cdS[S.id] = S.cd; if (SKON() && rp.pos === 'trick' && !TRYS) showCast(S.id); c2cast(S); withGX(TRYS ? null : lineMod(i), () => S.go()); hud(); skUi();
+    rp.mp -= mp; cdS[S.id] = S.cd; if (SKON() && rp.pos === 'trick' && !TRYS) showCast(S.id); c2cast(S); withGX(TRYS ? null : lineMod(i), () => S.go()); hpCast(); hud(); skUi();
   }
   // minions: CFX summons (classfx minion) aimed by the game; they hit through hitMon, monsters do not attack them
   const MIN = [];
   CFX.skin = { imp: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 62, ay: 1 }, spirit: { p: 'puppet_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 72, ay: 1 }, beast: { p: 'pp_giant', i: [0, 1, 2, 3], a: [8, 10], h: 96, ay: 1 },
-    knight: { p: 'sum_knight', i: [0, 1, 2, 3], a: [9, 10], h: 74, ay: 1 }, senior: { p: 'sum_senior', i: [0, 1, 2, 3], a: [9, 10], h: 80, ay: 1 }, wolfp: { p: 'sum_wolf', i: [0, 1, 2, 3], a: [9, 10], h: 56, ay: 1 }, pgiant: { p: 'sum_giant', i: [0, 1, 2, 3], a: [9, 10], h: 112, ay: 1 }, ptroupe: { p: 'sum_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 60, ay: 1 } };   // own summon sheets (Codex 2026-12-11, work/icons5/cut2.py): skin by summon tag   // wooden puppets (owner's tiny puppet sheet)
+    knight: { p: 'sum_knight', i: [0, 1, 2, 3], a: [9, 10], h: 74, ay: 1 }, senior: { p: 'sum_senior', i: [0, 1, 2, 3], a: [9, 10], h: 80, ay: 1 }, wolfp: { p: 'sum_wolf', i: [0, 1, 2, 3], a: [9, 10], h: 56, ay: 1 }, hwolf: { p: 'sum_wolf', i: [0, 1, 2, 3], a: [9, 10], h: 52, ay: 1 }, pgiant: { p: 'sum_giant', i: [0, 1, 2, 3], a: [9, 10], h: 112, ay: 1 }, ptroupe: { p: 'sum_tiny', i: [0, 1, 2, 3], a: [9, 10], h: 60, ay: 1 } };   // own summon sheets (Codex 2026-12-11, work/icons5/cut2.py): skin by summon tag   // wooden puppets (owner's tiny puppet sheet)
   function summon(kind, n, T, tag, mult) { const now = CFX.now(); for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1, row = Math.floor(i / 2);
       const rec = { kind, tag, T: now + T, mult }; rec.ref = CFX.play(kind === 'beast' ? 'beastCall' : kind === 'imp' ? 'impCall' : 'spiritCall', { x: hero.x, y: hero.y, f: hero.face, bond: 1, slot: [34 + row * 26, side * (18 + row * 10)], onHit: tg => minHit(tg, rec) }); if (rec.ref && CFX.skin[tag]) rec.ref.skin = tag; MIN.push(rec); } fx('summon'); }
-  function minHit(tg, rec) { if (!alive(tg)) return; const [d, c] = skDmg(rec.mult * (1 + pt('mdmg') / 100)); const keep = tgt; hitMon(tg, d, c, rec.kind === 'beast' ? 1 : 0.3); tgt = keep; }
+  function minHit(tg, rec) { if (!alive(tg)) return; const [d, c] = skDmg(rec.mult * (1 + pt('mdmg') / 100)); const keep = tgt; HPX.src = 'min'; hitMon(tg, d, c, rec.kind === 'beast' ? 1 : 0.3); HPX.src = null; tgt = keep; }
   const minGone = tag => { for (const r of MIN) if (r.tag === tag) r.ref.gone = 1; };
   function minStep() { const now = CFX.now(); for (let i = MIN.length - 1; i >= 0; i--) { const r = MIN[i], ref = r.ref;
       if (!ref.alive) { MIN.splice(i, 1); continue; }
@@ -1289,7 +1289,7 @@
       if (!e) for (const m of mons) { const d = alive(m) ? Math.hypot(m.x - ref.x, m.y - ref.y) : 1e9; if (d < ed && Math.hypot(m.x - hero.x, m.y - hero.y) < 460) { ed = d; e = m; } }
       ref.tgt = e; } }
   function skillStep(dt) {
-    minStep();
+    minStep(); hpStep(dt);
     flowT = Math.max(0, flowT - dt); windT = Math.max(0, windT - dt); if (combo && (comboT -= dt) <= 0) { fx('comboLost', { n: combo }); combo = 0; }
     Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); if (!OLDFX) { CFX.st.flow = CFX.st.wind = CFX.st.full = false; } FX3.hitPic = { baseball: 'hr_impact', puppet: 'pp_hit', skate: 'sk_hit', archery: 'code' }[myClub()] || 'sw_cut'; for (const m of mons) if (m.web > 0 && !m._bfx && !m.dead) { m._bfx = 1; fx('bind', { ref: m }); } FX3.step(dt); kbStep(dt); ballStep(dt); arStep(dt); c2step(dt); CFX.step(dt);
     for (const k in cdS) cdS[k] = Math.max(0, cdS[k] - dt);
@@ -1310,8 +1310,51 @@
     if (k.spin) hero.face = Math.floor(k.t / 0.07) % 2 ? -k.f0 : k.f0;
     if (k.t >= k.dur) { if (k.spin) hero.face = k.f0; skill = null; }
   }
+  // ---- hero passives (owner 2026-12-11, docs/HEROES_V2_TH.md 'แพสซีฟฮีโร่ 4 ขั้น'): tier 1 at Lv 1, tiers 2-4 at Lv 20/40/70 pick path a or b; saved rp.hpc[hero] = {2:'a',3:'b',4:'a'}
+  const HPLV = [1, 20, 40, 70], HPX = { src: null, heat: 0, heatT: 0, form: 0, formCd: 0, wolfT: 0, lastT: null, chain: 0 };
+  const HPD = {
+    dragonkid: { n: 'หัวใจร้อน', st: 'พลัง 15 · อึด 10', t: [['ตีโดนได้ความร้อน 1 แต้ม (สูงสุด 10) แต้มละดาเมจ +2% · ครบ 10 การตีครั้งถัดไประเบิดไฟรอบตัว 150%'],
+      [['ไฟลาม', 'ระเบิดทำให้มอนติดไฟ 4 วิ'], ['ใจเย็น', 'ครบ 10 ไม่ระเบิด แต่ค้างดาเมจ +25% ไว้ ความร้อนลดช้าลงครึ่งหนึ่ง']],
+      [['ระเบิดใหญ่', 'วงระเบิดกว้าง +50%'], ['ไฟในคริสตัล', 'ใช้สกิลคริสตัล ได้ความร้อน 3 แต้ม']],
+      [['ภูเขาไฟ', 'มอนติดไฟตายแล้วระเบิดต่อ 80%'], ['มังกรตื่น', 'ครบ 10 เข้าร่างมังกร 6 วิ ดาเมจ +40% ทุกการตีเป็นไฟ (คูลดาวน์ 30 วิ)']]] },
+    wolf: { n: 'ล่าเป็นฝูง', st: 'ว่องไว 15 · พลัง 10', t: [['มีเพื่อนหรือตัวอัญเชิญในระยะ 6 เมตร ดาเมจ +5% ต่อตัว (สูงสุด 3 ตัว)'],
+      [['จ่าฝูง', 'ตัวอัญเชิญแรงขึ้น 15% และไปตีเป้าเดียวกับเรา'], ['หมาป่าเดียวดาย', 'ไม่มีใครอยู่ใกล้ ดาเมจ +15% วิ่งเร็ว +10%']],
+      [['หอนเรียกฝูง', 'ตอนสู้ ทุก 20 วิ เรียกหมาป่าเงา 1 ตัว อยู่ 10 วิ'], ['กัดไม่ปล่อย', 'ตีเป้าเดิมติดกัน ดาเมจ +3% ต่อครั้ง (สูงสุด 30%)']],
+      [['ฝูงใหญ่', 'หมาป่าเงาอยู่พร้อมกันได้ 3 ตัว เรียกทุก 7 วิ'], ['จันทร์เต็มดวง', 'เลือดต่ำกว่า 50% ดูดเลือด 8% ตีเร็ว +20%']]] } };
+  const HID = () => { try { return heroId; } catch (e) { return null; } }, hpDef = () => HPD[HID()];
+  const hpOn = (tier, path) => { const D = hpDef(); if (!D || rp.lv < HPLV[tier - 1]) return false; if (tier === 1) return true; return ((rp.hpc || {})[HID()] || {})[tier] === path; };
+  const hpNear = () => Math.min(3, MIN.filter(r => r.ref.alive && Math.hypot(r.ref.x - hero.x, r.ref.y - hero.y) < 307).length);
+  window.__hpPt = k => { const h = HID(); let v = 0;
+    if (h === 'wolf') { const n = hpNear();
+      if (k === 'dmg') { if (hpOn(1)) v += 5 * n; if (hpOn(2, 'b') && !n) v += 15; if (hpOn(4, 'b') && rp.hp < maxHp() / 2) v += 0; }
+      if (k === 'spd' && hpOn(2, 'b') && !n) v += 10; if (k === 'mdmg' && hpOn(2, 'a')) v += 15;
+      if (k === 'leech' && hpOn(4, 'b') && rp.hp < maxHp() / 2) v += 8; if (k === 'aspd' && hpOn(4, 'b') && rp.hp < maxHp() / 2) v += 20; }
+    if (h === 'dragonkid' && k === 'dmg' && hpOn(1)) { v += HPX.form > 0 ? 40 : 2 * HPX.heat + (hpOn(2, 'b') && HPX.heat >= 10 ? 25 : 0); }
+    return v; };
+  function hpBoom(m) { const r = 120 * (hpOn(3, 'a') ? 1.5 : 1); pops.push({ x: m.x, y: m.y, z: m.d.h * 51.2 * 1.2 + 40, t: -0.1, txt: 'ระเบิดไฟ!', c: '#ff8a3a', big: 1 }); shk = Math.max(shk, 0.12);
+    HPX.src = 'boom'; for (const o of mons) if (alive(o) && Math.hypot(o.x - m.x, (o.y - m.y) / 0.7) < r) { const [d, c] = skDmg(1.5); hitMon(o, d, c, 0.5); CFX.hit(o.x, o.y, o.d.h * 15, { crit: c, pal: CFX.PAL.fire, big: 1 }); if (hpOn(2, 'a')) o.hburn = 4; } HPX.src = null; }
+  function hpHit(m, dmg) {   // called from hitMon for our own hits (not minions, not passive explosions / burns)
+    const h = HID(); if (HPX.src) return dmg;
+    if (h === 'wolf' && hpOn(3, 'b')) { HPX.chain = HPX.lastT === m ? Math.min(10, HPX.chain + 1) : 0; HPX.lastT = m; dmg = Math.round(dmg * (1 + 0.03 * HPX.chain)); }
+    if (h === 'dragonkid' && hpOn(1)) { HPX.heatT = 4;
+      if (HPX.form > 0) { CFX.hit(m.x, m.y, m.d.h * 15, { pal: CFX.PAL.fire }); if (hpOn(2, 'a')) m.hburn = 4; }
+      else if (HPX.heat >= 10) {
+        if (hpOn(4, 'b') && HPX.formCd <= 0) { HPX.form = 6; HPX.formCd = 30; HPX.heat = 0; pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.1, txt: 'ร่างมังกร!', c: '#ff7a2a', big: 1 }); }
+        else if (!hpOn(2, 'b')) { HPX.heat = 0; hpBoom(m); } }
+      else HPX.heat = Math.min(10, HPX.heat + 1); }
+    return dmg; }
+  function hpStep(dt) { const h = HID(); if (!hpDef()) return;
+    if (h === 'dragonkid') { HPX.form = Math.max(0, HPX.form - dt); HPX.formCd = Math.max(0, HPX.formCd - dt);
+      if ((HPX.heatT -= dt) <= 0 && HPX.heat > 0) { HPX.heatT = hpOn(2, 'b') ? 1 : 0.5; HPX.heat--; }
+      for (const m of mons) if (m.hburn > 0) { if (m.dead) { m.hburn = 0; continue; } m.hburn -= dt; m.hbT = (m.hbT || 0) + dt; if (m.hbT >= 1) { m.hbT -= 1; HPX.src = 'burn'; const [d] = skDmg(0.15); hitMon(m, d, false, 0.1); HPX.src = null; CFX.hit(m.x, m.y, m.d.h * 20, { pal: CFX.PAL.fire, light: 1 }); } } }
+    if (h === 'wolf' && (hpOn(3, 'a') || hpOn(4, 'a'))) { HPX.wolfT -= dt; const n = MIN.filter(r => r.tag === 'hwolf' && r.ref.alive).length, cap = hpOn(4, 'a') ? 3 : 1;
+      if (HPX.wolfT <= 0 && n < cap && alive(tgt) && deadT <= 0) { HPX.wolfT = hpOn(4, 'a') ? 7 : 20; summon('beast', 1, 10, 'hwolf', 0.6); pops.push({ x: hero.x, y: hero.y, z: HP * 1.3, t: 0, txt: 'หอนเรียกฝูง', c: '#b8c8ff' }); } } }
+  const hpKill = m => { if (HID() === 'dragonkid' && hpOn(4, 'a') && m.hburn > 0) { m.hburn = 0; HPX.src = 'boom'; const n = hitAt(m.x, m.y, 110, 0.8, 0.3, { pal: CFX.PAL.fire, big: 1 }); HPX.src = null; } };
+  const hpCast = () => { if (HID() === 'dragonkid' && hpOn(3, 'b') && HPX.form <= 0) HPX.heat = Math.min(10, HPX.heat + 3); };
+  window.__hpx = () => HPX;
   function hitMon(m, dmg, crit, sk) {
     if (m.ally > 0) return;
+    dmg = hpHit(m, dmg);
     if (m.down > 0) dmg = Math.round(dmg * 1.25);
     if (m.web > 0) dmg = Math.round(dmg * (1.2 + pt('webK') / 100));
     if (m.vulT > 0) dmg = Math.round(dmg * (1 + m.vulK)); c2mon(m, dmg, crit);
@@ -1327,7 +1370,7 @@
     if (m.hp <= 0) { killMon(m); if (GX && GX.boom && !GX._boom) gemBoom(m); }
   }
   function killMon(m) {
-    m.dead = 2.4; m.dt = 0; m.atk = 0; m.wind = 0; kills++; if (pt('killHeal')) rp.hp = Math.min(maxHp(), rp.hp + maxHp() * pt('killHeal') / 100); if (pt('killRush')) rushT = 4; document.getElementById('kills').textContent = 'ฟาร์มแล้ว ' + kills + ' ตัว';
+    m.dead = 2.4; m.dt = 0; m.atk = 0; m.wind = 0; kills++; hpKill(m); if (pt('killHeal')) rp.hp = Math.min(maxHp(), rp.hp + maxHp() * pt('killHeal') / 100); if (pt('killRush')) rushT = 4; document.getElementById('kills').textContent = 'ฟาร์มแล้ว ' + kills + ' ตัว';
     { const xg = Math.max(1, Math.round(m.R.xp * (2 + m.lv) * (rp.lv - m.lv > 6 ? 0.2 : 1))); gainXp(xg); gemXp(xg); } dropLoot(m); gemDrop(m);
     if (++rp.flk >= 12) { rp.flk = 0; rp.fl = rp.fl.map(c => Math.min(3, c + 1)); } hud();
     if (!m.d.anim) pops.push({ x: m.x, y: m.y, z: m.d.h * 30, t: 0, puff: 1 });
@@ -1384,6 +1427,10 @@
       for (const n of P.p) { const on = (rp.pn || []).includes(n[0]); h += '<div class="row"><span class="n">' + (on ? '★ ' : '') + n[1] + '</span><span class="d">' + n[2] + '</span><button data-pn="' + n[0] + '" ' + (!on && left < 2 ? 'disabled' : '') + '>' + (on ? 'ถอด' : 'รับ') + '</button></div>'; }
       h += '<p><button data-pos="">เปลี่ยนตำแหน่ง</button></p>';
     }
+    { const D = hpDef(); if (D) { const ch = (rp.hpc || {})[HID()] || {}; h += '<h3 style="margin-top:12px">แพสซีฟฮีโร่ · ' + D.n + '</h3><p style="opacity:.75">ค่าถนัด ' + D.st + ' · ขั้น 2-4 เลือกทาง ก หรือ ข เปลี่ยนได้ทุกเมื่อ</p>';
+      D.t.forEach((T, i) => { const lv = HPLV[i], ok = rp.lv >= lv; h += '<div class="row"><span class="n">ขั้น ' + (i + 1) + (ok ? '' : ' · Lv ' + lv) + '</span><span class="d">';
+        if (i === 0) h += (ok ? '★ ' : '') + T[0]; else h += 'เลือก 1 ทาง';
+        h += '</span></div>'; if (i) h += T.map((o, j) => { const p = j ? 'b' : 'a', on = ch[i + 1] === p; return '<button data-hp="' + (i + 1) + p + '" ' + (ok ? '' : 'disabled ') + 'style="margin:3px 0;display:block;width:100%;height:auto;white-space:normal;text-align:left;padding:6px 10px;line-height:1.35;' + (on ? 'background:#ffd36a;font-weight:bold' : '') + '">' + (on ? '★ ' : '') + (j ? 'ข ' : 'ก ') + o[0] + ': ' + o[1] + '</button>'; }).join(''); }); } }
     if (document.getElementById('bHero')) h += '<p><button data-hero>เปลี่ยนฮีโร่ (หน้าตา)</button></p>';
     win.innerHTML = h; win.style.display = 'block';
   }
@@ -1392,6 +1439,7 @@
     const a = rp.hp / maxHp();
     if (t.dataset.club) { rp.club = t.dataset.club; rp.pos = null; rp.pn = []; for (const r of MIN) r.ref.gone = 1; c2clear(); ptLoad(); }
     else if (t.dataset.pos != null) { rp.pos = t.dataset.pos || null; rp.pn = []; }
+    else if (t.dataset.hp) { const T = +t.dataset.hp[0], P = t.dataset.hp[1], H = HID(); rp.hpc = rp.hpc || {}; const C = rp.hpc[H] = rp.hpc[H] || {}; C[T] = C[T] === P ? undefined : P; HPX.heat = 0; }
     else if (t.dataset.pn) { const i = (rp.pn = rp.pn || []).indexOf(t.dataset.pn); if (i >= 0) rp.pn.splice(i, 1); else if (posPts() - rp.pn.length * 2 >= 2) rp.pn.push(t.dataset.pn); }
     else return;
     posLoad(); clubGrant(); rp.hp = a * maxHp(); saveRp(); hud(); winClub(); });
