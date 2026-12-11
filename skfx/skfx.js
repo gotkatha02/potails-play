@@ -44,9 +44,10 @@
     g.globalAlpha = 0.45 * al; g.fillStyle = o.P[2]; poly(pts(1.15, 1.02)); g.fill();
     g.globalCompositeOperation = 'lighter';
     const NG = Math.max(12, Math.min(40, Math.round(o.w * pop / 3))); for (let i = NG; i >= 1; i--) { g.globalAlpha = (o.glow || 1) * 0.54 / NG * al; g.fillStyle = o.P[0]; poly(pts(1 + i * 1.56 / NG, 1)); g.fill(); }
-    // body and white core in feathered layers (one hard-edged fill each read as separate stripes on wide slashes)
-    for (let i = 0; i < 5; i++) { g.globalAlpha = 0.95 / 5 * 1.6 * al * (i ? 1 : 0.6); g.fillStyle = o.P[0]; poly(pts(1 - i * 0.12, 1)); g.fill(); }
-    for (let i = 0; i < 5; i++) { g.globalAlpha = (o.core || 1) / 5 * 1.5 * al; g.fillStyle = o.P[1]; poly(pts(0.5 - i * 0.085, 1)); g.fill(); }
+    // body + white core = one radial gradient across the blade width (layered fills showed as stripes)
+    { const Ro = o.r * pop, wm = o.w * pop * (1 - fade * 0.6), Ri = Math.max(0, Ro - wm), gr = g.createRadialGradient(0, 0, Ri, 0, 0, Ro + 1), cr = Math.min(1.5, o.core == null ? 1 : o.core);
+      gr.addColorStop(0, H.rgba(o.P[0], 0)); gr.addColorStop(0.35, H.rgba(o.P[0], 0.55)); gr.addColorStop(0.7, H.rgba(o.P[1], 0.75 * cr)); gr.addColorStop(0.9, H.rgba(o.P[1], Math.min(1, cr)));
+      gr.addColorStop(1, H.rgba(o.P[0], 0.7)); g.globalAlpha = al; g.fillStyle = gr; poly(pts(1, 1)); g.fill(); }
     g.restore(); };
 
   // where the leading edge of a slash is (world px)

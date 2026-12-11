@@ -182,17 +182,23 @@
       H.glow(g, 40 * s, -45 * s, 70 * s * c.glow, P[0], f); H.star(g, 40 * s, -45 * s, 60 * s, P[1], f, 0); H.ring(g, 40 * s, -45 * s, t, { r0: 6 * s, r1: 80 * s * c.wave, w: 5 * s, life: 0.3, c1: P[0], c2: P[1] });
       H.parts(g, 450, t, { n: c.lines, x: 40 * s, y: -45 * s, dir: 0, spread: 0.2, speed: 900 * s, drag: 4, life: 0.25, size: 1.8 * s, kind: 'line', c1: P[1], stretch: 1.6 }); return { shake: c.shake * 0.3 * f, zoom: 0, flash: 0 }; } });
 
+  // owner 2026-12-11: no stroked rod trail, no ring outline; the wave = one glowing crescent + fading afterimages of itself behind it
   function flyWave(g, t, life, speed, max, scale, s, c, P, seed, o) {
     const d = o.px != null ? o.px : Math.min(max, speed * t), y0 = o.py != null ? o.py : 0, a = Math.min(1, t * 10, (life - t) * 4); if (a <= 0) return;
-    const R = 70 * scale * s, cx = d * s, cy = y0 * s - 45 * s; g.save(); g.globalAlpha = a;
+    const R = 70 * scale * s, cx = d * s, cy = y0 * s - 45 * s, moving = o.px != null || speed * t < max; g.save(); g.globalAlpha = a;
     if (o.src) H.distort(g, o.src, cx - R * 0.6, cy, R * 0.9, R * 1.1, c.distort * 0.6, t);
-    trail(g, t, cx - R * 0.3, cy, 0, 140 * s * scale, 16 * s * scale, s, c, P, seed);
-    H.slash(g, { cx: cx - R * 0.55, cy, r: R, w: 34 * s * scale * c.width, a0: -1.25, a1: 1.25, tilt: 0, sy: 1, P, glow: c.glow, core: c.core, pop: 1 + 0.08 * Math.sin(t * 40) }, 1, 0);
-    H.parts(g, seed + 1, t % 0.5, { n: c.sparks * 0.6, x: cx, y: cy, dir: PI, spread: 1.2, speed: 260 * s, drag: 3, life: 0.4, size: 2.2 * s, kind: 'spark', c1: P[0], c2: P[1], stagger: 0.5 });
-    H.ring(g, cx - R * 0.5, cy, (t * 5) % 1, { r0: R * 0.2, r1: R * 0.7, w: 2 * s, life: 1, c1: P[0], c2: P[1], sy: 1.4 }); g.restore();
+    H.glow(g, cx - R * 0.5, cy, R * 1.1 * c.glow, P[0], 0.22, 0.75);
+    const cres = (x, k, al) => { g.save(); g.globalAlpha = a * al; H.slash(g, { cx: x - R * 0.55, cy, r: R * k, w: 34 * s * scale * c.width * k, a0: -1.25, a1: 1.25, tilt: 0, sy: 1, P, glow: c.glow, core: al < 1 ? 0 : c.core, pop: 1 + 0.06 * Math.sin(t * 40) }, 1, 0); g.restore(); };
+    if (moving) for (let i = c.ghosts; i >= 1; i--) cres(cx - i * R * c.ghostGap, 1 - i * 0.06, 0.2 * Math.pow(0.5, i - 1));
+    cres(cx, 1, 1);
+    H.parts(g, seed + 1, t % 0.5, { n: c.sparks * 0.5, x: cx, y: cy, dir: PI, spread: 0.9, speed: 260 * s, drag: 3, life: 0.35, size: 2 * s, kind: 'spark', c1: P[0], c2: P[1], stagger: 0.5 });
+    g.restore();
   }
-  S.add('wave', { name: 'คลื่นคมลม', life: 1.0, defaults: J({ speed: [520, 200, 1200, 'ความเร็วคลื่น'], scale: [1, 0.4, 2.5, 'ขนาดคลื่น'] }, CUT),
-    draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size; fwd(g, x, y, face); flyWave(g, t, 0.95, c.speed, 460, c.scale, s, c, P, 460, o); return null; } });
+  S.add('wave', { name: 'คลื่นคมลม', life: 1.0, defaults: J({ speed: [900, 200, 1400, 'ความเร็วคลื่น (การ์ด 18 ม./วิ = 920)'], scale: [1, 0.4, 2.5, 'ขนาดคลื่น'], ghosts: [0, 0, 6, 'เงาคลื่นตามหลัง'], ghostGap: [0.22, 0.1, 1, 'ระยะห่างเงา'],
+      range: [310, 150, 600, 'ระยะบิน'], hitB: [0.55, 0, 1.5, 'ประกายบนตัวที่โดน'] }, CUT),
+    draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size; fwd(g, x, y, face); const life = c.range / c.speed + 0.12;
+      if (o.demo) [[190, 0], [235, -60], [250, 60], [310, -15], [345, 45]].forEach((d, i) => { if (Math.abs(d[1]) < 40 && d[0] < c.range + 30) S.spinHit(g, t - (d[0] - 20) / c.speed, d[0] * s, d[1] * s, s, c, P, 470 + i * 7); });
+      flyWave(g, t, life, c.speed, c.range, c.scale, s, c, P, 460, o); return null; } });
   S.add('windWave', { name: 'ดาบห่มลม: คลื่นเล็ก', life: 0.8, defaults: J({ speed: [560, 200, 1200, 'ความเร็วคลื่น'], scale: [0.65, 0.3, 2, 'ขนาดคลื่น'] }, CUT),
     draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size; fwd(g, x, y, face); flyWave(g, t, 0.75, c.speed, 380, c.scale, s, c, P, 470, o); return null; } });
 
