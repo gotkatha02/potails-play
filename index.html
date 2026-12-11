@@ -743,7 +743,7 @@
       withGX(z.mod, () => { if (z.kind === 'rain') hitAt(z.x, z.y, z.r, z.v, 0.3, { light: 1 }); else for (const m of mons) if (alive(m) && Math.hypot(m.x - z.x, (m.y - z.y) / 0.7) < z.r) addPsn(m); }); } }
   const CS = [
     { id: 'tri', n: 'สามคมดาบ', t: 'a', cd: 3, mp: 8, d: () => 'ฟันเร็ว 3 ครั้ง ' + pc(0.6 * lvK('tri')) + ' · ' + pc(0.6 * lvK('tri')) + ' · ' + pc(1.1 * lvK('tri')) + ' ของดาเมจอาวุธ',
-      go() { const v = lvK('tri'); act([[0, 'attack1'], [0.22, 'attack2'], [0.44, 'attack3']], 2.4, 0.78, [[0.1, () => { fx('tri1'); hitIn(front(140), 0.6 * v, 0.5, 0, { light: 1, ang: 1 }); }], [0.32, () => { fx('tri2'); hitIn(front(140), 0.6 * v, 0.5, 0, { light: 1, ang: -1 }); }], [0.56, () => { fx('tri3'); hitIn(front(160), 1.1 * v, 1, 0, { ang: 0.1 }); }]]); } },
+      go() { const v = lvK('tri'); act([[0, 'attack1'], [0.22, 'attack2'], [0.44, 'attack3']], 2.4, 0.78, [[0.1, () => { fx('tri1'); hitIn(front(140), 0.6 * v, 0.5, 0, { light: 1, ang: 1 }); }], [0.32, () => { fx('tri2'); hitIn(front(140), 0.6 * v, 0.5, 0, { light: 1, ang: -1 }); }], [0.56, () => { fx('tri3'); hitIn(front(160), 1.1 * v, 1, 0, { ang: 0.1 }); shk = Math.max(shk, 0.12); }]]); } },
     { id: 'heart', n: 'ใจนักดาบ', t: 'p', d: () => 'ตีโดนสะสมคอมโบ สูงสุด 10 แต้ม หายถ้าไม่ตีโดน 3 วินาทีหรือกลิ้ง แต้มละดาเมจ +' + (0.9 + 0.1 * L1('heart')).toFixed(1) + '%' },
     { id: 'spin', n: 'วงดาบพายุ', t: 'a', cd: 6, mp: 12, d: () => 'หมุนฟันรอบตัว ' + pc(1.4 * lvK('spin')) + ' โดนกี่ตัวได้คอมโบเท่านั้น',
       go() { const v = lvK('spin'); act([[0, 'attack2']], 1.6, 0.5, [[0.01, () => fx('spin')], [0.18, () => { hitIn((dx, dy) => Math.hypot(dx, dy / 0.7) < 170, 1.4 * v, 1, 1, { ang: 0.1 }); }]], { spin: 1 }); } },
