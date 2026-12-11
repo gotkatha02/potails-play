@@ -234,8 +234,20 @@
       H.parts(g, 540 + Math.floor(t / 0.8), t % 0.8, { n: c.embers, x: 0, y: -10 * s, dir: -PI / 2, spread: 1.1, speed: 70 * s, drag: 0.4, life: 0.8, size: 1.8 * s, kind: 'spark', c1: P[0], c2: P[1], stagger: 0.7 });
       cast(false); loop(false);
       return null; } });
-  S.add('wind', { name: 'ดาบห่มลม', life: 15, defaults: J({ T: [15, 1, 30, 'เวลา (วิ)'], r: [36, 20, 100, 'รัศมีลมที่ดาบ'] }, { embers: [12, 0, 60, 'ละอองลอยขึ้น'] }),
-    draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size, T = o.T || c.T; fwd(g, x, y, face); g.translate(34 * s, -20 * s); aura(g, t, T, c.r * s, s, c, P, 530, 10); return null; } });
+  // owner 2026-12-11: like สายลมระบำ but small and wrapped round the sword hand (soft wind crescents, no stroked lines)
+  S.add('wind', { name: 'ดาบห่มลม', life: 15, defaults: J({ T: [15, 1, 30, 'เวลา (วิ)'], r: [30, 12, 80, 'รัศมีลมที่ดาบ'], spd: [7, 2, 14, 'ความเร็วลมหมุน'], rib: [2, 1, 4, 'จำนวนสายลม'],
+      ribW: [16, 4, 40, 'ความหนาสายลม'], ribL: [1.9, 0.6, 3, 'ความยาวสายลม'], hx: [30, -20, 80, 'ตำแหน่งมือ (หน้า)'], hy: [-34, -90, 0, 'ตำแหน่งมือ (สูง)'], loopA: [0.75, 0.1, 1, 'ความสว่างตอนค้าง'] },
+      { embers: [4, 0, 20, 'ละอองลอยขึ้น'], glow: [0.8, 0, 3, 'แสงเรือง'] }),
+    draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size, T = o.T || c.T; fwd(g, x, y, face);
+      const env = Math.min(1, t * 3, (T - t) * 2); if (env <= 0) return null; const hx = c.hx * s, hy = c.hy * s;
+      const rib = (cy, r, a0, len, w, al) => { const sn = Math.sin(a0 + len / 2); g.save(); g.globalAlpha = al * (0.55 + 0.45 * Math.max(0, sn));
+        H.slash(g, { cx: hx, cy, r, w, a0, a1: a0 + len, tilt: -0.5, sy: 0.5, P, glow: c.glow, core: 0.5 + 0.5 * Math.max(0, sn), pop: 1 }, 1, 0); g.restore(); };
+      // cast: one big crescent wraps in toward the hand
+      const q = H.cl(t / 0.45); if (q < 1) { rib(hy, c.r * s * (2.6 - 1.6 * q), q * 6, 2.4 * (1 - q * 0.4), 18 * s * (1 - q * 0.5), 1 - q); H.glow(g, hx, hy, c.r * 2 * s, P[0], 0.4 * (1 - q), 0.4); }
+      for (let i = 0; i < c.rib; i++) rib(hy + (i - (c.rib - 1) / 2) * 12 * s, c.r * s * (1 - i * 0.1), t * c.spd * (1 + i * 0.2) + i * PI, c.ribL, c.ribW * s * (1 - i * 0.12), c.loopA * env * H.cl((t - 0.2) * 3));
+      H.glow(g, hx, hy, c.r * 1.4 * s, P[0], 0.15 * env, 0.45);
+      H.parts(g, 530 + Math.floor(t / 0.8), t % 0.8, { n: c.embers, x: hx, y: hy, dir: -PI / 2, spread: 1.2, speed: 60 * s, drag: 0.4, life: 0.7, size: 1.6 * s, kind: 'spark', c1: P[0], c2: P[1], stagger: 0.6 });
+      return null; } });
 
   S.add('banner', { name: 'ธงชัย', life: 10, defaults: J({ T: [10, 1, 20, 'เวลา (วิ)'], r: [300, 100, 500, 'รัศมีวงธง'] }, { embers: [20, 0, 60, 'ละอองลอยขึ้น'] }),
     draw(g, x, y, face, t, P, k, o, c) { const s = k * c.size, T = o.T || c.T, Pg = pal(P, 'gold', o); fwd(g, x, y, face);

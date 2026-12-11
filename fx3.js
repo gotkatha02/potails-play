@@ -293,15 +293,17 @@
     // วงดาบพายุ: the game calls 'spin' at the strike (0.18 s); the drawing's own clock starts there too. Back half (above the blade line) on the ground layer, front half above the hero.
     spin: o => { const h = { x: hero().x, y: hero().y }, c = GP('steel'), k = RB(); add(0.32, 2, (p, L) => { const g = V.g, s = V.s, X = SX(h.x), Y = SY(h.y); g.save(); g.beginPath(); if (L === 0) g.rect(-1e4, -1e4, 2e4, 1e4 + Y - 40 * s); else g.rect(-1e4, Y - 40 * s, 2e4, 1e4); g.clip(); g.translate(X, Y); g.scale(s, s); window.GPTFX.spin(g, 0, 0, o.f, 0.18 + p * 0.32, c, k); g.restore(); }); } };
   // effects made in the editor (web/skfx, owner approved 2026-12-11): the whole triple cut plays from tri1; its own contact bursts mark the hits
-  const SKP = { tri: 0.07, spin: 0, flow: 0, cleaveUp: 0, cleave: 0, waveCast: 0 };   // id -> editor time at the game's first hit event
+  const SKP = { tri: 0.07, spin: 0, flow: 0, cleaveUp: 0, cleave: 0, waveCast: 0, wind: 0 };   // id -> editor time at the game's first hit event
   const skOn = id => window.SKFX && window.SKFX.fx[id] && !/skfx=0/.test(location.search);
-  const SKF = { flow: 1, cleaveUp: 1 };   // effects that follow the hero (buffs)
+  const SKF = { flow: 1, cleaveUp: 1, wind: 1 };   // effects that follow the hero (buffs)
   function skPlay(id, o) { const S = window.SKFX, h0 = { x: hero().x, y: hero().y }, c = GP('steel'), t0 = SKP[id], L = (o.T || S.fx[id].life) - t0, cfg = S.cfg(id);
     add(L, 1, p => { if (o.on && !o.on()) return -1; const h = SKF[id] ? hero() : h0, g = V.g, s = V.s; g.save(); g.translate(SX(h.x), SY(h.y)); g.scale(s, s); S.draw(id, g, 0, 0, SKF[id] ? h.f || o.f : o.f, t0 + p * L, c, 1, { T: o.T, combo: o.combo || 0 }, cfg); g.restore(); }); }
   window.FX3 = {
     has: id => !!E[id] || (PIC && !!P2[id]),
     play(id, o) { o = Object.assign({ f: 1 }, o);
       if ((id === 'cleaveUp' || id === 'cleave') && skOn(id)) { if (id === 'cleave') TRI.sk = performance.now(); skPlay(id, o); return; }
+      if (id === 'wind' && skOn('wind')) { skPlay('wind', o); return; }
+      if (id === 'windWave' && skOn('waveCast')) { skPlay('waveCast', o); return; }   // the small wave itself = mkWave's fx('wave')
       if (id === 'waveCast' && skOn('waveCast')) { skPlay('waveCast', o); return; }
       if (id === 'wave' && skOn('wave') && o.ref) { const S = window.SKFX, w = o.ref, c = GP('steel'), cfg = S.cfg('wave'); let t = 0;
         add(9, 1, () => { if (w.gone) return -1; t += 1 / 60; TRI.wv = performance.now(); const g = V.g, s = V.s; g.save(); g.translate(SX(w.x), SY(w.y)); g.scale(s * (w.size || 1), s * (w.size || 1));
