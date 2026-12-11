@@ -692,15 +692,17 @@
       if (b.tgt && alive(b.tgt)) { const dx = b.tgt.x - b.x, dy = b.tgt.y - b.y, L = Math.hypot(dx, dy) || 1; b.x += dx / L * st; b.y += dy / L * st; b.f = dx < 0 ? -1 : 1; } else { b.tgt = null; if (b.ang) { b.x += b.f * Math.cos(b.ang) * st; b.y += Math.sin(b.ang) * st * 0.7; } else b.x += b.f * st; }
       b.d += st;
       withGX(b.mod, () => { for (const m of mons) { if (!alive(m) || b.hit.has(m) || Math.abs(m.x - b.x) > 40 || Math.abs(m.y - b.y) > 50) continue; b.hit.add(m);
-          const k = b.mult[Math.min(b.n, b.mult.length - 1)] * (b.x3 ? 3 : 1) * (b.arrow ? arRange(b.d0 + b.d) : 1), [d, c] = skDmg(k); hitMon(m, d, c, b.x3 ? 2 : 0.6); if (b.arrow && flaskT > 0 && pt('avenom')) addPsn(m); if (b.onHit) b.onHit(m); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, f: b.f, big: b.x3 }); addCombo(1); b.n++;
+          const k = b.mult[Math.min(b.n, b.mult.length - 1)] * (b.x3 ? 3 : 1) * (b.arrow ? arRange(b.d0 + b.d) : 1) * (b.mod && b.mod.far ? (b.d0 + b.d < 102 ? 0.8 : 1 + 0.5 * Math.min(1, (b.d0 + b.d) / 410)) : 1), [d, c] = skDmg(k); hitMon(m, d, c, b.x3 ? 2 : 0.6); if (b.arrow && flaskT > 0 && pt('avenom')) addPsn(m); if (b.onHit) b.onHit(m); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, f: b.f, big: b.x3 }); addCombo(1); b.n++;
           if (b.boom) { fx('boom', { tx: m.x, ty: m.y, r: b.boom }); shk = Math.max(shk, 0.15); for (const o of mons) if (o !== m && alive(o) && Math.hypot(o.x - m.x, (o.y - m.y) / 0.7) < b.boom) { const [d2, c2] = skDmg(b.boomK); hitMon(o, d2, c2, 1); } b.d = 1e9; break; }
           if (b.bounce && b.n <= b.bounce) { let nx = null, bd = 280; for (const o of mons) { const dd = alive(o) && !b.hit.has(o) ? Math.hypot(o.x - m.x, o.y - m.y) : 1e9; if (dd < bd) { bd = dd; nx = o; } } if (nx) { b.tgt = nx; b.d0 = (b.d0 || 0) + b.d; b.d = 0; fx('curve', { x: m.x, y: m.y, f: nx.x < m.x ? -1 : 1 }); break; } }
           if (b.n >= (b.pierce || 2)) { b.d = 1e9; break; } } });
+      if (b.d > (b.max || 410) && b.mod && b.mod.ret && !b.back && b.d < 1e8) { b.back = 1; b.f = -b.f; b.ang = b.ang ? -b.ang : 0; b.d = 0; b.hit = new Set(); b.tgt = null; continue; }   // วนกลับ
       if (b.d > (b.max || 410) || !b.tgt && !walk(b.x, b.y) && !walk(b.x + b.f * 60, b.y)) { b.gone = 1; BALLS.splice(i, 1); } } }
   let ballN = 0, catchT = 0, catchAt = 0;   // ball count for the pitcher's every-4th fastball; catcher's guard
   function throwBall(o) { const b = Object.assign({ x: hero.x + hero.face * 34, y: hero.y, f: hero.face, d: 0, d0: 0, n: 0, hit: new Set(), mod: GX }, o); ballN++;
     if (b.arrow && pt('abnc')) b.bounce = (b.bounce || 0) + pt('abnc'), b.pierce = Math.max(b.pierce || 2, b.bounce + 1);
     if (b.arrow && pt('a5') && ++arrowN % 5 === 0 && !o._re) { const c2 = Object.assign({}, o, { _re: 1, x: hero.x - hero.face * 10 }); BALLS.push(Object.assign({ f: hero.face, y: hero.y, d: -60, d0: 0, n: 0, hit: new Set(), mod: GX }, c2)); fx('arrow', { ref: BALLS[BALLS.length - 1] }); pops.push({ x: hero.x, y: hero.y, z: HP * 1.3, t: -0.1, txt: 'ยิงซ้ำ!', c: '#ffe08a' }); }
+    if (b.mod && b.mod.prc) b.pierce = (b.pierce || 2) + 2; if (b.mod && b.mod.bnc) { b.bounce = (b.bounce || 0) + 2; b.pierce = Math.max(b.pierce || 2, b.bounce + 1); }
     if (pt('p4') && ballN % 4 === 0) { b.x3 = 1; pops.push({ x: hero.x, y: hero.y, z: HP * 1.3, t: -0.1, txt: 'ลูกเร็วพิเศษ!', c: '#ffb341', big: 1 }); }
     BALLS.push(b); fx(b.kind || 'ball', { ref: b }); return b; }
   FX3.setHero(() => ({ x: hero.x, y: hero.y, f: hero.face }));
@@ -890,9 +892,14 @@
     third: { n: 'ทุกครั้งที่สาม', need: 'atk', mana: 1.2, c: '#f0b42a', d: 'ทุกจังหวะที่ 3 ที่โดน แรงขึ้น 60%', rune: { third: 1 }, from: 'Ruthless' },
     boom:  { n: 'ฆ่าแล้วระเบิด', need: 'atk', mana: 1.2, c: '#ff8a3a', d: 'มอนที่ตายจากสกิลนี้ระเบิดใส่ตัวรอบข้าง แรง 50%', rune: { boom: 1 }, from: 'kill explosion' },
     fast:  { n: 'ตีเร็ว', need: 'atk', mana: 1.1, c: '#8fe08a', d: 'ท่าทั้งท่าเร็วขึ้น 30%', from: 'Faster Attacks' },
+    split: { n: 'แยกสองทาง', need: 'proj', mana: 1.2, dmg: 0.9, c: '#6ac8ff', d: 'โดนตัวแรกแล้วแตกเป็น 2 ลูกเฉียงออกไป ดาเมจ -10%', from: 'Fork' },
+    bnc:   { n: 'เด้ง', need: 'proj', mana: 1.2, dmg: 0.85, c: '#7ae0a0', d: 'สุดระยะแล้วเด้งไปหามอนตัวใกล้สุดอีก 2 ครั้ง ดาเมจ -15%', from: 'Chain' },
+    prc:   { n: 'ทะลุ', need: 'proj', mana: 1.2, c: '#c0c8d8', d: 'ลูกยิงทะลุเพิ่ม 2 ตัว (คลื่นทะลุอยู่แล้ว จึงยิงไกลขึ้น 30% แทน)', from: 'Pierce' },
+    ret:   { n: 'วนกลับ', need: 'proj', mana: 1.2, dmg: 0.8, c: '#b08aff', d: 'บินไปแล้ววนกลับมาหาฮีโร่ โดนได้สองรอบ ดาเมจ -20%', from: 'Returning Projectiles' },
+    far:   { n: 'ยิงไกล', need: 'proj', mana: 1.1, c: '#ffd27a', d: 'ยิ่งบินไกลยิ่งแรง สูงสุด +50% ที่ 8 เมตร · ใกล้กว่า 2 เมตร -20%', from: 'Point Blank (กลับด้าน)' },
     cull:  { n: 'ปลิดชีพ', need: 'atk', mana: 1.1, c: '#9a2a3a', d: 'มอนที่เลือดเหลือไม่ถึง 10% ตายทันที (บอส 5%)', from: 'Culling Strike' } };
   const STAG = { psum: ['buff'], pstring: ['atk'], pgiant: ['buff'], pduo: ['atk'], ptroupe: ['buff'], pcurtain: ['atk'], pweb: ['atk'], dbl: ['atk'], dash: ['atk'], lacer: ['atk'], reave: ['atk'], shcrush: ['atk'], ripo: ['atk'], banner: ['buff'], cry: ['buff'], puppet: ['atk'], tri: ['atk'], spin: ['atk'], cleave: ['atk'], wave: ['atk', 'proj'], flow: ['buff'], wind: ['buff'] };   // skill crystal tags
-  const GSTART = ['tri', 'spin', 'wave', 'flow', 'big', 'fast'], GDROP = ['cleave', 'wind', 'big', 'echo', 'multi', 'leech', 'third', 'boom', 'fast', 'cull'];
+  const GSTART = ['tri', 'spin', 'wave', 'flow', 'big', 'fast'], GDROP = ['cleave', 'wind', 'big', 'echo', 'multi', 'leech', 'third', 'boom', 'fast', 'cull', 'split', 'bnc', 'prc', 'ret', 'far'];
   const gName = g => (SUPS[g.id] || CS.find(S => S.id === g.id) || { n: g.id }).n, isSup = g => !!SUPS[g.id];
   const gNeed = lv => Math.round(30 * Math.pow(lv, 1.6));
   function gemInit() {
@@ -915,7 +922,7 @@
   const manaK = i => lineSups(i).reduce((a, g) => a * SUPS[g.id].mana, 1);
   function lineMod(i) {
     const su = lineSups(i); if (!su.length) return null; const m = { i, dmg: 1, rune: {} };
-    for (const g of su) { m[g.id] = 1; Object.assign(m.rune, SUPS[g.id].rune || {}); }
+    for (const g of su) { m[g.id] = 1; m.dmg *= SUPS[g.id].dmg || 1; Object.assign(m.rune, SUPS[g.id].rune || {}); }
     if (m.fast) m.fast = 1.3; return m;
   }
   function withGX(mod, fn) { const pv = GX, pr = CFX.rune; GX = mod || null; if (mod && Object.keys(mod.rune).length) CFX.setRune(mod.rune); try { return fn(); } finally { GX = pv; if (CFX.rune !== pr) CFX.setRune(pr); } }
@@ -981,10 +988,16 @@
     Object.assign(CFX.st, { x: hero.x, y: hero.y, f: hero.face, flow: flowT > 0 && deadT <= 0, wind: windT > 0 && deadT <= 0, windN, combo: deadT > 0 ? 0 : combo, full: combo >= 10 }); if (!OLDFX) { CFX.st.flow = CFX.st.wind = CFX.st.full = false; } FX3.hitPic = { baseball: 'hr_impact', puppet: 'pp_hit', skate: 'sk_hit', archery: 'code' }[myClub()] || 'sw_cut'; for (const m of mons) if (m.web > 0 && !m._bfx && !m.dead) { m._bfx = 1; fx('bind', { ref: m }); } FX3.step(dt); kbStep(dt); ballStep(dt); arStep(dt); CFX.step(dt);
     for (const k in cdS) cdS[k] = Math.max(0, cdS[k] - dt);
     gemLater(dt);
-    for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i]; w.x += w.f * 720 * dt; w.y += (w.vy || 0) * dt; w.d += 720 * dt;
+    for (let i = waves.length - 1; i >= 0; i--) { const w = waves[i], M = w.mod || {}, sp = w.vx != null ? 1 : 720; w.x += (w.vx != null ? w.vx : w.f * 720) * dt; w.y += (w.vy || 0) * dt; w.d += Math.hypot(w.vx != null ? w.vx : 720, w.vy || 0) * dt; w.td = (w.td || 0) + 720 * dt;
       if (w.vy && !walk(w.x, w.y)) w.d = 999;
-      withGX(w.mod, () => { for (const m of mons) { if (m.dead || m.born > 0 || m.ally > 0 || w.hit.has(m)) continue; if (Math.abs(m.x - w.x) < 48 * w.size * CFX.J.area && Math.abs(m.y - w.y) < 62 * w.size * CFX.J.area) { w.hit.add(m); const [d, c] = skDmg(w.mult); hitMon(m, d, c, w.stun); CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, pal: CFX.PAL.wind, light: 1, ang: 1.45 }); addCombo(1); } } });
-      if (w.d > 307) { w.gone = 1; waves.splice(i, 1); } }
+      const wmax = 307 * (M.prc ? 1.3 : 1);
+      if (w.d > wmax && w.d < 900) {   // end of the flight: return / bounce supports
+        if (M.ret && !w.back) { w.back = 1; w.f = -w.f; w.vx = null; w.vy = 0; w.d = 0; w.hit = new Set(); }
+        else if (M.bnc && (w.bn || 0) < 2) { let nx = null, bd = 320; for (const o of mons) { const dd = alive(o) && !w.hit.has(o) ? Math.hypot(o.x - w.x, o.y - w.y) : 1e9; if (dd < bd) { bd = dd; nx = o; } }
+          if (nx) { w.bn = (w.bn || 0) + 1; const dx = nx.x - w.x, dy = nx.y - w.y, L = Math.hypot(dx, dy) || 1; w.vx = dx / L * 720; w.vy = dy / L * 720; w.f = dx < 0 ? -1 : 1; w.d = wmax - L - 40; } } }
+      withGX(w.mod, () => { for (const m of mons) { if (m.dead || m.born > 0 || m.ally > 0 || w.hit.has(m)) continue; if (Math.abs(m.x - w.x) < 48 * w.size * CFX.J.area && Math.abs(m.y - w.y) < 62 * w.size * CFX.J.area) { w.hit.add(m); const far = M.far ? (w.td < 102 ? 0.8 : 1 + 0.5 * Math.min(1, w.td / 410)) : 1, [d, c] = skDmg(w.mult * far); hitMon(m, d, c, w.stun);
+            if (M.split && !w.kid && !w.split) { w.split = 1; for (const s of [-1, 1]) { const k = Object.assign({}, w, { kid: 1, size: w.size * 0.75, vx: w.f * 620, vy: s * 360, d: 0, hit: new Set([m]) }); waves.push(k); fx('wave', { ref: k }); } } CFX.hit(m.x, m.y, m.d.h * 15, { crit: c, pal: CFX.PAL.wind, light: 1, ang: 1.45 }); addCombo(1); } } });
+      if (w.d > wmax) { w.gone = 1; waves.splice(i, 1); } }
     if (shk > 0) { shk -= dt; cv.style.transform = shk > 0 ? 'translate(' + rnd(-5, 5).toFixed(1) + 'px,' + rnd(-4, 4).toFixed(1) + 'px)' : ''; }
     if (!skill) return; const k = skill, t0 = k.t; k.t += dt;
     for (const e of k.ev) if (t0 < e[0] && k.t >= e[0]) { withGX(k.mod, e[1]); if (k.mod && k.mod.echo) echoLater(k.mod, e[1]); }

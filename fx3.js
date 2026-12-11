@@ -307,7 +307,8 @@
       if (id === 'waveCast' && skOn('waveCast')) { skPlay('waveCast', o); return; }
       if (id === 'wave' && skOn('wave') && o.ref) { const S = window.SKFX, w = o.ref, c = GP('steel'), cfg = S.cfg('wave'); let t = 0;
         add(9, 1, () => { if (w.gone) return -1; t += 1 / 60; TRI.wv = performance.now(); const g = V.g, s = V.s; g.save(); g.translate(SX(w.x), SY(w.y)); g.scale(s * (w.size || 1), s * (w.size || 1));
-          S.draw('wave', g, 0, 0, w.f, Math.min(t, 0.3), c, 1, { px: 0, py: 0 }, cfg); g.restore(); }); return; }
+          const vx = w.vx != null ? w.vx : w.f * 720; g.translate(0, -45); g.rotate(Math.atan2(w.vy || 0, vx)); g.translate(0, 45);   // face the way it flies (split / bounce / return)
+          S.draw('wave', g, 0, 0, 1, Math.min(t, 0.3), c, 1, { px: 0, py: 0 }, cfg); g.restore(); }); return; }
       if (id === 'flow' && skOn('flow')) { skPlay('flow', o); return; }
       if (id === 'spin' && skOn('spin')) { TRI.sp = performance.now(); skPlay('spin', o); return; }
       if (/^tri[123]$/.test(id) && skOn('tri')) { if (id === 'tri1') { TRI.sk = performance.now(); TRI.skId = 'tri'; skPlay('tri', o); } return; }
