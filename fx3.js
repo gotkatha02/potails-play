@@ -300,10 +300,10 @@
     add(L, 1, p => { if (o.on && !o.on()) return -1; const h = SKF[id] ? hero() : h0, g = V.g, s = V.s; g.save(); g.translate(SX(h.x), SY(h.y)); g.scale(s, s); S.draw(id, g, 0, 0, SKF[id] ? h.f || o.f : o.f, t0 + p * L, c, 1, { T: o.T, combo: o.combo || 0 }, cfg); g.restore(); }); }
   // every other effect made in the editor (owner 2026-12-11 'ทำให้ครบ'): drawn by the editor code itself.
   // o.ref = follow that object (monster, ball, zone) and draw at it; else at the cast spot, o.tx / o.ty / o.list turned into editor offsets.
-  const SKFOLLOW = { mitt: 1, sspin: 1, skspeed: 1, aflask: 1, acharge: 1 };
+  const SKFOLLOW = { mitt: 1, sspin: 1, skspeed: 1, aflask: 1, acharge: 1, c43: 1, c44: 1, c60: 1, c71: 1, c72: 1, c74: 1, c76: 1, c84: 1, c85: 1, c86: 1, c94: 1, c108: 1, c109: 1, c121: 1, c124: 1, c126: 1, c129: 1 };
   const SKNO = { hit: 1 };   // played from FX3.hit
   function genPlay(id, o) { const S = window.SKFX, c = GP('steel'), cfg = S.cfg(id), life = o.T || S.fx[id].life, x0 = o.x, y0 = o.y, f = o.f || 1;
-    const oo = {}; for (const k of ['T', 'r', 'L', 'R', 'n', 'big', 'crit', 'combo', 'ang']) if (o[k] != null) oo[k] = o[k];
+    const oo = {}; for (const k of ['T', 'r', 'L', 'R', 'n', 'big', 'crit', 'combo', 'ang', 'el', 'rage', 'trig']) if (o[k] != null) oo[k] = o[k];
     if (o.ref) Object.assign(oo, { tx: 0, ty: 0, px: 0, py: 0 });
     else { if (o.tx != null) oo.tx = (o.tx - x0) * f; if (o.ty != null) oo.ty = o.ty - y0; if (o.list) oo.list = o.list.map(m => [(m.x - x0) * f, m.y - y0]); if (id === 'third' && oo.tx == null) { oo.tx = 0; oo.ty = 0; } }
     let t = 0; add(o.ref ? 60 : life, 1, () => { t += 1 / 60; const r = o.ref; if (r && (r.gone || r.dead || t > life)) return -1; if ((o.st && !o.st()) || (o.on && !o.on())) return -1;
