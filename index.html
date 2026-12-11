@@ -229,7 +229,7 @@
     flies = flowersAt.length ? Array.from({ length: 8 }, (_, i) => { const p = flowersAt[(i * 37) % flowersAt.length]; return { x: p.x, y: p.y, z: 30, tx: p.x, ty: p.y, c: BCOL[i % 4], ph: Math.random() * 6.3, wait: 0 }; }) : [];
     doors = L.doors || []; petals.length = 0; spawnMons(key);
     moodSel = L.mood || 'day'; document.getElementById('bMood').textContent = 'เวลา: ' + MOODN[moodSel];
-    document.getElementById('title').textContent = L.name + (MLV[key] ? ' · Lv ' + MLV[key] : '') + ' (รุ่น 5)'; shots.length = 0; drops.length = 0; hud();
+    mapKey = key; document.getElementById('title').textContent = L.name + (MLV[key] ? ' · Lv ' + MLV[key] : '') + ' (รุ่น 5)'; shots.length = 0; drops.length = 0; hud();
     for (const b of document.querySelectorAll('#list button')) b.classList.toggle('cur', b.dataset.k === key);
     try { history.replaceState(null, '', '?map=' + key); } catch (e) {}
   }
@@ -322,6 +322,8 @@
   const MLV = { corridor1: 1, classroom: 2, lab: 3, stairs: 3, corridor2: 4, sports: 4, library: 5, music: 5, gym: 5, rooftop: 6, cafeteria: 6, garden: 7,
     forest1: 8, forest2: 9, forest3: 10, forest4: 11, forest5: 12, forest6: 13, forest8: 14, forest7: 15, station: 16, city1: 17, city2: 18, city3: 19, city4: 20, city6: 22, city5: 23,
     suburb1: 21, suburb2: 22, suburb3: 23, suburb4: 24, suburb5: 25, suburb6: 27, subway1: 26, subway2: 27, subway3: 28, subway4: 29, subway5: 31 };
+  let mapKey = '';   // the map now loaded
+  const inTown = () => !MLV[mapKey];   // maps with no level = towns (schoolyard, shop street): hero passive paths can be changed only there (docs/HEROES_V2_TH.md)
   const ZONE = k => /^forest/.test(k) ? 'forest' : /^(city|station)/.test(k) ? 'city' : /^suburb/.test(k) ? 'suburb' : /^subway/.test(k) ? 'subway' : 'school';
   const MAT = { school: ['เศษชอล์ก', 'แก่นชอล์ก', '#f4f0e2'], forest: ['เศษป่า', 'แก่นป่า', '#7fc95a'], city: ['เศษเมือง', 'แก่นเมือง', '#9fb4c8'], suburb: ['เศษไร่', 'แก่นไร่', '#e8c25a'], subway: ['เศษราง', 'แก่นราง', '#c58a5a'] };
   // [level, hero HP, minion HP, fighter HP, leader HP, boss HP] and weapon damage by level; values between rows follow a log curve
@@ -424,16 +426,19 @@
   let rushT = 0, bannerT = 0, bannerX = 0, bannerY = 0, cryT = 0, ripoT = 0, reaveN = 0, reaveT = 0;
   const inBanner = () => bannerT > 0 && Math.hypot(hero.x - bannerX, hero.y - bannerY) < 300;
   const pt = k => (PT[k] || 0) + (PS[k] || 0) + (window.__hpPt ? window.__hpPt(k) : 0) + (k === 'aspd' && flaskT > 0 ? 20 + L1('aflask') : 0) + (k === 'aspd' && rushT > 0 ? PS.killRush || 0 : 0) + (k === 'aspd' && inBanner() ? 10 : 0) + (k === 'dmg' && inBanner() ? 20 + 2 * L1('banner') : 0) + (k === 'arm' && cryT > 0 ? 100 : 0) + (k === 'dmg' && PS.grit && rp.hp < maxHp() / 2 ? PS.grit : 0) + ((k === 'aspd' || k === 'spd') && skN && SKON() ? 2 * skN : 0) + (k === 'spd' && RAILS.length && onRail() ? 30 + (PS.railSpd || 0) : 0) + tbv(k);
-  const A10 = k => Math.floor((((rp.at || {})[k] || 5) + pt(k)) / 10), attrCost = v => v < 40 ? 1 : v < 70 ? 2 : 3;
+  const HBASE = { wolf: { agi: 15, str: 10 }, dragonkid: { str: 15, vit: 10 }, batgirl: { int: 15, luk: 10 }, otter: { agi: 15, vit: 10 } };   // owner 2026-12-11 docs/HEROES_V2_TH.md: every attribute starts at 5, main 15, second 10
+  const atB = k => { let h = null; try { h = heroId; } catch (e) {} return ((HBASE[h] || {})[k]) || 5; }, AT = k => atB(k) + ((rp.ad || {})[k] || 0);   // rp.ad = points the player added
+  const A10 = k => Math.floor((AT(k) + pt(k)) / 10), attrCost = v => v < 40 ? 1 : v < 70 ? 2 : 3;
   const dmgMul = () => (1 + 0.03 * A10('str')) * (1 + pt('dmg') / 100) * comboMul(), aspd = () => (1 + 0.015 * A10('agi')) * (1 + pt('aspd') / 100) * (flowT > 0 ? 1.1 + 0.01 * slv('flow') : 1), evade = () => Math.min(0.6, 0.02 * A10('agi') * (1 + pt('eva') / 100)), taken = () => Math.max(0.5, 1 - 0.02 * A10('vit')) / (1 + pt('arm') / 400);
   const critC = () => (0.05 + 0.01 * A10('luk')) * (1 + pt('crit') / 100), dropMul = () => 1 + 0.01 * A10('luk');
   const maxHp = () => Math.round(curve(STAB, rp.lv, 1) * (1 + 0.04 * A10('vit')) * (1 + pt('hp%') / 100) + pt('hp')), maxMp = () => Math.round((40 + 3 * rp.lv) * (1 + 0.04 * A10('int')) * (1 + pt('mp%') / 100) + pt('mp'));
   const heroMaxHp = lv => Math.round(curve(STAB, lv, 1)), weapon = lv => curve(WTAB, lv, 1), xpNeed = lv => Math.round(20 * Math.pow(lv, 1.7));
   const SAVE = 'potails_rpg_v1', rp = Object.assign({ lv: 1, xp: 0, pts: 0, mats: {}, at: { str: 15, agi: 15, vit: 5, int: 5, dex: 5, luk: 5 }, fl: [3, 3, 3], flk: 0, jl: 1, jx: 0, sk: {}, bar: [null, null, null, null] }, (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { return {}; } })());
+  if (!rp.ad) { rp.ad = {}; const D0 = { str: 15, agi: 15 }; for (const [k] of ATTR) rp.ad[k] = Math.max(0, ((rp.at || {})[k] || 5) - (D0[k] || 5)); }   // old saves kept the total in rp.at (start 15 / 15 / 5 ...): keep only what the player added
   ptLoad(); posLoad();   // after rp exists
   rp.hp = maxHp(); rp.mp = maxMp(); let hurtT = 0, calmT = 9, deadT = 0, saveT = 0;
   const shots = [], drops = [];
-  const saveRp = () => { try { localStorage.setItem(SAVE, JSON.stringify({ lv: rp.lv, xp: rp.xp, pts: rp.pts, mats: rp.mats, at: rp.at, fl: rp.fl, flk: rp.flk, jl: rp.jl, jx: rp.jx, sk: rp.sk, bar: rp.bar, gems: rp.gems, ln: rp.ln, gseq: rp.gseq, ext: rp.ext, staple: rp.staple, club: rp.club, pos: rp.pos, pn: rp.pn, hpc: rp.hpc })); } catch (e) {} };
+  const saveRp = () => { try { localStorage.setItem(SAVE, JSON.stringify({ lv: rp.lv, xp: rp.xp, pts: rp.pts, mats: rp.mats, at: rp.at, fl: rp.fl, flk: rp.flk, jl: rp.jl, jx: rp.jx, sk: rp.sk, bar: rp.bar, gems: rp.gems, ln: rp.ln, gseq: rp.gseq, ext: rp.ext, staple: rp.staple, club: rp.club, pos: rp.pos, pn: rp.pn, hpc: rp.hpc, ad: rp.ad })); } catch (e) {} };
   function hud() {
     const mx = maxHp(), z = MAT[ZONE(L ? L.key : '')];
     document.getElementById('lvTxt').textContent = 'Lv ' + rp.lv + ' · เลือด ' + Math.ceil(rp.hp) + '/' + mx + '';
@@ -1363,6 +1368,7 @@
       '3a': [['dmg', 3, 'ดาเมจ +3%'], ['crit', 6, 'โอกาสคริติคอล +6%']], '3b': [['mp%', 6, 'มานาสูงสุด +6%'], ['dmg', 3, 'ดาเมจ +3%']],
       '4a': [['dmg', 4, 'ดาเมจ +4%'], ['aspd', 3, 'ตีเร็ว +3%']], '4b': [['hp%', 5, 'เลือดสูงสุด +5%'], ['dmg', 4, 'ดาเมจ +4%']] } };
   const hpMin = k => { const M = HPMIN[HID()]; if (!M) return 0; let v = 0; for (let t = 2; t <= 4; t++) for (const p of ['a', 'b']) if (hpOn(t, p)) for (const n of M[t + p] || []) if (n[0] === k) v += n[1]; return v; };
+  const hpPick = (T, P) => { const H = HID(); rp.hpc = rp.hpc || {}; const C = rp.hpc[H] = rp.hpc[H] || {}; if (C[T] && !inTown()) { pops.push({ x: hero.x, y: hero.y, z: HP * 1.4, t: -0.3, txt: 'เปลี่ยนทางได้เฉพาะในเมือง', c: '#ffd36a', big: 1 }); return false; } C[T] = C[T] === P ? undefined : P; HPX.heat = 0; return true; };   // owner rule: a tier's first path can be picked anywhere, changing or removing it only in a town
   const hpOn = (tier, path) => { const D = hpDef(); if (!D || rp.lv < HPLV[tier - 1]) return false; if (tier === 1) return true; return ((rp.hpc || {})[HID()] || {})[tier] === path; };
   const hpNear = () => Math.min(3, MIN.filter(r => r.ref.alive && Math.hypot(r.ref.x - hero.x, r.ref.y - hero.y) < 307).length);
   window.__hpPt = k => { const h = HID(); let v = hpMin(k);
@@ -1450,7 +1456,7 @@
   const win = document.getElementById('win');
   function winChar() {
     let h = '<button class="x" data-x>✕ ปิด</button><h3>ตัวละคร · Lv ' + rp.lv + '</h3><p>แต้มเหลือ <b>' + rp.pts + '</b> · ค่า 1-39 ใช้ 1 แต้ม · 40-69 ใช้ 2 · 70-98 ใช้ 3 · สูงสุด 99</p>';
-    for (const [k, n, d] of ATTR) { const v = rp.at[k], c = attrCost(v); h += '<div class="row"><span class="n">' + n + '</span><span class="v">' + v + (pt(k) ? '<small style="color:#c07a2a"> +' + pt(k) + '</small>' : '') + '</span><span class="d">ทุก 10: ' + d + '</span><button data-a="' + k + '" ' + (rp.pts < c || v >= 99 ? 'disabled' : '') + '>+' + (c > 1 ? '<small>' + c + '</small>' : '') + '</button></div>'; }
+    for (const [k, n, d] of ATTR) { const v = AT(k), c = attrCost(v); h += '<div class="row"><span class="n">' + n + '</span><span class="v">' + v + (pt(k) ? '<small style="color:#c07a2a"> +' + pt(k) + '</small>' : '') + '</span><span class="d">ทุก 10: ' + d + '</span><button data-a="' + k + '" ' + (rp.pts < c || v >= 99 ? 'disabled' : '') + '>+' + (c > 1 ? '<small>' + c + '</small>' : '') + '</button></div>'; }
     h += '<p>เลือด ' + maxHp() + ' · มานา ' + maxMp() + ' · ดาเมจอาวุธ ' + Math.round(weapon(rp.lv) * dmgMul()) + ' · ความเร็วโจมตี ' + Math.round(aspd() * 100) + '% · หลบ ' + Math.round(evade() * 100) + '% · คริติคอล ' + Math.round(critC() * 100) + '% · ดาเมจที่โดน ' + Math.round(taken() * 100) + '%</p><p style="opacity:.8">รวมค่าจากสมุดสติกเกอร์แล้ว (เลขสีส้ม = ค่าพลังที่ได้จากสติกเกอร์)</p>';
     win.innerHTML = h; win.style.display = 'block';
   }
@@ -1468,7 +1474,7 @@
     if (t.dataset.x != null) { win.style.display = 'none'; return; }
     if (t.dataset.t) { winBag(t.dataset.t); return; }
     if (t.dataset.g != null || t.dataset.sk != null || t.dataset.ext != null) { gemClick(t); return; }
-    const k = t.dataset.a; if (k) { const c = attrCost(rp.at[k]); if (rp.pts >= c && rp.at[k] < 99) { const hpF = rp.hp / maxHp(); rp.pts -= c; rp.at[k]++; rp.hp = hpF * maxHp(); saveRp(); hud(); } winChar(); }
+    const k = t.dataset.a; if (k) { const c = attrCost(AT(k)); if (rp.pts >= c && AT(k) < 99) { const hpF = rp.hp / maxHp(); rp.pts -= c; rp.ad[k] = (rp.ad[k] || 0) + 1; rp.hp = hpF * maxHp(); saveRp(); hud(); } winChar(); }
   });
   win.addEventListener('pointerdown', e => e.stopPropagation());
   document.getElementById('bChar').onclick = () => { win.dataset.w = 'char'; winChar(); };
@@ -1484,7 +1490,7 @@
       for (const n of P.p) { const on = (rp.pn || []).includes(n[0]); h += '<div class="row"><span class="n">' + (on ? '★ ' : '') + n[1] + '</span><span class="d">' + n[2] + '</span><button data-pn="' + n[0] + '" ' + (!on && left < 2 ? 'disabled' : '') + '>' + (on ? 'ถอด' : 'รับ') + '</button></div>'; }
       h += '<p><button data-pos="">เปลี่ยนตำแหน่ง</button></p>';
     }
-    { const D = hpDef(); if (D) { const ch = (rp.hpc || {})[HID()] || {}; h += '<h3 style="margin-top:12px">แพสซีฟฮีโร่ · ' + D.n + '</h3><p style="opacity:.75">ค่าถนัด ' + D.st + ' · ขั้น 2-4 เลือกทาง ก หรือ ข เปลี่ยนได้ทุกเมื่อ</p>';
+    { const D = hpDef(); if (D) { const ch = (rp.hpc || {})[HID()] || {}; h += '<h3 style="margin-top:12px">แพสซีฟฮีโร่ · ' + D.n + '</h3><p style="opacity:.75">ค่าถนัด ' + D.st + ' · ขั้น 2-4 เลือกทาง ก หรือ ข · เปลี่ยนทางได้เฉพาะในเมือง' + (inTown() ? ' (ตอนนี้อยู่ในเมือง)' : '') + '</p>';
       D.t.forEach((T, i) => { const lv = HPLV[i], ok = rp.lv >= lv; h += '<div class="row"><span class="n">ขั้น ' + (i + 1) + (ok ? '' : ' · Lv ' + lv) + '</span><span class="d">';
         if (i === 0) h += (ok ? '★ ' : '') + T[0]; else h += 'เลือก 1 ทาง';
         h += '</span></div>'; if (i) h += T.map((o, j) => { const p = j ? 'b' : 'a', on = ch[i + 1] === p; return '<button data-hp="' + (i + 1) + p + '" ' + (ok ? '' : 'disabled ') + 'style="margin:3px 0;display:block;width:100%;height:auto;white-space:normal;text-align:left;padding:6px 10px;line-height:1.35;' + (on ? 'background:#ffd36a;font-weight:bold' : '') + '">' + (on ? '★ ' : '') + (j ? 'ข ' : 'ก ') + o[0] + ': ' + o[1] + '</button>'; }).join(''); }); } }
@@ -1498,7 +1504,7 @@
     const a = rp.hp / maxHp();
     if (t.dataset.club) { rp.club = t.dataset.club; rp.pos = null; rp.pn = []; for (const r of MIN) r.ref.gone = 1; c2clear(); ptLoad(); }
     else if (t.dataset.pos != null) { rp.pos = t.dataset.pos || null; rp.pn = []; }
-    else if (t.dataset.hp) { const T = +t.dataset.hp[0], P = t.dataset.hp[1], H = HID(); rp.hpc = rp.hpc || {}; const C = rp.hpc[H] = rp.hpc[H] || {}; C[T] = C[T] === P ? undefined : P; HPX.heat = 0; }
+    else if (t.dataset.hp) { hpPick(+t.dataset.hp[0], t.dataset.hp[1]); }
     else if (t.dataset.pn) { const i = (rp.pn = rp.pn || []).indexOf(t.dataset.pn); if (i >= 0) rp.pn.splice(i, 1); else if (posPts() - rp.pn.length * 2 >= 2) rp.pn.push(t.dataset.pn); }
     else return;
     posLoad(); clubGrant(); rp.hp = a * maxHp(); saveRp(); hud(); winClub(); });
@@ -1602,7 +1608,7 @@
       let info = '<h4>' + esc(D.n) + '</h4><small>ค่าถนัด ' + esc(D.st) + '</small>แตะสติกเกอร์เพื่อดูรายละเอียด ขั้น 2-4 เลือกทาง ก หรือ ข ขั้นละ 1 ทาง';
       if (sel && sel[0] === 'm') { const t = +sel[1], p = sel[2], n = (M[t + p] || [])[+sel[3]], lock = rp.lv < HPLV[t - 1], on = ch[t] === p && !lock; if (n) info = '<h4>' + esc(n[2]) + '</h4><small>โหนดย่อยของทาง ' + (p === 'a' ? 'ก' : 'ข') + ' ขั้น ' + t + ' · ' + esc(D.t[t - 1][p === 'a' ? 0 : 1][0]) + '</small>' + (on ? 'ติดแล้ว (ได้พร้อมทางนี้)' : 'ได้เองเมื่อเลือกทาง ' + (p === 'a' ? 'ก' : 'ข') + ' ของขั้น ' + t); }
       else if (sel === 'h1') info = (HART.has(HID()) ? '<img src="' + HP0 + '1.webp" style="float:right;width:28%;margin:-4% 0 2% 3%" alt="">' : '') + '<h4>ขั้น 1 · ' + esc(D.n) + '</h4><small>ได้ตั้งแต่ Lv 1</small>' + esc(D.t[0][0]);
-      else if (sel && sel[0] === 'h') { const t = +sel[1], p = sel[2], o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1], on = ch[t] === p; info = '<h4>ขั้น ' + t + ' ทาง ' + (p === 'a' ? 'ก' : 'ข') + ' · ' + esc(o[0]) + '</h4><small>ต้องการ Lv ' + HPLV[t - 1] + (lock ? ' · ยังไม่ถึง' : '') + '</small>' + esc(o[1]) + '<button data-act="hp" ' + (lock ? 'disabled' : '') + '>' + (on ? 'แกะสติกเกอร์ออก' : 'ติดสติกเกอร์ทางนี้') + '</button>'; }
+      else if (sel && sel[0] === 'h') { const t = +sel[1], p = sel[2], o = D.t[t - 1][p === 'a' ? 0 : 1], lock = rp.lv < HPLV[t - 1], on = ch[t] === p; info = '<h4>ขั้น ' + t + ' ทาง ' + (p === 'a' ? 'ก' : 'ข') + ' · ' + esc(o[0]) + '</h4><small>ต้องการ Lv ' + HPLV[t - 1] + (lock ? ' · ยังไม่ถึง' : '') + '</small>' + esc(o[1]) + (ch[t] && !inTown() ? '<small>เปลี่ยนทางได้เฉพาะในเมือง (ลานโรงเรียน ย่านร้านค้า)</small>' : '') + '<button data-act="hp" ' + (lock || (ch[t] && !inTown()) ? 'disabled' : '') + '>' + (on ? 'แกะสติกเกอร์ออก' : ch[t] ? 'เปลี่ยนมาทางนี้' : 'ติดสติกเกอร์ทางนี้') + '</button>'; }
       const nx = HPLV.find(l => l > rp.lv); return { svg: lines + nodes, info, pts: 'Lv ' + rp.lv + (nx ? ' · ขั้นถัดไป Lv ' + nx : ' · ครบทุกขั้น') }; }
     function posTab() { const P = POS.find(x => x.id === rp.pos), used = (rp.pn || []).length * 2, left = posPts() - used; let lines = '', nodes = '', info = '';
       if (!P) { POS.forEach((o, i) => { const a = (-90 + i * 120) * Math.PI / 180, [x, y] = P2(270, a); lines += link([C, C], [x, y], false); nodes += node('p' + i, x, y, 66, 'maps5/ui/hp/' + o.id, false, rp.lv < 30, '' + (i + 1), '#f6b93b', o.n, 2); });
@@ -1621,7 +1627,7 @@
     W.addEventListener('click', e => { const t = e.target.closest('[data-tab],[data-x],[data-n],[data-act]'); if (!t) return; e.stopPropagation();
       if (t.dataset.x != null) { W.classList.remove('on'); return; } if (t.dataset.tab) { tab = t.dataset.tab; sel = null; draw(); return; } if (t.dataset.n) { sel = t.dataset.n; draw(); return; }
       const a = rp.hp / maxHp(), act = t.dataset.act;
-      if (act === 'hp') { const T = +sel[1], P = sel[2], H = HID(); rp.hpc = rp.hpc || {}; const Cc = rp.hpc[H] = rp.hpc[H] || {}; Cc[T] = Cc[T] === P ? undefined : P; HPX.heat = 0; }
+      if (act === 'hp') { hpPick(+sel[1], sel[2]); }
       else if (act === 'pos') { rp.pos = POS[+sel[1]].id; rp.pn = []; sel = null; }
       else if (act === 'repos') { rp.pos = null; rp.pn = []; sel = null; }
       else if (act === 'pn') { const q = POS.find(x => x.id === rp.pos).p[+sel[1]][0], i = (rp.pn = rp.pn || []).indexOf(q); if (i >= 0) rp.pn.splice(i, 1); else if (posPts() - rp.pn.length * 2 >= 2) rp.pn.push(q); }
